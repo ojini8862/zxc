@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>냥냥이 키우기 & 20종 도감 (확장판)</title>
+<style>
+body {
+margin: 0; background: #2c2c54; color: #fff;
+display: flex; align-items: center;
+justify-content: center; height: 100vh;
+overflow: hidden; font-family: sans-serif; gap: 18px;
+}
+.main {
+width: 540px; background: #40407a;
+padding: 15px; border-radius: 14px;
+border: 3px solid #ffb142; box-sizing: border-box;
+}
+.top {
+display: flex; justify-content: space-between;
+align-items: center; background: #2c2c54;
+padding: 9px 12px; border-radius: 8px;
+font-weight: bold; margin-bottom: 8px; font-size: 14px;
+}
+.name-btn {
+background: #706fd3; color: #fff; border: none;
+border-radius: 5px; padding: 3px 7px;
+font-size: 11px; cursor: pointer; margin-left: 6px;
+}
+.bars {
+display: flex; gap: 8px; margin-bottom: 8px;
+}
+.bar-box {
+flex: 1; background: #2c2c54; padding: 7px;
+border-radius: 8px; font-size: 12px;
+}
+.bar-bg {
+width: 100%; height: 9px; background: #1e272e;
+border-radius: 5px; margin-top: 4px; overflow: hidden;
+}
+.bar-fill { height: 100%; transition: 0.3s; }
+.room {
+position: relative; width: 100%; height: 245px;
+background: linear-gradient(#f7f1e3 68%, #ccae62 68%);
+border-radius: 10px; border: 3px solid #706fd3;
+overflow: hidden; cursor: pointer; transition: 0.4s;
+}
+.room.sakura { background: linear-gradient(#ffcccc 68%, #ffb8b8 68%); }
+.room.space { background: linear-gradient(#192a56 68%, #273c75 68%); }
+.cat-area {
+position: absolute; left: 50%; top: 52%;
+transform: translate(-50%, -50%);
+text-align: center; user-select: none; transition: 0.2s;
+}
+.cat-area:active { transform: translate(-50%, -50%) scale(1.1); }
+.cat-face { font-size: 72px; line-height: 1; }
+.cat-acc { font-size: 26px; margin-bottom: -8px; }
+.cat-msg {
+background: rgba(0,0,0,0.75); color: #fff;
+padding: 4px 10px; border-radius: 12px;
+font-size: 12px; margin-top: 5px;
+}
+.mess {
+position: absolute; font-size: 28px;
+cursor: pointer; user-select: none; animation: pop 0.3s;
+}
+@keyframes pop {
+from { transform: scale(0); }
+to { transform: scale(1); }
+}
+.btns {
+display: grid; grid-template-columns: repeat(3, 1fr);
+gap: 6px; margin-top: 8px;
+}
+.btns button {
+padding: 9px 4px; border: none; border-radius: 8px;
+font-weight: bold; cursor: pointer; font-size: 12px; color: #fff;
+}
+.book {
+width: 340px; height: 525px; background: #40407a;
+padding: 14px; border-radius: 14px;
+border: 3px solid #ffb142; box-sizing: border-box;
+display: flex; flex-direction: column;
+}
+.book h3 {
+margin: 0 0 6px; text-align: center;
+color: #ffda79; font-size: 16px;
+}
+.guide-box {
+background: #2c2c54; padding: 7px 9px;
+border-radius: 8px; font-size: 11px;
+color: #d1ccc0; margin-bottom: 8px; line-height: 1.4;
+}
+.grid {
+flex: 1; display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 6px; overflow-y: auto; padding-right: 2px;
+}
+.card {
+background: #2c2c54; border-radius: 8px;
+padding: 5px 2px; text-align: center;
+border: 2px solid transparent; cursor: pointer; font-size: 11px;
+}
+.card.has { border-color: #33d9b2; }
+.card.active { border-color: #ffb142; background: #474787; }
+.card .ic { font-size: 24px; display: block; }
+.adopt-btn {
+margin-top: 8px; width: 100%; padding: 10px;
+background: #ff5252; color: #fff; border: none;
+border-radius: 8px; font-weight: bold;
+font-size: 13px; cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="main">
+<div class="top">
+<div>
+<span id="cTitle">No.1 치즈냥 (Lv.1)</span>
+<button class="name-btn" onclick="renameCat()">이름변경</button>
+</div>
+<span>🐟 <b id="coin" style="color:#ffda79">100</b> | 🧹 <b id="cleanCnt">0</b>회</span>
+</div>
+<div class="bars">
+<div class="bar-box">
+<span>🍖 배고픔 <b id="vHung">80</b>%</span>
+<div class="bar-bg"><div id="bHung" class="bar-fill" style="width:80%;background:#ff793f"></div></div>
+</div>
+<div class="bar-box">
+<span>🧶 심심함 <b id="vBore">80</b>%</span>
+<div class="bar-bg"><div id="bBore" class="bar-fill" style="width:80%;background:#34ace0"></div></div>
+</div>
+<div class="bar-box">
+<span>🛁 청결도 <b id="vClean">80</b>%</span>
+<div class="bar-bg"><div id="bClean" class="bar-fill" style="width:80%;background:#33d9b2"></div></div>
+</div>
+</div>
+<div class="room" id="room">
+<div style="position:absolute;top:8px;left:10px;font-size:11px;color:#555;background:rgba(255,255,255,0.7);padding:2px 6px;border-radius:6px">
+💡 바닥의 💩응가·💧쉬를 클릭해 치우면 코인 획득!
+</div>
+<div class="cat-area" onclick="petCat()">
+<div class="cat-acc" id="cAcc">🧀</div>
+<div class="cat-face" id="cFace">🐱</div>
+<div class="cat-msg" id="cMsg">야옹~ 반가워!</div>
+</div>
+</div>
+<div class="btns">
+<button style="background:#ff793f" onclick="feed()">🍖 사료주기 (-10🐟)</button>
+<button style="background:#34ace0" onclick="play()">🧶 놀아주기 (+15🐟)</button>
+<button style="background:#33d9b2;color:#1e272e" onclick="wash()">🛁 목욕하기 (-10🐟)</button>
+<button style="background:#ff5252" onclick="churu()">🍤 츄르주기 (-25🐟)</button>
+<button style="background:#2ed573;color:#1e272e" onclick="walk()">🌳 산책가기 (고양이발견)</button>
+<button style="background:#706fd3" onclick="changeTheme()">🏠 방테마변경 (-30🐟)</button>
+</div>
+</div>
+<div class="book">
+<h3>📖 고양이 도감 (<span id="cnt">1</span> / 20)</h3>
+<div class="guide-box">
+<b style="color:#ffda79">[고양이 모으는 방법]</b><br>
+• 1~12번: 아래 <b>[새 고양이 입양]</b> 버튼<br>
+• 13~16번: <b>[🌳 산책가기]</b>로 길고양이 발견<br>
+• 17~20번: <b>❓카드 클릭</b>해 특별 조건 달성!
+</div>
+<div class="grid" id="grid"></div>
+<button class="adopt-btn" onclick="adoptCat()">🎁 새 고양이 입양 (50🐟)</button>
+</div>
+<script>
+const cats = new Array(
+{ id: 0, name: '치즈냥', face: '🐱', acc: '🧀', how: '기본 친구' },
+{ id: 1, name: '우유냥', face: '😺', acc: '🥛', how: '입양(50🐟)' },
+{ id: 2, name: '리본냥', face: '😸', acc: '🎀', how: '입양(50🐟)' },
+{ id: 3, name: '생선냥', face: '😻', acc: '🐟', how: '입양(50🐟)' },
+{ id: 4, name: '낮잠냥', face: '😴', acc: '💤', how: '입양(50🐟)' },
+{ id: 5, name: '새침냥', face: '😼', acc: '🕶️', how: '입양(50🐟)' },
+{ id: 6, name: '딸기냥', face: '😺', acc: '🍓', how: '입양(50🐟)' },
+{ id: 7, name: '클로버냥', face: '🐱', acc: '🍀', how: '입양(50🐟)' },
+{ id: 8, name: '사과냥', face: '😸', acc: '🍎', how: '입양(50🐟)' },
+{ id: 9, name: '꿀벌냥', face: '🐱', acc: '🐝', how: '입양(50🐟)' },
+{ id: 10, name: '튤립냥', face: '😻', acc: '🌷', how: '입양(50🐟)' },
+{ id: 11, name: '초코냥', face: '🐱', acc: '🍫', how: '입양(50🐟)' },
+{ id: 12, name: '별빛냥', face: '😽', acc: '⭐', how: '산책가기 보상' },
+{ id: 13, name: '해적냥', face: '😼', acc: '🏴‍☠️', how: '산책가기 보상' },
+{ id: 14, name: '마법냥', face: '😺', acc: '🪄', how: '산책가기 보상' },
+{ id: 15, name: '천사냥', face: '😻', acc: '😇', how: '산책가기 보상' },
+{ id: 16, name: '청소왕냥', face: '😼', acc: '🧹', how: '응가/쉬 10번 치우기' },
+{ id: 17, name: '우주냥', face: '🐱', acc: '🚀', how: '고양이 Lv.5 달성' },
+{ id: 18, name: '왕관냥', face: '😸', acc: '👑', how: '코인 300🐟 이상 보유' },
+{ id: 19, name: '무지개냥', face: '😻', acc: '🌈', how: '다른 고양이 15마리 수집' }
+);
+let save = JSON.parse(localStorage.getItem('catSaveV2')) || {
+coin: 100, cur: 0, owned: new Array(0),
+hung: 80, bore: 80, clean: 80, exp: 0,
+cleanCnt: 0, names: {}, theme: 0
+};
+let messes = new Array();
+const themes = new Array('', 'sakura', 'space');
+function persist() {
+localStorage.setItem('catSaveV2', JSON.stringify(save));
+}
+function say(txt) {
+document.getElementById('cMsg').innerText = txt;
+}
+function getCatName(id) {
+return save.names[id] || cats.at(id).name;
+}
+function checkSpecialUnlocks() {
+const lv = Math.floor(save.exp / 100) + 1;
+let unlocked = false;
+if (!save.owned.includes(16) && save.cleanCnt >= 10) {
+save.owned.push(16); unlocked = '청소왕냥';
+}
+if (!save.owned.includes(17) && lv >= 5) {
+save.owned.push(17); unlocked = '우주냥';
+}
+if (!save.owned.includes(18) && save.coin >= 300) {
+save.owned.push(18); unlocked = '왕관냥';
+}
+if (!save.owned.includes(19) && save.owned.length >= 15) {
+save.owned.push(19); unlocked = '무지개냥';
+}
+if (unlocked) {
+say('🎊 히든 고양이 [' + unlocked + '] 해금 완료!');
+drawBook();
+}
+}
+function updateUI() {
+const c = cats.at(save.cur);
+const lv = Math.floor(save.exp / 100) + 1;
+document.getElementById('cTitle').innerText = 'No.' + (c.id + 1) + ' ' + getCatName(c.id) + ' (Lv.' + lv + ')';
+document.getElementById('cAcc').innerText = c.acc;
+document.getElementById('cFace').innerText = c.face;
+document.getElementById('coin').innerText = save.coin;
+document.getElementById('cnt').innerText = save.owned.length;
+document.getElementById('cleanCnt').innerText = save.cleanCnt;
+const room = document.getElementById('room');
+room.className = 'room ' + themes.at(save.theme);
+save.hung = Math.max(0, Math.min(100, Math.round(save.hung)));
+save.bore = Math.max(0, Math.min(100, Math.round(save.bore)));
+save.clean = Math.max(0, Math.min(100, Math.round(save.clean)));
+document.getElementById('vHung').innerText = save.hung;
+document.getElementById('bHung').style.width = save.hung + '%';
+document.getElementById('vBore').innerText = save.bore;
+document.getElementById('bBore').style.width = save.bore + '%';
+document.getElementById('vClean').innerText = save.clean;
+document.getElementById('bClean').style.width = save.clean + '%';
+checkSpecialUnlocks();
+persist();
+}
+function drawBook() {
+const grid = document.getElementById('grid');
+grid.innerHTML = '';
+cats.forEach(c => {
+const has = save.owned.includes(c.id);
+const div = document.createElement('div');
+div.className = 'card' + (has ? ' has' : '') + (save.cur === c.id ? ' active' : '');
+const ic = document.createElement('span');
+ic.className = 'ic';
+ic.innerText = has ? c.face : '❓';
+const nm = document.createElement('div');
+nm.innerText = has ? c.acc + getCatName(c.id) : 'No.' + (c.id + 1);
+div.appendChild(ic);
+div.appendChild(nm);
+div.onclick = () => {
+if (has) {
+save.cur = c.id;
+say(getCatName(c.id) + ' 등장! 야옹~');
+updateUI();
+drawBook();
+} else {
+say('💡 No.' + (c.id + 1) + ' 획득법: ' + c.how);
+}
+};
+grid.appendChild(div);
+});
+}
+function renameCat() {
+const curName = getCatName(save.cur);
+const next = prompt('새 이름을 입력하세요 (최대 6자):', curName);
+if (next && next.trim()) {
+save.names[save.cur] = next.trim().slice(0, 6);
+updateUI();
+drawBook();
+}
+}
+function petCat() {
+save.bore += 5;
+save.coin += 3;
+save.exp += 5;
+say('골골골~ 기분 좋아! (+3🐟)');
+updateUI();
+}
+function feed() {
+if (save.coin < 10) { say('코인이 부족해냥! 놀아주기로 벌어줘!'); return; }
+save.coin -= 10;
+save.hung += 30;
+save.exp += 15;
+say('냠냠! 맛있는 사료 최고다냥!');
+if (Math.random() < 0.65) spawnMess();
+updateUI();
+}
+function churu() {
+if (save.coin < 25) { say('츄르는 25🐟 코인이 필요해냥!'); return; }
+save.coin -= 25;
+save.hung += 45;
+save.bore += 35;
+save.exp += 35;
+say('츄르 황홀하다냥~ 행복해! (+35 EXP)');
+if (Math.random() < 0.5) spawnMess();
+updateUI();
+}
+function play() {
+if (save.hung < 15) { say('배고파서 못 놀겠다냥... 밥 줘!'); return; }
+save.hung -= 8;
+save.bore += 25;
+save.clean -= 5;
+save.coin += 15;
+save.exp += 20;
+say('우다다다! 신난다냥! (+15🐟)');
+updateUI();
+}
+function wash() {
+if (save.coin < 10) { say('코인이 부족해냥!'); return; }
+save.coin -= 10;
+save.clean += 35;
+save.exp += 15;
+say('뽀송뽀송 향기난다냥~');
+updateUI();
+}
+function walk() {
+if (save.hung < 20 || save.clean < 20) {
+say('배고프거나 더러워서 산책 못 가냥!');
+return;
+}
+save.hung -= 12;
+save.clean -= 10;
+save.bore += 30;
+save.exp += 25;
+const walkPool = new Array(12, 13, 14, 15).filter(id => !save.owned.includes(id));
+if (walkPool.length > 0 && Math.random() < 0.45) {
+const foundId = walkPool.at(Math.floor(Math.random() * walkPool.length));
+save.owned.push(foundId);
+save.cur = foundId;
+say('🌳 산책 중 길고양이 [' + cats.at(foundId).name + '] 발견!');
+drawBook();
+} else {
+const bonus = 20 + Math.floor(Math.random() * 15);
+save.coin += bonus;
+say('🌳 산책 다녀왔다냥! 보물 +' + bonus + '🐟 발견!');
+}
+updateUI();
+}
+function changeTheme() {
+if (save.coin < 30) { say('방 테마 변경은 30🐟 필요해냥!'); return; }
+save.coin -= 30;
+save.theme = (save.theme + 1) % themes.length;
+say('🏠 새로운 방 인테리어 마음에 든다냥!');
+updateUI();
+}
+function spawnMess() {
+if (messes.length >= 8) return;
+const room = document.getElementById('room');
+const el = document.createElement('div');
+el.className = 'mess';
+const isPoop = Math.random() < 0.55;
+el.innerText = isPoop ? '💩' : '💧';
+el.style.left = (25 + Math.random() * 440) + 'px';
+el.style.top = (155 + Math.random() * 50) + 'px';
+el.onclick = e => {
+e.stopPropagation();
+room.removeChild(el);
+messes = messes.filter(m => m !== el);
+save.clean += 10;
+save.coin += 8;
+save.exp += 10;
+save.cleanCnt++;
+say((isPoop ? '응가' : '쉬') + ' 치우기 완료! (+8🐟)');
+updateUI();
+};
+room.appendChild(el);
+messes.push(el);
+say(isPoop ? '앗! 응가 쌌다냥... 치워줘!' : '찔끔... 쉬 쌌다냥!');
+}
+function adoptCat() {
+if (save.coin < 50) { say('입양하려면 50🐟 코인이 필요해냥!'); return; }
+save.coin -= 50;
+const adoptPool = new Array(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11).filter(id => !save.owned.includes(id));
+if (adoptPool.length > 0) {
+const pickedId = adoptPool.at(Math.floor(Math.random() * adoptPool.length));
+save.owned.push(pickedId);
+save.cur = pickedId;
+say('🎉 새로운 친구 [' + cats.at(pickedId).name + '] 입양 성공!');
+drawBook();
+} else {
+save.exp += 60;
+say('입양 고양이 12종 모두 완료! (13~20번은 산책/미션!)');
+}
+updateUI();
+}
+setInterval(() => {
+save.hung -= 1.5;
+save.bore -= 1.5;
+save.clean -= (1 + messes.length * 1.2);
+if (Math.random() < 0.25) spawnMess();
+updateUI();
+}, 3000);
+updateUI();
+drawBook();
+</script>
+</body>
+</html>
