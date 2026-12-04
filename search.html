@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>틀린 그림 찾기 10장 (큰 화면)</title>
+<style>
+body {
+margin: 0; background: #1e272e; color: #fff;
+display: flex; align-items: center;
+justify-content: center; height: 100vh;
+overflow: hidden; font-family: sans-serif; gap: 24px;
+}
+.box {
+display: flex; flex-direction: column;
+align-items: center;
+}
+#ui {
+width: 740px; display: flex;
+justify-content: space-between; margin-bottom: 12px;
+font-weight: bold; background: #2f3542;
+padding: 12px 20px; border-radius: 10px;
+box-sizing: border-box; font-size: 18px;
+}
+.boards { display: flex; gap: 16px; position: relative; }
+canvas {
+background: #fff; border: 4px solid #ffa502;
+border-radius: 10px; cursor: pointer;
+}
+.rank {
+width: 240px; background: #2f3542; padding: 18px;
+border-radius: 12px; border: 2px solid #57606f;
+}
+.rank h3 {
+margin: 0 0 12px; text-align: center;
+color: #ffa502; border-bottom: 2px solid #57606f;
+padding-bottom: 8px; font-size: 18px;
+}
+#rList { list-style: none; padding: 0; margin: 0; }
+#rList li {
+display: flex; justify-content: space-between;
+padding: 8px 6px; border-bottom: 1px solid #444;
+font-size: 15px;
+}
+.btn {
+margin-top: 12px; width: 100%; padding: 8px;
+background: #57606f; color: #fff; border: none;
+border-radius: 6px; cursor: pointer; font-size: 14px;
+}
+#modal {
+display: none; position: absolute;
+top: 50%; left: 50%;
+transform: translate(-50%, -50%);
+background: #1e272e; border: 4px solid #ffa502;
+padding: 24px; border-radius: 12px;
+text-align: center; width: 280px;
+}
+#modal input {
+width: 85%; padding: 8px; margin: 10px 0;
+text-align: center; font-size: 16px;
+}
+#modal button {
+padding: 8px 18px; background: #ff4757;
+color: #fff; border: none; border-radius: 6px;
+cursor: pointer; margin: 4px; font-size: 15px;
+}
+</style>
+</head>
+<body>
+<div class="box">
+<div id="ui">
+<span id="stg">STAGE 1/10</span>
+<span>찾음: <b id="fnd" style="color:#2ed573">0</b>/5</span>
+<span>시간: <b id="tm" style="color:#ff4757">60</b>초</span>
+<span>점수: <b id="sc" style="color:#ffa502">0</b></span>
+</div>
+<div class="boards">
+<canvas id="c1" width="360" height="450"></canvas>
+<canvas id="c2" width="360" height="450"></canvas>
+<div id="modal">
+<h3 id="mTitle" style="margin:0;color:#ffa502;font-size:20px">클리어!</h3>
+<p id="mTxt" style="font-size:15px;margin:10px 0"></p>
+<div id="inBox">
+<input type="text" id="pName" placeholder="이름(6자)" maxlength="6">
+<br>
+<button onclick="saveRank()">등록</button>
+</div>
+<button onclick="resetGame()" style="background:#57606f">다시하기</button>
+</div>
+</div>
+<div style="margin-top:10px;font-size:14px;color:#aaa">
+총 10장! 각 그림에서 다른 곳 5개를 클릭하세요 (오답 시 -3초)
+</div>
+</div>
+<div class="rank">
+<h3>🏆 TOP 5 랭킹</h3>
+<ul id="rList"></ul>
+<button class="btn" onclick="clearRank()">초기화</button>
+</div>
+<script>
+const c1 = document.getElementById('c1');
+const x1 = c1.getContext('2d');
+const c2 = document.getElementById('c2');
+const x2 = c2.getContext('2d');
+const stgEl = document.getElementById('stg');
+const fndEl = document.getElementById('fnd');
+const tmEl = document.getElementById('tm');
+const scEl = document.getElementById('sc');
+const rList = document.getElementById('rList');
+const modal = document.getElementById('modal');
+const mTitle = document.getElementById('mTitle');
+const mTxt = document.getElementById('mTxt');
+const inBox = document.getElementById('inBox');
+const pName = document.getElementById('pName');
+let stg = 0, sc = 0, tm = 60;
+let found = new Array(), wrong = new Array(), timer = null, over = false;
+let ranks = JSON.parse(localStorage.getItem('sr10')) || new Array(
+{ name: '매의눈', sc: 18500 },
+{ name: '코난', sc: 14000 }
+);
+const data = new Array(
+{ bg1:'#54a0ff', bg2:'#10ac84', y:230,
+base: new Array(new Array(0,80,155,115,85,'#f5f6fa'),new Array(0,68,135,140,20,'#ee5253'),new Array(0,210,205,14,40,'#6d4c41'),new Array(1,217,190,32,0,'#009432'),new Array(1,65,75,18,0,'#fff')),
+diffs: new Array(new Array(1,225,55,20,0,'#ff9f43','#eb4d4b'),new Array(1,85,82,13,0,'#fff','#576574'),new Array(0,98,175,30,30,'#0abde3','#5f27cd'),new Array(1,215,265,10,0,'#ff3f34',null),new Array(1,60,295,10,0,'#feca57',null)) },
+{ bg1:'#130f40', bg2:'#130f40', y:350,
+base: new Array(new Array(0,118,115,44,110,'#dff9fb'),new Array(0,127,95,26,20,'#eb4d4b'),new Array(1,62,62,20,0,'#f9ca24'),new Array(1,140,45,6,0,'#7bed9f')),
+diffs: new Array(new Array(0,32,58,60,7,'#7ed6df',null),new Array(1,215,82,8,0,'#7bed9f',null),new Array(1,140,160,15,0,'#0984e3','#eb4d4b'),new Array(0,127,228,26,38,'#ff9f43','#7bed9f'),new Array(1,58,290,18,0,'#badc58','#ff6b81')) },
+{ bg1:'#0097e6', bg2:'#e1b12c', y:300,
+base: new Array(new Array(0,85,155,110,55,'#fbc531'),new Array(0,122,135,36,20,'#fbc531'),new Array(1,110,50,8,0,'#dff9fb'),new Array(1,65,270,20,0,'#9c88ff')),
+diffs: new Array(new Array(1,90,70,12,0,'#dff9fb',null),new Array(0,195,88,34,18,'#ff3f34','#ff9ff3'),new Array(1,140,182,11,0,'#dff9fb','#2f3542'),new Array(1,65,265,5,0,'#fff',null),new Array(1,220,312,15,0,'#eb4d4b',null)) },
+{ bg1:'#34495e', bg2:'#ecf0f1', y:285,
+base: new Array(new Array(1,140,120,30,0,'#fff'),new Array(1,140,195,44,0,'#fff'),new Array(0,115,82,50,10,'#e74c3c'),new Array(1,130,112,4,0,'#2c3e50'),new Array(1,150,112,4,0,'#2c3e50')),
+diffs: new Array(new Array(0,123,52,34,30,'#e74c3c','#9b59b6'),new Array(0,140,120,24,7,'#f39c12','#00a8ff'),new Array(1,140,195,7,0,'#e74c3c',null),new Array(0,184,180,38,7,'#795548',null),new Array(0,45,225,34,60,'#27ae60',null)) },
+{ bg1:'#48dbfb', bg2:'#feca57', y:230,
+base: new Array(new Array(0,185,115,15,115,'#834c32'),new Array(0,155,105,75,20,'#1dd1a1'),new Array(0,98,230,4,35,'#222'),new Array(0,70,210,60,20,'#ff4757')),
+diffs: new Array(new Array(1,62,62,22,0,'#ff9f43','#ff6b6b'),new Array(1,180,132,9,0,'#574b90',null),new Array(0,70,210,60,20,'#ff4757','#5f27cd'),new Array(1,205,275,18,0,'#ff6b81','#0abde3'),new Array(1,55,300,14,0,'#ee5253',null)) },
+{ bg1:'#ffeaa7', bg2:'#ffeaa7', y:350,
+base: new Array(new Array(1,140,175,70,0,'#fdcb6e'),new Array(0,82,92,30,38,'#fdcb6e'),new Array(0,168,92,30,38,'#fdcb6e'),new Array(1,168,162,12,0,'#2d3436')),
+diffs: new Array(new Array(0,88,100,15,20,'#ff7675',null),new Array(1,112,162,12,0,'#2d3436','#0984e3'),new Array(1,140,195,10,0,'#ff7675','#6c5ce7'),new Array(0,202,188,38,5,'#2d3436',null),new Array(1,140,280,16,0,'#d63031','#00b894')) },
+{ bg1:'#81ecec', bg2:'#55efc4', y:270,
+base: new Array(new Array(0,0,265,280,7,'#636e72'),new Array(0,58,165,75,75,'#0984e3'),new Array(0,133,140,90,100,'#e17055'),new Array(1,152,252,18,0,'#2d3436')),
+diffs: new Array(new Array(1,78,90,14,0,'#dfe6e9',null),new Array(0,70,128,20,38,'#d63031','#6c5ce7'),new Array(0,152,160,42,38,'#2d3436','#ffeaa7'),new Array(1,95,252,18,0,'#2d3436','#fdcb6e'),new Array(1,210,252,18,0,'#2d3436',null)) },
+{ bg1:'#fab1a0', bg2:'#fab1a0', y:350,
+base: new Array(new Array(0,32,285,216,16,'#dfe6e9'),new Array(0,58,218,164,67,'#ffeaa7'),new Array(0,82,160,116,58,'#ff7675'),new Array(0,135,110,10,50,'#74b9ff'),new Array(1,180,155,10,0,'#d63031')),
+diffs: new Array(new Array(1,140,95,12,0,'#fdcb6e',null),new Array(1,100,155,10,0,'#d63031','#6c5ce7'),new Array(0,82,196,116,12,'#ffffff','#00b894'),new Array(1,195,248,12,0,'#0984e3',null),new Array(1,70,302,12,0,'#d63031',null)) },
+{ bg1:'#ffbe76', bg2:'#f0932b', y:240,
+base: new Array(new Array(0,125,115,30,135,'#20bf6b'),new Array(1,140,115,15,0,'#20bf6b'),new Array(0,86,158,39,18,'#20bf6b'),new Array(0,155,175,39,18,'#20bf6b')),
+diffs: new Array(new Array(1,215,62,24,0,'#f9ca24','#eb4d4b'),new Array(1,140,95,10,0,'#eb4d4b',null),new Array(0,86,132,18,34,'#20bf6b','#8854d0'),new Array(0,176,150,18,34,'#20bf6b',null),new Array(1,225,288,16,0,'#778ca3',null)) },
+{ bg1:'#2f3640', bg2:'#2f3640', y:350,
+base: new Array(new Array(0,136,62,8,25,'#fbc531'),new Array(0,90,87,100,70,'#7f8fa6'),new Array(1,166,114,12,0,'#00a8ff'),new Array(0,78,165,124,100,'#718093'),new Array(0,206,175,25,70,'#7f8fa6'),new Array(0,98,265,25,55,'#7f8fa6')),
+diffs: new Array(new Array(1,140,54,12,0,'#e84118','#4cd137'),new Array(1,114,114,12,0,'#00a8ff','#e84118'),new Array(0,108,186,64,38,'#fbc531','#9c88ff'),new Array(0,49,175,25,70,'#7f8fa6','#e84118'),new Array(0,157,265,25,55,'#7f8fa6',null)) }
+);
+function drawShape(ctx, s, c) {
+if (!c) return;
+ctx.fillStyle = c;
+ctx.strokeStyle = '#fff';
+ctx.lineWidth = 2;
+if (s.at(0) === 0) {
+ctx.fillRect(s.at(1), s.at(2), s.at(3), s.at(4));
+ctx.strokeRect(s.at(1), s.at(2), s.at(3), s.at(4));
+} else {
+ctx.beginPath();
+ctx.arc(s.at(1), s.at(2), s.at(3), 0, 7);
+ctx.fill();
+ctx.stroke();
+}
+}
+function getCenter(s) {
+if (s.at(0) === 0) {
+return { x: s.at(1) + s.at(3) / 2, y: s.at(2) + s.at(4) / 2 };
+}
+return { x: s.at(1), y: s.at(2) };
+}
+function render() {
+const cur = data.at(stg);
+new Array(x1, x2).forEach((ctx, idx) => {
+ctx.save();
+ctx.clearRect(0, 0, 360, 450);
+ctx.scale(360 / 280, 450 / 350);
+ctx.fillStyle = cur.bg1;
+ctx.fillRect(0, 0, 280, cur.y);
+ctx.fillStyle = cur.bg2;
+ctx.fillRect(0, cur.y, 280, 350 - cur.y);
+cur.base.forEach(b => drawShape(ctx, b, b.at(5)));
+cur.diffs.forEach(d => {
+drawShape(ctx, d, idx === 0 ? d.at(5) : d.at(6));
+});
+ctx.strokeStyle = '#2ed573';
+ctx.lineWidth = 3.5;
+found.forEach(i => {
+let p = getCenter(cur.diffs.at(i));
+ctx.beginPath();
+ctx.arc(p.x, p.y, 28, 0, 7);
+ctx.stroke();
+});
+ctx.strokeStyle = '#ff4757';
+ctx.lineWidth = 3.5;
+wrong.forEach(w => {
+ctx.beginPath();
+ctx.moveTo(w.x - 8, w.y - 8);
+ctx.lineTo(w.x + 8, w.y + 8);
+ctx.moveTo(w.x + 8, w.y - 8);
+ctx.lineTo(w.x - 8, w.y + 8);
+ctx.stroke();
+});
+ctx.restore();
+});
+}
+function clickCv(e) {
+if (over) return;
+const r = e.target.getBoundingClientRect();
+const x = (e.clientX - r.left) * (280 / r.width);
+const y = (e.clientY - r.top) * (350 / r.height);
+const diffs = data.at(stg).diffs;
+let hit = false;
+for (let i = 0; i < diffs.length; i++) {
+let p = getCenter(diffs.at(i));
+if (Math.hypot(x - p.x, y - p.y) <= 42) {
+hit = true;
+if (!found.includes(i)) {
+found.push(i);
+sc += 200;
+scEl.innerText = sc;
+fndEl.innerText = found.length;
+if (found.length === 5) nextStg();
+}
+break;
+}
+}
+if (!hit) {
+tm = Math.max(0, tm - 3);
+tmEl.innerText = tm;
+let w = { x: x, y: y };
+wrong.push(w);
+setTimeout(() => {
+wrong = wrong.filter(v => v !== w);
+render();
+}, 500);
+if (tm === 0) endGame(false);
+}
+render();
+}
+c1.onclick = clickCv;
+c2.onclick = clickCv;
+function nextStg() {
+sc += tm * 30;
+scEl.innerText = sc;
+if (stg < data.length - 1) {
+stg++;
+found = new Array();
+wrong = new Array();
+tm = 60;
+stgEl.innerText = 'STAGE ' + (stg + 1) + '/10';
+fndEl.innerText = 0;
+tmEl.innerText = 60;
+render();
+} else {
+endGame(true);
+}
+}
+function endGame(win) {
+over = true;
+clearInterval(timer);
+mTitle.innerText = win ? '🎉 10장 클리어!' : '⏰ 시간 초과!';
+mTxt.innerText = '최종 점수: ' + sc + '점';
+const isTop = ranks.length < 5 || sc > ranks.at(ranks.length - 1).sc;
+inBox.style.display = (sc > 0 && isTop) ? 'block' : 'none';
+modal.style.display = 'block';
+}
+function drawRanks() {
+ranks.sort((a, b) => b.sc - a.sc);
+ranks = ranks.slice(0, 5);
+localStorage.setItem('sr10', JSON.stringify(ranks));
+rList.innerHTML = '';
+if (ranks.length === 0) {
+const emptyLi = document.createElement('li');
+emptyLi.style.justifyContent = 'center';
+emptyLi.style.color = '#aaa';
+emptyLi.innerText = '기록 없음';
+rList.appendChild(emptyLi);
+return;
+}
+ranks.forEach((r, i) => {
+const li = document.createElement('li');
+const left = document.createElement('span');
+const right = document.createElement('span');
+left.innerText = (i + 1) + '위 ' + r.name;
+right.innerText = r.sc + '점';
+li.appendChild(left);
+li.appendChild(right);
+rList.appendChild(li);
+});
+}
+function saveRank() {
+const name = pName.value.trim() || '익명';
+ranks.push({ name: name, sc: sc });
+drawRanks();
+inBox.style.display = 'none';
+}
+function clearRank() {
+if (confirm('초기화할까요?')) {
+ranks = new Array();
+localStorage.removeItem('sr10');
+drawRanks();
+}
+}
+function resetGame() {
+stg = 0; sc = 0; tm = 60;
+found = new Array(); wrong = new Array(); over = false;
+stgEl.innerText = 'STAGE 1/10';
+fndEl.innerText = 0;
+tmEl.innerText = 60;
+scEl.innerText = 0;
+modal.style.display = 'none';
+clearInterval(timer);
+timer = setInterval(() => {
+if (--tm <= 0) {
+tm = 0;
+endGame(false);
+}
+tmEl.innerText = tm;
+}, 1000);
+render();
+}
+drawRanks();
+resetGame();
+</script>
+</body>
+</html>
