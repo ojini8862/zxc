@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<title>냥냥이 키우기 & 20종 도감 (확장판)</title>
+<title>냥냥이 키우기 & 20종 도감</title>
 <style>
 body {
 margin: 0; background: #2c2c54; color: #fff;
@@ -149,7 +149,7 @@ font-size: 13px; cursor: pointer;
 <button style="background:#34ace0" onclick="play()">🧶 놀아주기 (+15🐟)</button>
 <button style="background:#33d9b2;color:#1e272e" onclick="wash()">🛁 목욕하기 (-10🐟)</button>
 <button style="background:#ff5252" onclick="churu()">🍤 츄르주기 (-25🐟)</button>
-<button style="background:#2ed573;color:#1e272e" onclick="walk()">🌳 산책가기 (고양이발견)</button>
+<button style="background:#2ed573;color:#1e272e" onclick="walk()">🌳 산책가기 (15% 발견)</button>
 <button style="background:#706fd3" onclick="changeTheme()">🏠 방테마변경 (-30🐟)</button>
 </div>
 </div>
@@ -157,31 +157,31 @@ font-size: 13px; cursor: pointer;
 <h3>📖 고양이 도감 (<span id="cnt">1</span> / 20)</h3>
 <div class="guide-box">
 <b style="color:#ffda79">[고양이 모으는 방법]</b><br>
-• 1~12번: 아래 <b>[새 고양이 입양]</b> 버튼<br>
-• 13~16번: <b>[🌳 산책가기]</b>로 길고양이 발견<br>
+• 1~12번: <b>[새 고양이 입양]</b> (신규 확률 35%)<br>
+• 13~16번: <b>[🌳 산책가기]</b> (발견 확률 15%)<br>
 • 17~20번: <b>❓카드 클릭</b>해 특별 조건 달성!
 </div>
 <div class="grid" id="grid"></div>
-<button class="adopt-btn" onclick="adoptCat()">🎁 새 고양이 입양 (50🐟)</button>
+<button class="adopt-btn" onclick="adoptCat()">🎁 새 고양이 입양 (50🐟 / 확률 35%)</button>
 </div>
 <script>
 const cats = new Array(
 { id: 0, name: '치즈냥', face: '🐱', acc: '🧀', how: '기본 친구' },
-{ id: 1, name: '우유냥', face: '😺', acc: '🥛', how: '입양(50🐟)' },
-{ id: 2, name: '리본냥', face: '😸', acc: '🎀', how: '입양(50🐟)' },
-{ id: 3, name: '생선냥', face: '😻', acc: '🐟', how: '입양(50🐟)' },
-{ id: 4, name: '낮잠냥', face: '😴', acc: '💤', how: '입양(50🐟)' },
-{ id: 5, name: '새침냥', face: '😼', acc: '🕶️', how: '입양(50🐟)' },
-{ id: 6, name: '딸기냥', face: '😺', acc: '🍓', how: '입양(50🐟)' },
-{ id: 7, name: '클로버냥', face: '🐱', acc: '🍀', how: '입양(50🐟)' },
-{ id: 8, name: '사과냥', face: '😸', acc: '🍎', how: '입양(50🐟)' },
-{ id: 9, name: '꿀벌냥', face: '🐱', acc: '🐝', how: '입양(50🐟)' },
-{ id: 10, name: '튤립냥', face: '😻', acc: '🌷', how: '입양(50🐟)' },
-{ id: 11, name: '초코냥', face: '🐱', acc: '🍫', how: '입양(50🐟)' },
-{ id: 12, name: '별빛냥', face: '😽', acc: '⭐', how: '산책가기 보상' },
-{ id: 13, name: '해적냥', face: '😼', acc: '🏴‍☠️', how: '산책가기 보상' },
-{ id: 14, name: '마법냥', face: '😺', acc: '🪄', how: '산책가기 보상' },
-{ id: 15, name: '천사냥', face: '😻', acc: '😇', how: '산책가기 보상' },
+{ id: 1, name: '우유냥', face: '😺', acc: '🥛', how: '입양(50🐟, 35%)' },
+{ id: 2, name: '리본냥', face: '😸', acc: '🎀', how: '입양(50🐟, 35%)' },
+{ id: 3, name: '생선냥', face: '😻', acc: '🐟', how: '입양(50🐟, 35%)' },
+{ id: 4, name: '낮잠냥', face: '😴', acc: '💤', how: '입양(50🐟, 35%)' },
+{ id: 5, name: '새침냥', face: '😼', acc: '🕶️', how: '입양(50🐟, 35%)' },
+{ id: 6, name: '딸기냥', face: '😺', acc: '🍓', how: '입양(50🐟, 35%)' },
+{ id: 7, name: '클로버냥', face: '🐱', acc: '🍀', how: '입양(50🐟, 35%)' },
+{ id: 8, name: '사과냥', face: '😸', acc: '🍎', how: '입양(50🐟, 35%)' },
+{ id: 9, name: '꿀벌냥', face: '🐱', acc: '🐝', how: '입양(50🐟, 35%)' },
+{ id: 10, name: '튤립냥', face: '😻', acc: '🌷', how: '입양(50🐟, 35%)' },
+{ id: 11, name: '초코냥', face: '🐱', acc: '🍫', how: '입양(50🐟, 35%)' },
+{ id: 12, name: '별빛냥', face: '😽', acc: '⭐', how: '산책가기 보상 (15%)' },
+{ id: 13, name: '해적냥', face: '😼', acc: '🏴‍☠️', how: '산책가기 보상 (15%)' },
+{ id: 14, name: '마법냥', face: '😺', acc: '🪄', how: '산책가기 보상 (15%)' },
+{ id: 15, name: '천사냥', face: '😻', acc: '😇', how: '산책가기 보상 (15%)' },
 { id: 16, name: '청소왕냥', face: '😼', acc: '🧹', how: '응가/쉬 10번 치우기' },
 { id: 17, name: '우주냥', face: '🐱', acc: '🚀', how: '고양이 Lv.5 달성' },
 { id: 18, name: '왕관냥', face: '😸', acc: '👑', how: '코인 300🐟 이상 보유' },
@@ -295,7 +295,7 @@ save.coin -= 10;
 save.hung += 30;
 save.exp += 15;
 say('냠냠! 맛있는 사료 최고다냥!');
-if (Math.random() < 0.65) spawnMess();
+if (Math.random() < 0.45) spawnMess();
 updateUI();
 }
 function churu() {
@@ -305,7 +305,7 @@ save.hung += 45;
 save.bore += 35;
 save.exp += 35;
 say('츄르 황홀하다냥~ 행복해! (+35 EXP)');
-if (Math.random() < 0.5) spawnMess();
+if (Math.random() < 0.35) spawnMess();
 updateUI();
 }
 function play() {
@@ -336,16 +336,16 @@ save.clean -= 10;
 save.bore += 30;
 save.exp += 25;
 const walkPool = new Array(12, 13, 14, 15).filter(id => !save.owned.includes(id));
-if (walkPool.length > 0 && Math.random() < 0.45) {
+if (walkPool.length > 0 && Math.random() < 0.15) {
 const foundId = walkPool.at(Math.floor(Math.random() * walkPool.length));
 save.owned.push(foundId);
 save.cur = foundId;
-say('🌳 산책 중 길고양이 [' + cats.at(foundId).name + '] 발견!');
+say('🌳 대박! 산책 중 희귀 고양이 [' + cats.at(foundId).name + '] 발견!');
 drawBook();
 } else {
-const bonus = 20 + Math.floor(Math.random() * 15);
+const bonus = 15 + Math.floor(Math.random() * 15);
 save.coin += bonus;
-say('🌳 산책 다녀왔다냥! 보물 +' + bonus + '🐟 발견!');
+say('🌳 산책 다녀왔다냥! 새 친구는 없었지만 +' + bonus + '🐟 발견!');
 }
 updateUI();
 }
@@ -384,15 +384,16 @@ function adoptCat() {
 if (save.coin < 50) { say('입양하려면 50🐟 코인이 필요해냥!'); return; }
 save.coin -= 50;
 const adoptPool = new Array(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11).filter(id => !save.owned.includes(id));
-if (adoptPool.length > 0) {
+if (adoptPool.length > 0 && Math.random() < 0.35) {
 const pickedId = adoptPool.at(Math.floor(Math.random() * adoptPool.length));
 save.owned.push(pickedId);
 save.cur = pickedId;
-say('🎉 새로운 친구 [' + cats.at(pickedId).name + '] 입양 성공!');
+say('🎉 축하해! 새로운 친구 [' + cats.at(pickedId).name + '] 입양 성공!');
 drawBook();
 } else {
-save.exp += 60;
-say('입양 고양이 12종 모두 완료! (13~20번은 산책/미션!)');
+save.coin += 15;
+save.exp += 40;
+say('💨 아쉽다냥! 새 친구는 안 왔지만 보너스 +40 EXP & +15🐟!');
 }
 updateUI();
 }
@@ -400,7 +401,7 @@ setInterval(() => {
 save.hung -= 1.5;
 save.bore -= 1.5;
 save.clean -= (1 + messes.length * 1.2);
-if (Math.random() < 0.25) spawnMess();
+if (Math.random() < 0.20) spawnMess();
 updateUI();
 }, 3000);
 updateUI();
