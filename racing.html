@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>레이싱 게임 (광폭 차량 추가)</title>
+<style>
+body {
+margin: 0; background: #1e272e; color: #fff;
+display: flex; align-items: center;
+justify-content: center; height: 100vh;
+overflow: hidden; font-family: sans-serif; gap: 20px;
+}
+.box {
+display: flex; flex-direction: column;
+align-items: center;
+}
+#ui {
+width: 440px; display: flex;
+justify-content: space-between; align-items: center;
+margin-bottom: 8px; font-weight: bold;
+background: #2f3542; padding: 10px 15px;
+border-radius: 8px; box-sizing: border-box;
+}
+#lv {
+background: #ff4757; padding: 3px 8px;
+border-radius: 5px; font-size: 14px;
+}
+.wrap { position: relative; }
+canvas {
+background: #3d3d3d; border: 4px solid #ff4757;
+display: block;
+}
+.rank {
+width: 240px; background: #2f3542; padding: 18px;
+border-radius: 10px; border: 2px solid #57606f;
+}
+.rank h2 {
+margin: 0 0 12px; font-size: 18px;
+text-align: center; color: #ffa502;
+border-bottom: 2px solid #57606f; padding-bottom: 8px;
+}
+#rList { list-style: none; padding: 0; margin: 0; }
+#rList li {
+display: flex; justify-content: space-between;
+padding: 8px 4px; border-bottom: 1px solid #444;
+font-size: 14px;
+}
+.r1 { color: #ffd700; font-weight: bold; }
+.r2 { color: #eccc68; font-weight: bold; }
+.r3 { color: #ff7f50; font-weight: bold; }
+.btn {
+margin-top: 12px; width: 100%; padding: 7px;
+background: #57606f; color: #fff; border: none;
+border-radius: 5px; cursor: pointer;
+}
+#modal {
+display: none; position: absolute;
+top: 50%; left: 50%;
+transform: translate(-50%, -50%);
+background: #1e272e; border: 3px solid #ffa502;
+padding: 20px; border-radius: 10px;
+text-align: center; width: 260px;
+}
+#modal input {
+width: 85%; padding: 7px; margin: 10px 0;
+text-align: center; font-size: 15px;
+}
+#modal button {
+padding: 7px 18px; background: #ff4757;
+color: #fff; border: none; border-radius: 5px;
+font-weight: bold; cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="box">
+<div id="ui">
+<span id="lv">LV.1</span>
+<span>점수: <b id="sc">0</b></span>
+<span id="hp">❤️❤️❤️</span>
+</div>
+<div class="wrap">
+<canvas id="cv" width="440" height="600"></canvas>
+<div id="modal">
+<h3 style="margin:0;color:#ffa502">🏆 TOP 5 진입!</h3>
+<p id="mTxt" style="font-size:13px"></p>
+<input type="text" id="pName" placeholder="이름(최대6자)" maxlength="6">
+<br>
+<button onclick="saveRank()">등록</button>
+</div>
+</div>
+<div style="margin-top:8px;font-size:13px;color:#aaa">
+이동: 방향키(←→↑↓) / 재시작: 스페이스바
+</div>
+</div>
+<div class="rank">
+<h2>🏆 명예의 전당 TOP 5</h2>
+<ul id="rList"></ul>
+<button class="btn" onclick="clearRank()">랭킹 초기화</button>
+</div>
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const scEl = document.getElementById('sc');
+const hpEl = document.getElementById('hp');
+const lvEl = document.getElementById('lv');
+const rList = document.getElementById('rList');
+const modal = document.getElementById('modal');
+const pName = document.getElementById('pName');
+const mTxt = document.getElementById('mTxt');
+let sc = 0, hp = 3, lv = 1;
+let over = false, mOpen = false;
+let spd = 6, lineY = 0, inv = 0, spT = 0, frm = 0;
+let ranks = JSON.parse(localStorage.getItem('rRanks')) || new Array(
+{ name: '레이서킹', lv: 5, sc: 1200 },
+{ name: '드리프트', lv: 3, sc: 800 },
+{ name: '초보운전', lv: 2, sc: 400 }
+);
+const p = { x: 202, y: 500, w: 36, h: 64, c: '#ff4757', s: 7 };
+let obs = new Array();
+const keys = { ArrowLeft: 0, ArrowRight: 0, ArrowUp: 0, ArrowDown: 0 };
+window.onkeydown = e => {
+if (mOpen) {
+if (e.key === 'Enter') saveRank();
+return;
+}
+if (e.key in keys) {
+e.preventDefault();
+keys[e.key] = 1;
+}
+if (e.code === 'Space' && over) {
+e.preventDefault();
+reset();
+}
+};
+window.onkeyup = e => {
+if (e.key in keys) keys[e.key] = 0;
+};
+function drawRanks() {
+ranks.sort((a, b) => b.sc - a.sc);
+ranks = ranks.slice(0, 5);
+localStorage.setItem('rRanks', JSON.stringify(ranks));
+rList.innerHTML = '';
+if (ranks.length === 0) {
+const empty = document.createElement('li');
+empty.style.justifyContent = 'center';
+empty.style.color = '#aaa';
+empty.innerText = '기록 없음';
+rList.appendChild(empty);
+return;
+}
+const m = new Array('🥇', '🥈', '🥉', '4위', '5위');
+ranks.forEach((r, i) => {
+const li = document.createElement('li');
+if (i < 3) li.className = 'r' + (i + 1);
+const s1 = document.createElement('span');
+const s2 = document.createElement('span');
+s1.innerText = m.at(i) + ' ' + r.name + ' (LV.' + r.lv + ')';
+s2.innerText = r.sc + '점';
+li.appendChild(s1);
+li.appendChild(s2);
+rList.appendChild(li);
+});
+}
+function checkRank() {
+const isTop = ranks.length < 5 || sc > ranks.at(ranks.length - 1).sc;
+if (sc > 0 && isTop) {
+mOpen = true;
+mTxt.innerText = '도달 LV.' + lv + ' / 최종 ' + sc + '점';
+pName.value = '';
+modal.style.display = 'block';
+setTimeout(() => pName.focus(), 100);
+}
+}
+function saveRank() {
+ranks.push({ name: pName.value.trim() || '익명', lv: lv, sc: sc });
+drawRanks();
+modal.style.display = 'none';
+mOpen = false;
+}
+function clearRank() {
+if (confirm('순위를 초기화할까요?')) {
+ranks = new Array();
+localStorage.removeItem('rRanks');
+drawRanks();
+}
+}
+function updateHp() {
+hpEl.innerText = '❤️'.repeat(Math.max(0, hp)) + '🖤'.repeat(Math.max(0, 3 - hp));
+}
+function spawn() {
+let lanes = new Array(0, 1, 2, 3).sort(() => Math.random() - 0.5);
+let cnt = sc > 1200 ? (Math.random() < 0.45 ? 3 : 2) : (sc > 400 ? (Math.random() < 0.6 ? 2 : 1) : 1);
+for (let i = 0; i < cnt; i++) {
+let lane = lanes.at(i);
+let r = Math.random();
+let w = 36, h = 64, c = '#1e90ff', sm = 1;
+if (r < 0.28) {
+w = 94; h = 88; c = '#8c7ae6'; sm = 0.85;
+} else if (r < Math.min(0.65, 0.35 + lv * 0.05)) {
+c = '#ffa502'; sm = 1.3;
+} else if (r > 0.85 && lv >= 2) {
+c = '#2ed573'; h = 95; sm = 0.9;
+}
+let ox = lane * 110 + (110 - w) / 2;
+obs.push({ x: ox, y: -h - Math.random() * 50, w: w, h: h, c: c, sm: sm });
+}
+}
+function drawCar(o, isP) {
+if (isP && inv > 0 && Math.floor(inv / 5) % 2 === 0) return;
+ctx.fillStyle = '#111';
+ctx.fillRect(o.x - 4, o.y + 8, 4, 14);
+ctx.fillRect(o.x + o.w, o.y + 8, 4, 14);
+ctx.fillRect(o.x - 4, o.y + o.h - 22, 4, 14);
+ctx.fillRect(o.x + o.w, o.y + o.h - 22, 4, 14);
+ctx.fillStyle = o.c;
+ctx.fillRect(o.x, o.y, o.w, o.h);
+ctx.fillStyle = '#2f3542';
+ctx.fillRect(o.x + 6, o.y + 12, o.w - 12, 14);
+ctx.fillRect(o.x + 8, o.y + o.h - 16, o.w - 16, 8);
+}
+function reset() {
+sc = 0; hp = 3; lv = 1; spd = 6; p.s = 7;
+inv = 0; spT = 0; frm = 0; obs = new Array();
+p.x = 202; p.y = 500; over = false;
+scEl.innerText = 0; lvEl.innerText = 'LV.1';
+updateHp();
+loop();
+}
+function loop() {
+if (over) {
+ctx.fillStyle = 'rgba(0,0,0,0.75)';
+ctx.fillRect(0, 0, 440, 600);
+ctx.fillStyle = '#ff4757';
+ctx.font = 'bold 40px sans-serif';
+ctx.textAlign = 'center';
+ctx.fillText('GAME OVER', 220, 260);
+ctx.fillStyle = '#fff';
+ctx.font = '18px sans-serif';
+ctx.fillText('도달 LV.' + lv + ' / 최종 점수: ' + sc + '점', 220, 305);
+ctx.fillStyle = '#ccc';
+ctx.font = '15px sans-serif';
+ctx.fillText('스페이스바를 눌러 다시 도전', 220, 340);
+checkRank();
+return;
+}
+lv = Math.floor(sc / 300) + 1;
+lvEl.innerText = 'LV.' + lv;
+spd = Math.min(18, 6 + sc * 0.0045);
+p.s = Math.min(12, 7 + sc * 0.0015);
+ctx.fillStyle = '#3d3d3d';
+ctx.fillRect(0, 0, 440, 600);
+ctx.fillStyle = '#ffa502';
+ctx.fillRect(0, 0, 6, 600);
+ctx.fillRect(434, 0, 6, 600);
+ctx.strokeStyle = '#fff';
+ctx.lineWidth = 3;
+ctx.setLineDash(new Array(35, 35));
+lineY = (lineY + spd) % 70;
+ctx.lineDashOffset = -lineY;
+for (let i = 1; i < 4; i++) {
+ctx.beginPath();
+ctx.moveTo(110 * i, 0);
+ctx.lineTo(110 * i, 600);
+ctx.stroke();
+}
+ctx.setLineDash(new Array());
+if (inv > 0) inv--;
+if (keys.ArrowLeft && p.x > 8) p.x -= p.s;
+if (keys.ArrowRight && p.x < 396) p.x += p.s;
+if (keys.ArrowUp && p.y > 20) p.y -= p.s * 0.85;
+if (keys.ArrowDown && p.y < 526) p.y += p.s * 0.85;
+drawCar(p, 1);
+if (++frm % 5 === 0) {
+sc++;
+scEl.innerText = sc;
+}
+if (++spT >= Math.max(24, Math.floor(65 - sc * 0.02))) {
+spawn();
+spT = 0;
+}
+for (let i = obs.length - 1; i >= 0; i--) {
+let o = obs.at(i);
+o.y += spd * o.sm;
+drawCar(o, 0);
+if (inv === 0 && p.x + 3 < o.x + o.w - 3 && p.x + p.w - 3 > o.x + 3 && p.y + 3 < o.y + o.h - 3 && p.y + p.h - 3 > o.y + 3) {
+hp--;
+updateHp();
+obs.splice(i, 1);
+if (hp <= 0) over = true;
+else inv = 90;
+continue;
+}
+if (o.y > 600) {
+obs.splice(i, 1);
+sc += 15;
+scEl.innerText = sc;
+}
+}
+requestAnimationFrame(loop);
+}
+drawRanks();
+updateHp();
+loop();
+</script>
+</body>
+</html>
