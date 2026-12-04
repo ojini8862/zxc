@@ -1,1417 +1,1204 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>30마리 고양이 집사 키우기 (Web Audio 사운드 에디션)</title>
-<style>
-  * {
-    box-sizing: border-box;
-    user-select: none;
-    -webkit-user-select: none;
-    margin: 0;
-    padding: 0;
-  }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    background: #1a1a2e;
-    color: #ffffff;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    padding: 12px;
-  }
-  .game-wrap {
-    width: 100%;
-    max-width: 520px;
-    background: #2c2c54;
-    border: 3px solid #40407a;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    display: flex;
-    flex-direction: column;
-  }
-  .top {
-    background: #40407a;
-    padding: 12px 14px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    border-bottom: 2px solid #5758bb;
-  }
-  .top-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .coin-box {
-    background: #2c2c54;
-    border: 2px solid #ffb142;
-    color: #ffb142;
-    font-weight: 800;
-    font-size: 15px;
-    padding: 5px 11px;
-    border-radius: 999px;
-  }
-  .dex-count {
-    background: #2c2c54;
-    color: #f7f1e3;
-    font-weight: 700;
-    font-size: 13px;
-    padding: 6px 10px;
-    border-radius: 999px;
-  }
-  .top-btns {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .top-btn {
-    background: #2c2c54;
-    color: #ffffff;
-    border: 1.5px solid #706fd3;
-    border-radius: 10px;
-    padding: 6px 10px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.1s, background 0.15s;
-  }
-  .top-btn:active {
-    transform: scale(0.95);
-  }
-  .top-btn.sound-on {
-    border-color: #ffb142;
-    color: #ffb142;
-  }
-  .top-btn.sound-off {
-    border-color: #84817a;
-    color: #aaa69d;
-  }
-  .room {
-    position: relative;
-    height: 245px;
-    background: linear-gradient(180deg, #343463 0%, #2c2c54 68%, #222244 68%, #1e1e3f 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    padding: 12px;
-  }
-  .cat-header {
-    position: absolute;
-    top: 10px;
-    left: 14px;
-    right: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 5;
-  }
-  .cat-badge {
-    background: rgba(64, 64, 122, 0.9);
-    border: 1.5px solid #ffb142;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    color: #ffb142;
-  }
-  .cat-nav {
-    display: flex;
-    gap: 6px;
-  }
-  .nav-btn {
-    background: #40407a;
-    color: #fff;
-    border: 1.5px solid #706fd3;
-    border-radius: 8px;
-    padding: 4px 10px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .cat-stage {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    cursor: pointer;
-    z-index: 4;
-    margin-top: 12px;
-    transition: transform 0.12s;
-  }
-  .cat-stage:active {
-    transform: scale(0.93);
-  }
-  .cat-avatar {
-    font-size: 74px;
-    line-height: 1;
-    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
-    animation: catBounce 2.2s ease-in-out infinite;
-  }
-  @keyframes catBounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
-  }
-  .cat-name-tag {
-    margin-top: 6px;
-    background: rgba(26, 26, 46, 0.85);
-    border: 1px solid #706fd3;
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 800;
-    color: #ffffff;
-  }
-  .speech-bubble {
-    position: absolute;
-    top: 44px;
-    background: #ffffff;
-    color: #2c2c54;
-    font-size: 12px;
-    font-weight: 800;
-    padding: 6px 12px;
-    border-radius: 14px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 0.2s, transform 0.2s;
-    pointer-events: none;
-    z-index: 10;
-    max-width: 85%;
-    text-align: center;
-  }
-  .speech-bubble.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  .mess-item {
-    position: absolute;
-    bottom: 14px;
-    font-size: 28px;
-    cursor: pointer;
-    z-index: 6;
-    animation: messPop 0.25s ease-out;
-    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.4));
-  }
-  @keyframes messPop {
-    0% { transform: scale(0.2); }
-    80% { transform: scale(1.15); }
-    100% { transform: scale(1); }
-  }
-  .float-fx {
-    position: absolute;
-    font-size: 14px;
-    font-weight: 800;
-    color: #ffb142;
-    pointer-events: none;
-    z-index: 20;
-    animation: floatUp 0.85s ease-out forwards;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.6);
-  }
-  @keyframes floatUp {
-    0% { opacity: 1; transform: translateY(0) scale(1); }
-    100% { opacity: 0; transform: translateY(-38px) scale(1.1); }
-  }
-  .stats-panel {
-    padding: 12px 14px;
-    background: #252548;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px 12px;
-    border-top: 2px solid #40407a;
-    border-bottom: 2px solid #40407a;
-  }
-  .stat-row {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .stat-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    font-weight: 700;
-    color: #d1ccc0;
-  }
-  .bar-bg {
-    width: 100%;
-    height: 9px;
-    background: #1a1a2e;
-    border-radius: 999px;
-    overflow: hidden;
-  }
-  .bar-fill {
-    height: 100%;
-    border-radius: 999px;
-    transition: width 0.2s;
-  }
-  .actions {
-    padding: 12px 14px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    background: #2c2c54;
-  }
-  .act-btn {
-    background: #40407a;
-    border: 2px solid #5758bb;
-    color: #ffffff;
-    border-radius: 12px;
-    padding: 9px 6px;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    transition: transform 0.1s, border-color 0.15s;
-  }
-  .act-btn:hover {
-    border-color: #ffb142;
-  }
-  .act-btn:active {
-    transform: scale(0.95);
-  }
-  .act-btn .sub {
-    font-size: 11px;
-    font-weight: 700;
-    color: #ffb142;
-  }
-  .act-btn.special {
-    background: #4b3869;
-    border-color: #ffb142;
-  }
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 15, 30, 0.85);
-    display: none;
-    justify-content: center;
-    align-items: center;
-    padding: 16px;
-    z-index: 100;
-  }
-  .modal-overlay.open {
-    display: flex;
-  }
-  .modal-card {
-    width: 100%;
-    max-width: 460px;
-    max-height: 85vh;
-    background: #2c2c54;
-    border: 3px solid #ffb142;
-    border-radius: 18px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    overflow-y: auto;
-  }
-  .modal-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .modal-title {
-    font-size: 17px;
-    font-weight: 800;
-    color: #ffb142;
-  }
-  .close-btn {
-    background: #40407a;
-    border: none;
-    color: #fff;
-    font-size: 14px;
-    font-weight: 800;
-    padding: 6px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-  }
-  .dex-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-  .dex-item {
-    background: #222244;
-    border: 2px solid #40407a;
-    border-radius: 12px;
-    padding: 8px 6px;
-    text-align: center;
-    cursor: pointer;
-    font-size: 11px;
-  }
-  .dex-item.owned {
-    border-color: #706fd3;
-  }
-  .dex-item.active {
-    border-color: #ffb142;
-    background: #38386e;
-  }
-  .dex-item.locked {
-    opacity: 0.45;
-    cursor: default;
-  }
-  .studio-box {
-    background: #1e1e3f;
-    border: 2px solid #706fd3;
-    border-radius: 14px;
-    padding: 14px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .pattern-tag {
-    display: inline-block;
-    background: #ffb142;
-    color: #2c2c54;
-    font-weight: 800;
-    font-size: 12px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    margin: 0 auto;
-  }
-  .gauge-track {
-    position: relative;
-    width: 100%;
-    height: 28px;
-    background: #121226;
-    border: 2px solid #5758bb;
-    border-radius: 999px;
-    overflow: hidden;
-  }
-  .gauge-zone {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    background: rgba(255, 177, 66, 0.45);
-    border-left: 2px solid #ffb142;
-    border-right: 2px solid #ffb142;
-  }
-  .gauge-cursor {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 6px;
-    background: #ff5252;
-    box-shadow: 0 0 8px #ff5252;
-  }
-  .shutter-btn {
-    background: #ffb142;
-    color: #2c2c54;
-    border: none;
-    border-radius: 12px;
-    padding: 12px;
-    font-size: 15px;
-    font-weight: 900;
-    cursor: pointer;
-  }
-  .gameover-btns {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 6px;
-  }
-  .go-btn {
-    padding: 12px;
-    border-radius: 12px;
-    border: 2px solid #ffb142;
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .go-btn.keep {
-    background: #ffb142;
-    color: #2c2c54;
-  }
-  .go-btn.fresh {
-    background: #40407a;
-    color: #ffffff;
-  }
-  @media (max-width: 420px) {
-    .room { height: 225px; }
-    .cat-avatar { font-size: 64px; }
-    .actions { gap: 6px; padding: 10px; }
-    .act-btn { font-size: 11px; padding: 8px 4px; }
-    .dex-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>30마리 고양이 키우기 - 반응형 에디션</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background-color: #1a1a2e;
+      color: #f7f1e3;
+      min-height: 100vh;
+    }
+
+    /* ==================== 데스크탑 전용 레이아웃 (>= 1024px) ==================== */
+    @media (min-width: 1024px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .app-shell {
+        width: 100%;
+        max-width: 1140px;
+        height: 660px;
+        display: grid;
+        grid-template-columns: 660px 440px;
+        gap: 24px;
+        align-items: stretch;
+      }
+
+      .left-panel {
+        background-color: #2c2c54;
+        border: 2px solid #40407a;
+        border-radius: 20px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 660px;
+      }
+
+      .right-panel {
+        background-color: #2c2c54;
+        border: 2px solid #40407a;
+        border-radius: 20px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        height: 660px;
+      }
+
+      .header-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #40407a;
+      }
+
+      .header-row-1,
+      .header-row-2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .cat-room {
+        position: relative;
+        width: 100%;
+        height: 300px;
+        background: linear-gradient(180deg, #1e1e3f 0%, #343466 72%, #474787 72%, #3b3b6d 100%);
+        border: 2px solid #40407a;
+        border-radius: 16px;
+        overflow: hidden;
+        margin: 12px 0;
+      }
+
+      .cat-sprite {
+        font-size: 90px;
+        line-height: 1;
+      }
+
+      .action-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .studio-btn {
+        grid-column: 1 / -1;
+      }
+
+      .mobile-filter-bar {
+        display: none;
+      }
+
+      .book-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        overflow-y: auto;
+        padding-right: 4px;
+        flex: 1;
+      }
+
+      .guide-box {
+        display: block;
+        background-color: #1f1f3d;
+        border: 1px solid #40407a;
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #d1ccc0;
+        margin-top: 12px;
+      }
+
+      .adopt-btn {
+        width: 100%;
+        margin-top: 12px;
+      }
+    }
+
+    /* ==================== 모바일 전용 레이아웃 (< 1024px) ==================== */
+    @media (max-width: 1023px) {
+      body {
+        display: block;
+        padding: 8px;
+        padding-bottom: 24px;
+      }
+
+      .app-shell {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .left-panel,
+      .right-panel {
+        background-color: #2c2c54;
+        border: 2px solid #40407a;
+        border-radius: 16px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .header-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #40407a;
+      }
+
+      .header-row-1 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      .header-row-2 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .cat-room {
+        position: relative;
+        width: 100%;
+        height: 210px;
+        background: linear-gradient(180deg, #1e1e3f 0%, #343466 72%, #474787 72%, #3b3b6d 100%);
+        border: 2px solid #40407a;
+        border-radius: 14px;
+        overflow: hidden;
+      }
+
+      .cat-sprite {
+        font-size: 68px;
+        line-height: 1;
+      }
+
+      .action-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .action-grid button {
+        min-height: 44px;
+        font-size: 13px;
+      }
+
+      .studio-btn {
+        grid-column: span 2;
+        min-height: 46px;
+      }
+
+      .mobile-filter-bar {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+
+      .book-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        max-height: 290px;
+        overflow-y: auto;
+      }
+
+      .guide-box {
+        display: block;
+        background-color: #1f1f3d;
+        border: 1px solid #40407a;
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-size: 11px;
+        line-height: 1.45;
+        color: #d1ccc0;
+      }
+
+      .adopt-btn {
+        width: 100%;
+        min-height: 46px;
+      }
+    }
+
+    /* ==================== 공통 컴포넌트 스타일 ==================== */
+    .cat-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffb142;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-badge {
+      background-color: #40407a;
+      border: 1px solid #575fcf;
+      color: #f7f1e3;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn {
+      background-color: #40407a;
+      color: #f7f1e3;
+      border: 1px solid #575fcf;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:hover {
+      background-color: #4b4b8f;
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-accent {
+      background-color: #ffb142;
+      color: #1a1a2e;
+      border-color: #ffda79;
+      font-weight: 700;
+    }
+
+    .btn-accent:hover {
+      background-color: #ffbe5c;
+    }
+
+    .btn-danger {
+      background-color: #b33939;
+      border-color: #ff5252;
+      color: #ffffff;
+    }
+
+    .filter-tab {
+      background-color: #1f1f3d;
+      color: #d1ccc0;
+      border: 1px solid #40407a;
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .filter-tab.active {
+      background-color: #ffb142;
+      color: #1a1a2e;
+      border-color: #ffda79;
+    }
+
+    /* 상태 게이지 */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-card {
+      background-color: #1f1f3d;
+      border: 1px solid #40407a;
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 4px;
+      color: #d1ccc0;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 7px;
+      background-color: #131326;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* 고양이 방 내부 요소 */
+    .cat-actor {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: left 0.45s ease, bottom 0.35s ease;
+      z-index: 4;
+    }
+
+    .speech-bubble {
+      background-color: rgba(26, 26, 46, 0.92);
+      border: 1px solid #ffb142;
+      color: #ffda79;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      white-space: nowrap;
+    }
+
+    .cat-avatar {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cat-accessory {
+      position: absolute;
+      top: -12px;
+      right: -8px;
+      font-size: 24px;
+    }
+
+    .mess-item {
+      position: absolute;
+      font-size: 24px;
+      cursor: pointer;
+      z-index: 3;
+      animation: popIn 0.2s ease;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.3); }
+      100% { transform: scale(1); }
+    }
+
+    .floating-reward {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: rgba(255, 177, 66, 0.95);
+      color: #1a1a2e;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* 도감 카드 */
+    .book-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #40407a;
+    }
+
+    .book-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffb142;
+    }
+
+    .cat-slot {
+      background-color: #1f1f3d;
+      border: 1.5px solid #40407a;
+      border-radius: 12px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      text-align: center;
+      min-height: 76px;
+    }
+
+    .cat-slot.owned {
+      border-color: #575fcf;
+    }
+
+    .cat-slot.active {
+      border-color: #ffb142;
+      background-color: #343466;
+    }
+
+    .cat-slot.locked {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .slot-emoji {
+      font-size: 26px;
+      line-height: 1.1;
+    }
+
+    .slot-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: #f7f1e3;
+      word-break: keep-all;
+    }
+
+    /* 모달 오버레이 (스튜디오 미니게임 / 게임 오버) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 15, 30, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background-color: #2c2c54;
+      border: 2px solid #ffb142;
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .studio-track {
+      position: relative;
+      width: 100%;
+      height: 34px;
+      background-color: #1a1a2e;
+      border: 2px solid #40407a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .studio-target {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      background-color: rgba(255, 177, 66, 0.42);
+      border-left: 2px solid #ffb142;
+      border-right: 2px solid #ffb142;
+    }
+
+    .studio-cursor {
+      position: absolute;
+      top: 2px;
+      width: 12px;
+      height: 26px;
+      background-color: #ff5252;
+      border-radius: 6px;
+      transform: translateX(-50%);
+    }
+  </style>
 </head>
 <body>
+  <div class="app-shell">
+    <!-- ==================== 왼쪽 패널: 고양이 방 & 액션 ==================== -->
+    <section class="left-panel">
+      <header class="header-bar">
+        <div class="header-row-1">
+          <div class="cat-title">
+            <span id="headerCatEmoji">🐱</span>
+            <span id="catNameDisplay">치즈냥</span>
+          </div>
+          <button type="button" class="btn btn-sm" id="renameBtn">✏️ 이름 변경</button>
+        </div>
 
-<div class="game-wrap">
-  <div class="top">
-    <div class="top-left">
-      <div class="coin-box">🐟 <span id="coinText">200</span></div>
-      <div class="dex-count">📖 도감 <span id="dexCountText">1</span>/30</div>
-    </div>
-    <div class="top-btns">
-      <button type="button" id="soundToggleBtn" class="top-btn sound-on" onclick="toggleSound()">🔊 소리 ON</button>
-      <button type="button" class="top-btn" onclick="openDex()">도감</button>
-      <button type="button" class="top-btn" onclick="quickRestart()">🔄 재시작</button>
-    </div>
+        <div class="header-row-2">
+          <span class="pill-badge">🐟 <span id="coinDisplay">200</span></span>
+          <span class="pill-badge">🧹 청소 <span id="cleanCountDisplay">0</span></span>
+          <button type="button" class="btn btn-sm" id="soundToggleBtn">🔊 소리 ON</button>
+          <button type="button" class="btn btn-sm btn-danger" id="quickRestartBtn">🔄 재시작</button>
+        </div>
+      </header>
+
+      <!-- 상태 게이지 3종 -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-top"><span>🍚 배부름</span><span id="hungerVal">80%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="hungerBar" style="width:80%;background:#ffb142;"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span>💖 행복도</span><span id="happyVal">80%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="happyBar" style="width:80%;background:#ff7979;"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span>✨ 청결도</span><span id="cleanVal">85%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="cleanBar" style="width:85%;background:#33d9b2;"></div></div>
+        </div>
+      </div>
+
+      <!-- 고양이 방 -->
+      <div class="cat-room" id="catRoom">
+        <div class="floating-reward" id="rewardToast" style="display:none;"></div>
+        <div class="cat-actor" id="catActor">
+          <div class="speech-bubble" id="speechBubble">야옹~ 반가워!</div>
+          <div class="cat-avatar">
+            <span class="cat-sprite" id="catSprite">🐱</span>
+            <span class="cat-accessory" id="catAccessory"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 돌봄 & 미니게임 버튼 그리드 -->
+      <div class="action-grid">
+        <button type="button" class="btn" id="feedBtn">🍚 사료 주기 (-10🐟)</button>
+        <button type="button" class="btn" id="churuBtn">🍡 츄르 주기 (-25🐟)</button>
+        <button type="button" class="btn" id="playBtn">🧶 놀아주기 (+3🐟)</button>
+        <button type="button" class="btn" id="washBtn">🛁 목욕하기 (-15🐟)</button>
+        <button type="button" class="btn" id="cleanBtn">🧹 방 청소 (+2🐟)</button>
+        <button type="button" class="btn" id="walkBtn">🐾 산책하기 (+2~6🐟)</button>
+        <button type="button" class="btn btn-accent studio-btn" id="studioOpenBtn">📸 고양이 화보 스튜디오 (하드코어 미니게임)</button>
+      </div>
+    </section>
+
+    <!-- ==================== 오른쪽 패널: 30마리 고양이 도감 ==================== -->
+    <aside class="right-panel">
+      <div class="book-header">
+        <div class="book-title">📖 고양이 도감 (<span id="ownedCountDisplay">1</span>/30)</div>
+        <span class="pill-badge" id="activeVoiceBadge">목소리: cute</span>
+      </div>
+
+      <!-- 모바일 전용 필터 탭 -->
+      <div class="mobile-filter-bar" id="mobileFilterBar">
+        <button type="button" class="filter-tab active" data-filter="all">전체 (30)</button>
+        <button type="button" class="filter-tab" data-filter="owned">보유</button>
+        <button type="button" class="filter-tab" data-filter="locked">미보유</button>
+      </div>
+
+      <!-- 30종 고양이 그리드 -->
+      <div class="book-grid" id="bookGrid"></div>
+
+      <!-- 수집 안내 가이드 -->
+      <div class="guide-box">
+        💡 <strong>수집 가이드:</strong> 고양이마다 고유한 울음소리(cute, short, purr, baby, deep, sad)와 액세서리가 다릅니다! 💩와 💧를 클릭해 즉시 치우면 청결도가 오르고 코인을 얻습니다.
+      </div>
+
+      <!-- 랜덤 입양 버튼 -->
+      <button type="button" class="btn btn-accent adopt-btn" id="adoptBtn">🎁 새 고양이 랜덤 입양 (100🐟)</button>
+    </aside>
   </div>
 
-  <div class="room" id="roomArea">
-    <div class="cat-header">
-      <div class="cat-badge" id="catRarityBadge">No.1 기본냥</div>
-      <div class="cat-nav">
-        <button type="button" class="nav-btn" onclick="switchCat(-1)">◀ 이전</button>
-        <button type="button" class="nav-btn" onclick="switchCat(1)">다음 ▶</button>
+  <!-- ==================== 고양이 화보 스튜디오 모달 ==================== -->
+  <div class="overlay" id="studioModal">
+    <div class="modal-card">
+      <h3 style="color:#ffb142;font-size:18px;">📸 고양이 화보 스튜디오</h3>
+      <div class="pill-badge" id="studioPatternLabel" style="justify-content:center;">⚡ 초고속 질주</div>
+      <p style="font-size:13px;color:#d1ccc0;">빛나는 황금 존에 셔터가 들어올 때 정확히 촬영하세요!</p>
+      <div class="studio-track">
+        <div class="studio-target" id="studioTarget" style="left:40%;width:18%;"></div>
+        <div class="studio-cursor" id="studioCursor" style="left:0%;"></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-accent" id="shutterBtn" style="flex:1;min-height:44px;">📷 찰칵! 촬영하기</button>
+        <button type="button" class="btn" id="studioCloseBtn" style="min-height:44px;">닫기</button>
       </div>
     </div>
+  </div>
 
-    <div class="speech-bubble" id="speechBubble">야옹~ 집사야 반가워!</div>
-
-    <div class="cat-stage" id="catStage" onclick="petCat()">
-      <div class="cat-avatar" id="catEmoji">🐱</div>
-      <div class="cat-name-tag" id="catName">치즈태비냥</div>
+  <!-- ==================== 게임 오버 모달 ==================== -->
+  <div class="overlay" id="gameOverModal">
+    <div class="modal-card">
+      <div style="font-size:44px;">😿</div>
+      <h3 style="color:#ff7979;font-size:20px;">고양이가 가출했습니다!</h3>
+      <p id="gameOverReason" style="font-size:13px;color:#d1ccc0;">배부름, 행복도, 청결도 중 하나가 0%가 되었습니다.</p>
+      <button type="button" class="btn btn-accent" id="retryKeepBookBtn" style="min-height:44px;">🔄 도감 유지하고 다시하기</button>
+      <button type="button" class="btn btn-danger" id="retryFullResetBtn" style="min-height:44px;">🆕 처음부터 완전 새게임</button>
     </div>
   </div>
 
-  <div class="stats-panel">
-    <div class="stat-row">
-      <div class="stat-label"><span>🍖 포만감</span><span id="hungerVal">80%</span></div>
-      <div class="bar-bg"><div class="bar-fill" id="hungerBar" style="width:80%; background:#ffb142;"></div></div>
-    </div>
-    <div class="stat-row">
-      <div class="stat-label"><span>💖 애정도</span><span id="loveVal">70%</span></div>
-      <div class="bar-bg"><div class="bar-fill" id="loveBar" style="width:70%; background:#ff6b81;"></div></div>
-    </div>
-    <div class="stat-row">
-      <div class="stat-label"><span>🛁 청결도</span><span id="cleanVal">85%</span></div>
-      <div class="bar-bg"><div class="bar-fill" id="cleanBar" style="width:85%; background:#70a1ff;"></div></div>
-    </div>
-    <div class="stat-row">
-      <div class="stat-label"><span>⚡ 컨디션</span><span id="energyVal">90%</span></div>
-      <div class="bar-bg"><div class="bar-fill" id="energyBar" style="width:90%; background:#2ed573;"></div></div>
-    </div>
-  </div>
+  <script>
+    // ==================== 30마리 고양이 데이터베이스 (ID 0..29) ====================
+    const CAT_DB = [
+      { id: 0, name: "치즈냥", emoji: "🐱", acc: "", voice: "cute" },
+      { id: 1, name: "턱시도냥", emoji: "🐈‍⬛", acc: "🎩", voice: "deep" },
+      { id: 2, name: "삼색냥", emoji: "🐈", acc: "🎀", voice: "cute" },
+      { id: 3, name: "고등어냥", emoji: "🐱", acc: "🐟", voice: "short" },
+      { id: 4, name: "아기냥", emoji: "🐱", acc: "🍼", voice: "baby" },
+      { id: 5, name: "할배냥", emoji: "🐈", acc: "👓", voice: "deep" },
+      { id: 6, name: "우주냥", emoji: "🐈‍⬛", acc: "🪐", voice: "purr" },
+      { id: 7, name: "딸기냥", emoji: "🐱", acc: "🍓", voice: "baby" },
+      { id: 8, name: "왕관냥", emoji: "🐈", acc: "👑", voice: "deep" },
+      { id: 9, name: "해적냥", emoji: "🐈‍⬛", acc: "🏴‍☠️", voice: "short" },
+      { id: 10, name: "천사냥", emoji: "🐱", acc: "😇", voice: "cute" },
+      { id: 11, name: "악마냥", emoji: "🐈‍⬛", acc: "😈", voice: "short" },
+      { id: 12, name: "마법사냥", emoji: "🐈‍⬛", acc: "🪄", voice: "purr" },
+      { id: 13, name: "요리사냥", emoji: "🐱", acc: "🍳", voice: "cute" },
+      { id: 14, name: "탐정냥", emoji: "🐈", acc: "🔍", voice: "deep" },
+      { id: 15, name: "졸린냥", emoji: "🐱", acc: "💤", voice: "purr" },
+      { id: 16, name: "울보냥", emoji: "🐱", acc: "💧", voice: "sad" },
+      { id: 17, name: "음악가냥", emoji: "🐈", acc: "🎵", voice: "cute" },
+      { id: 18, name: "닌자냥", emoji: "🐈‍⬛", acc: "🥷", voice: "short" },
+      { id: 19, name: "꽃미남냥", emoji: "🐱", acc: "🌹", voice: "purr" },
+      { id: 20, name: "게이머냥", emoji: "🐈", acc: "🎮", voice: "short" },
+      { id: 21, name: "부자냥", emoji: "🐱", acc: "💎", voice: "deep" },
+      { id: 22, name: "봄꽃냥", emoji: "🐱", acc: "🌸", voice: "baby" },
+      { id: 23, name: "여름냥", emoji: "🐈", acc: "🕶️", voice: "short" },
+      { id: 24, name: "가을냥", emoji: "🐈", acc: "🍁", voice: "sad" },
+      { id: 25, name: "겨울냥", emoji: "🐱", acc: "🧣", voice: "purr" },
+      { id: 26, name: "파티냥", emoji: "🐱", acc: "🎉", voice: "cute" },
+      { id: 27, name: "책벌레냥", emoji: "🐈", acc: "📚", voice: "deep" },
+      { id: 28, name: "럭키냥", emoji: "🐱", acc: "🍀", voice: "baby" },
+      { id: 29, name: "전설의 황금냥", emoji: "🦁", acc: "✨", voice: "purr" }
+    ];
 
-  <div class="actions">
-    <button type="button" class="act-btn" onclick="feedCat()">
-      <span>🍚 사료 주기</span>
-      <span class="sub">-15 🐟</span>
-    </button>
-    <button type="button" class="act-btn" onclick="giveChuru()">
-      <span>スティック 츄르</span>
-      <span class="sub">-35 🐟</span>
-    </button>
-    <button type="button" class="act-btn" onclick="washCat()">
-      <span>🫧 목욕시키기</span>
-      <span class="sub">-20 🐟</span>
-    </button>
-    <button type="button" class="act-btn" onclick="playCat()">
-      <span>🧶 낚싯대 놀이</span>
-      <span class="sub">+3 🐟</span>
-    </button>
-    <button type="button" class="act-btn" onclick="walkCat()">
-      <span>🐾 산책 알바</span>
-      <span class="sub">+2~6 🐟</span>
-    </button>
-    <button type="button" class="act-btn" onclick="cleanAllMess()">
-      <span>🧹 배변 치우기</span>
-      <span class="sub">+2 🐟/개</span>
-    </button>
-    <button type="button" class="act-btn special" onclick="openStudio()">
-      <span>📸 화보 스튜디오</span>
-      <span class="sub">도전 +25~45 🐟</span>
-    </button>
-    <button type="button" class="act-btn special" onclick="adoptCat()">
-      <span>📦 새 냥이 입양</span>
-      <span class="sub">-80 🐟</span>
-    </button>
-    <button type="button" class="act-btn" onclick="restCat()">
-      <span>💤 낮잠 재우기</span>
-      <span class="sub">컨디션 회복</span>
-    </button>
-  </div>
-</div>
+    // ==================== 게임 상태 (초기 코인 200) ====================
+    let state = {
+      coin: 200,
+      hunger: 80,
+      happy: 80,
+      clean: 85,
+      cleanCount: 0,
+      currentCatId: 0,
+      customNames: { 0: "치즈냥" },
+      owned: [0],
+      soundOn: true,
+      bookFilter: "all",
+      isGameOver: false
+    };
 
-<!-- 도감 모달 -->
-<div class="modal-overlay" id="dexModal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <div class="modal-title">📖 30마리 고양이 도감</div>
-      <button type="button" class="close-btn" onclick="closeModal('dexModal')">닫기</button>
-    </div>
-    <div style="font-size:12px; color:#d1ccc0;">보유한 고양이를 클릭하면 방으로 데려옵니다. (히든냥은 특별 조건 달성 시 해금!)</div>
-    <div class="dex-grid" id="dexGrid"></div>
-  </div>
-</div>
+    let messes = [];
+    let studioActive = false;
+    let studioRAF = null;
+    let studioPattern = 0;
+    let cursorPos = 0;
+    let cursorDir = 1;
+    let targetPos = 40;
+    let targetWidth = 18;
+    let targetDir = 1;
 
-<!-- 화보 스튜디오 미니게임 모달 -->
-<div class="modal-overlay" id="studioModal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <div class="modal-title">📸 하드코어 화보 스튜디오</div>
-      <button type="button" class="close-btn" onclick="closeStudio()">포기</button>
-    </div>
-    <div class="studio-box">
-      <div class="pattern-tag" id="studioPatternLabel">⚡ 초고속 질주</div>
-      <div style="font-size:13px; color:#f7f1e3;" id="studioDesc">빛나는 황금 구역에 셔터 바늘을 정확히 멈추세요!</div>
-      <div class="gauge-track" id="gaugeTrack">
-        <div class="gauge-zone" id="gaugeZone"></div>
-        <div class="gauge-cursor" id="gaugeCursor"></div>
-      </div>
-      <button type="button" class="shutter-btn" onclick="snapStudioPhoto()">📷 찰칵! 셔터 누르기</button>
-    </div>
-  </div>
-</div>
-
-<!-- 게임 오버 모달 -->
-<div class="modal-overlay" id="gameOverModal">
-  <div class="modal-card" style="text-align:center;">
-    <div class="modal-title" style="font-size:20px;">😿 가출 & 파산 엔딩</div>
-    <div style="font-size:13px; color:#f7f1e3; line-height:1.5;" id="gameOverReason">
-      고양이의 컨디션이나 포만감이 바닥나 집사가 파산했습니다!
-    </div>
-    <div class="gameover-btns">
-      <button type="button" class="go-btn keep" onclick="restartKeepDex()">🔄 도감 유지하고 다시하기</button>
-      <button type="button" class="go-btn fresh" onclick="restartFullNew()">🆕 처음부터 완전 새게임</button>
-    </div>
-  </div>
-</div>
-
-<script>
-// ==========================================
-// 1. Web Audio API 사운드 & 다채로운 야옹 엔진
-// ==========================================
-let audioCtx = null;
-let soundEnabled = true;
-
-function initAudio() {
-  if (!audioCtx) {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (AudioContextClass) {
-      audioCtx = new AudioContextClass();
+    // ==================== Web Audio API 사운드 합성기 ====================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
     }
-  }
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume().catch(() => {});
-  }
-}
 
-['pointerdown', 'touchstart', 'keydown', 'click'].forEach((evt) => {
-  window.addEventListener(evt, initAudio, { passive: true });
-});
+    function playTone(freqStart, freqEnd, duration, type = "sine", gainVal = 0.14, delay = 0) {
+      if (!state.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
 
-function toggleSound() {
-  initAudio();
-  soundEnabled = !soundEnabled;
-  const btn = document.getElementById('soundToggleBtn');
-  if (soundEnabled) {
-    btn.textContent = '🔊 소리 ON';
-    btn.className = 'top-btn sound-on';
-    playMeow('short');
-  } else {
-    btn.textContent = '🔇 소리 OFF';
-    btn.className = 'top-btn sound-off';
-  }
-}
+    function playMeow(voiceType = "cute") {
+      if (!state.soundOn) return;
+      switch (voiceType) {
+        case "cute":
+          playTone(520, 780, 0.16, "triangle", 0.16, 0);
+          playTone(780, 490, 0.22, "triangle", 0.14, 0.14);
+          break;
+        case "short":
+          playTone(620, 430, 0.14, "sine", 0.16, 0);
+          break;
+        case "purr":
+          playTone(130, 155, 0.18, "sawtooth", 0.08, 0);
+          playTone(155, 125, 0.22, "sawtooth", 0.08, 0.18);
+          break;
+        case "baby":
+          playTone(760, 980, 0.15, "sine", 0.15, 0);
+          playTone(980, 720, 0.18, "sine", 0.13, 0.13);
+          break;
+        case "deep":
+          playTone(260, 340, 0.18, "triangle", 0.18, 0);
+          playTone(340, 210, 0.26, "triangle", 0.16, 0.16);
+          break;
+        case "sad":
+          playTone(540, 320, 0.38, "sine", 0.15, 0);
+          break;
+        default:
+          playTone(520, 700, 0.2, "triangle", 0.15, 0);
+      }
+    }
 
-function playMeow(type = 'random') {
-  if (!soundEnabled) return;
-  initAudio();
-  if (!audioCtx) return;
+    function playSFX(name) {
+      if (!state.soundOn) return;
+      switch (name) {
+        case "eat":
+          playTone(320, 480, 0.09, "square", 0.09, 0);
+          playTone(360, 520, 0.09, "square", 0.09, 0.11);
+          break;
+        case "churu":
+          playTone(523, 659, 0.12, "triangle", 0.14, 0);
+          playTone(659, 784, 0.12, "triangle", 0.14, 0.11);
+          playTone(784, 1046, 0.18, "triangle", 0.15, 0.22);
+          break;
+        case "wash":
+          playTone(400, 620, 0.14, "sine", 0.12, 0);
+          playTone(500, 750, 0.16, "sine", 0.12, 0.12);
+          break;
+        case "clean":
+          playTone(680, 920, 0.12, "sine", 0.13, 0);
+          break;
+        case "mess":
+          playTone(210, 110, 0.2, "sawtooth", 0.11, 0);
+          break;
+        case "shutter":
+          playTone(950, 300, 0.07, "square", 0.15, 0);
+          break;
+        case "fanfare":
+          playTone(523, 523, 0.11, "triangle", 0.16, 0);
+          playTone(659, 659, 0.11, "triangle", 0.16, 0.11);
+          playTone(784, 784, 0.11, "triangle", 0.16, 0.22);
+          playTone(1046, 1046, 0.28, "triangle", 0.18, 0.33);
+          break;
+        case "fail":
+          playTone(310, 180, 0.26, "sawtooth", 0.14, 0);
+          break;
+        case "gameover":
+          playTone(392, 349, 0.22, "sawtooth", 0.15, 0);
+          playTone(349, 311, 0.22, "sawtooth", 0.15, 0.22);
+          playTone(293, 196, 0.42, "sawtooth", 0.16, 0.44);
+          break;
+      }
+    }
 
-  const positiveTypes = ['cute', 'short', 'purr', 'baby', 'deep'];
-  const actualType = type === 'random'
-    ? positiveTypes[Math.floor(Math.random() * positiveTypes.length)]
-    : type;
+    // ==================== 방 안 배설물/물웅덩이 생성 (퍼센트 좌표) ====================
+    function spawnMess() {
+      if (state.isGameOver || messes.length >= 6) return;
+      const room = document.getElementById("catRoom");
+      const isPoop = Math.random() < 0.55;
+      const id = Date.now() + Math.random();
+      const leftPct = Math.floor(10 + Math.random() * 78);
+      const topPct = Math.floor(62 + Math.random() * 24);
 
-  const now = audioCtx.currentTime;
-
-  if (actualType === 'purr') {
-    // 골골송: 26Hz AM 모듈레이션이 적용된 110Hz 저주파 울림 + 부드러운 야옹
-    const carrier = audioCtx.createOscillator();
-    const lfo = audioCtx.createOscillator();
-    const lfoGain = audioCtx.createGain();
-    const masterGain = audioCtx.createGain();
-
-    carrier.type = 'triangle';
-    carrier.frequency.setValueAtTime(110, now);
-    carrier.frequency.linearRampToValueAtTime(118, now + 0.4);
-    carrier.frequency.linearRampToValueAtTime(105, now + 0.85);
-
-    lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(26, now);
-    lfoGain.gain.setValueAtTime(0.14, now);
-
-    masterGain.gain.setValueAtTime(0.001, now);
-    masterGain.gain.linearRampToValueAtTime(0.22, now + 0.12);
-    masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
-
-    lfo.connect(lfoGain);
-    lfoGain.connect(masterGain.gain);
-    carrier.connect(masterGain);
-    masterGain.connect(audioCtx.destination);
-
-    carrier.start(now);
-    lfo.start(now);
-    carrier.stop(now + 0.92);
-    lfo.stop(now + 0.92);
-
-    // 끝에 살짝 섞이는 작은 냥 소리
-    setTimeout(() => {
-      if (soundEnabled) playMeow('short');
-    }, 320);
-    return;
-  }
-
-  const osc = audioCtx.createOscillator();
-  const filter = audioCtx.createBiquadFilter();
-  const gain = audioCtx.createGain();
-  const vibrato = audioCtx.createOscillator();
-  const vibratoGain = audioCtx.createGain();
-
-  filter.type = 'bandpass';
-  filter.Q.setValueAtTime(2.6, now);
-
-  vibrato.type = 'sine';
-  vibrato.frequency.setValueAtTime(6.5, now);
-  vibratoGain.gain.setValueAtTime(12, now);
-
-  let dur = 0.42;
-
-  if (actualType === 'cute') {
-    // 애교 야옹: 520Hz -> 780Hz -> 440Hz
-    dur = 0.48;
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(780, now + 0.16);
-    osc.frequency.exponentialRampToValueAtTime(440, now + dur);
-    filter.frequency.setValueAtTime(950, now);
-    filter.frequency.exponentialRampToValueAtTime(1400, now + 0.16);
-    filter.frequency.exponentialRampToValueAtTime(750, now + dur);
-  } else if (actualType === 'short') {
-    // 짧은 냥: 650Hz -> 820Hz -> 580Hz
-    dur = 0.24;
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(650, now);
-    osc.frequency.exponentialRampToValueAtTime(820, now + 0.08);
-    osc.frequency.exponentialRampToValueAtTime(580, now + dur);
-    filter.frequency.setValueAtTime(1100, now);
-  } else if (actualType === 'baby') {
-    // 아기냥: 760Hz -> 1020Hz -> 690Hz
-    dur = 0.38;
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(760, now);
-    osc.frequency.exponentialRampToValueAtTime(1020, now + 0.13);
-    osc.frequency.exponentialRampToValueAtTime(690, now + dur);
-    filter.frequency.setValueAtTime(1350, now);
-  } else if (actualType === 'deep') {
-    // 대장냥: 340Hz -> 490Hz -> 290Hz
-    dur = 0.5;
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(340, now);
-    osc.frequency.exponentialRampToValueAtTime(490, now + 0.18);
-    osc.frequency.exponentialRampToValueAtTime(290, now + dur);
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(850, now);
-  } else if (actualType === 'sad') {
-    // 칭얼/실패 야옹: 560Hz -> 310Hz 하강 글라이드
-    dur = 0.55;
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(560, now);
-    osc.frequency.exponentialRampToValueAtTime(310, now + dur);
-    filter.frequency.setValueAtTime(820, now);
-    filter.frequency.exponentialRampToValueAtTime(480, now + dur);
-  }
-
-  gain.gain.setValueAtTime(0.001, now);
-  gain.gain.linearRampToValueAtTime(0.24, now + 0.05);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-  vibrato.connect(vibratoGain);
-  vibratoGain.connect(osc.frequency);
-  osc.connect(filter);
-  filter.connect(gain);
-  gain.connect(audioCtx.destination);
-
-  osc.start(now);
-  vibrato.start(now);
-  osc.stop(now + dur + 0.02);
-  vibrato.stop(now + dur + 0.02);
-}
-
-function playTone(freq, startTime, duration, type = 'sine', vol = 0.16, endFreq = null) {
-  if (!audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, startTime);
-  if (endFreq !== null) {
-    osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + duration);
-  }
-  gain.gain.setValueAtTime(0.001, startTime);
-  gain.gain.linearRampToValueAtTime(vol, startTime + 0.015);
-  gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start(startTime);
-  osc.stop(startTime + duration + 0.02);
-}
-
-function playSfx(type) {
-  if (!soundEnabled) return;
-  initAudio();
-  if (!audioCtx) return;
-  const now = audioCtx.currentTime;
-
-  switch (type) {
-    case 'coin':
-      // 988Hz -> 1319Hz 더블 차임
-      playTone(988, now, 0.11, 'sine', 0.18);
-      playTone(1319, now + 0.09, 0.22, 'sine', 0.2);
-      break;
-
-    case 'eat':
-      // 아삭아삭 리듬감 있는 3회 바이트 + 행복한 야옹
-      playTone(260, now, 0.07, 'triangle', 0.18, 140);
-      playTone(300, now + 0.11, 0.07, 'triangle', 0.18, 150);
-      playTone(280, now + 0.22, 0.08, 'triangle', 0.18, 160);
-      setTimeout(() => playMeow('cute'), 320);
-      break;
-
-    case 'churu':
-      // 상승 하프 아르페지오 + 애교 야옹
-      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
-        playTone(f, now + idx * 0.06, 0.18, 'sine', 0.16);
+      const el = document.createElement("div");
+      el.className = "mess-item";
+      el.textContent = isPoop ? "💩" : "💧";
+      el.style.left = leftPct + "%";
+      el.style.top = topPct + "%";
+      el.title = "클릭해서 치우기 (+2🐟)";
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        cleanSingleMess(id, el);
       });
-      setTimeout(() => playMeow('cute'), 330);
-      break;
 
-    case 'wash':
-      // 뽀글뽀글 상승 물방울 블룹
-      [340, 460, 580, 740].forEach((f, idx) => {
-        playTone(f, now + idx * 0.07, 0.11, 'sine', 0.16, f * 1.35);
+      room.appendChild(el);
+      messes.push({ id, el });
+      state.clean = Math.max(0, state.clean - 8);
+      playSFX("mess");
+      say("으악! 방이 어질러졌어!");
+      updateUI();
+    }
+
+    function cleanSingleMess(id, el) {
+      if (state.isGameOver) return;
+      messes = messes.filter((m) => m.id !== id);
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      state.clean = Math.min(100, state.clean + 12);
+      state.cleanCount += 1;
+      state.coin += 2;
+      playSFX("clean");
+      showReward("+2🐟 깔끔 청소!");
+      updateUI();
+    }
+
+    function clearAllMesses() {
+      messes.forEach((m) => {
+        if (m.el && m.el.parentNode) m.el.parentNode.removeChild(m.el);
       });
-      break;
+      messes = [];
+    }
 
-    case 'clean':
-      // 반짝이는 스위프 효과음
-      playTone(620, now, 0.26, 'sine', 0.18, 1480);
-      playTone(930, now + 0.06, 0.22, 'triangle', 0.14, 1760);
-      break;
+    // ==================== UI 렌더링 및 상호작용 ====================
+    function say(msg) {
+      document.getElementById("speechBubble").textContent = msg;
+    }
 
-    case 'mess':
-      // 코믹한 하강 플롭 320Hz -> 140Hz
-      playTone(320, now, 0.22, 'sine', 0.2, 140);
-      break;
+    let toastTimer = null;
+    function showReward(text) {
+      const toast = document.getElementById("rewardToast");
+      toast.textContent = text;
+      toast.style.display = "block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.style.display = "none";
+      }, 1400);
+    }
 
-    case 'shutter':
-      // 카메라 셔터 클릭 버스트
-      playTone(1200, now, 0.035, 'square', 0.16, 300);
-      playTone(900, now + 0.055, 0.045, 'square', 0.14, 220);
-      break;
+    function updateUI() {
+      const cat = CAT_DB[state.currentCatId];
+      const displayName = state.customNames[cat.id] || cat.name;
 
-    case 'fanfare':
-      // 4음 메이저 팡파레 (C5 - E5 - G5 - C6)
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-        playTone(f, now + idx * 0.1, idx === 3 ? 0.38 : 0.12, 'triangle', 0.2);
+      document.getElementById("headerCatEmoji").textContent = cat.emoji;
+      document.getElementById("catNameDisplay").textContent = displayName;
+      document.getElementById("catSprite").textContent = cat.emoji;
+      document.getElementById("catAccessory").textContent = cat.acc;
+      document.getElementById("coinDisplay").textContent = state.coin;
+      document.getElementById("cleanCountDisplay").textContent = state.cleanCount;
+      document.getElementById("soundToggleBtn").textContent = state.soundOn ? "🔊 소리 ON" : "🔇 소리 OFF";
+      document.getElementById("ownedCountDisplay").textContent = state.owned.length;
+      document.getElementById("activeVoiceBadge").textContent = "목소리: " + cat.voice;
+
+      document.getElementById("hungerVal").textContent = Math.round(state.hunger) + "%";
+      document.getElementById("happyVal").textContent = Math.round(state.happy) + "%";
+      document.getElementById("cleanVal").textContent = Math.round(state.clean) + "%";
+
+      document.getElementById("hungerBar").style.width = Math.max(0, Math.min(100, state.hunger)) + "%";
+      document.getElementById("happyBar").style.width = Math.max(0, Math.min(100, state.happy)) + "%";
+      document.getElementById("cleanBar").style.width = Math.max(0, Math.min(100, state.clean)) + "%";
+
+      renderBook();
+      checkGameOver();
+    }
+
+    function renderBook() {
+      const grid = document.getElementById("bookGrid");
+      grid.innerHTML = "";
+      const isMobile = window.innerWidth < 1024;
+
+      CAT_DB.forEach((cat) => {
+        const isOwned = state.owned.includes(cat.id);
+        if (isMobile) {
+          if (state.bookFilter === "owned" && !isOwned) return;
+          if (state.bookFilter === "locked" && isOwned) return;
+        }
+
+        const slot = document.createElement("div");
+        slot.className = "cat-slot " + (isOwned ? "owned" : "locked") + (state.currentCatId === cat.id ? " active" : "");
+        slot.innerHTML = `
+          <div class="slot-emoji">${isOwned ? cat.emoji : "❓"}</div>
+          <div class="slot-name">${isOwned ? (state.customNames[cat.id] || cat.name) : "#" + (cat.id + 1)}</div>
+        `;
+
+        if (isOwned) {
+          slot.addEventListener("click", () => {
+            state.currentCatId = cat.id;
+            playMeow(cat.voice);
+            say((state.customNames[cat.id] || cat.name) + " 등장!");
+            updateUI();
+          });
+        }
+        grid.appendChild(slot);
       });
-      break;
+    }
 
-    case 'fail':
-      // 낮은 버저 180Hz -> 120Hz + 칭얼 야옹
-      playTone(180, now, 0.28, 'sawtooth', 0.18, 120);
-      setTimeout(() => playMeow('sad'), 260);
-      break;
+    function checkGameOver() {
+      if (state.isGameOver) return;
+      if (state.hunger <= 0 || state.happy <= 0 || state.clean <= 0) {
+        state.isGameOver = true;
+        closeStudio();
+        playSFX("gameover");
+        const reason =
+          state.hunger <= 0
+            ? "배부름이 0%가 되어 밥을 찾아 떠났습니다."
+            : state.happy <= 0
+            ? "행복도가 0%가 되어 심심해서 가출했습니다."
+            : "청결도가 0%가 되어 깨끗한 집을 찾아 떠났습니다.";
+        document.getElementById("gameOverReason").textContent = reason;
+        document.getElementById("gameOverModal").classList.add("open");
+      }
+    }
 
-    case 'gameover':
-      // 슬픈 하강 4음 멜로디 + 칭얼 야옹
-      [440, 392, 349.23, 293.66].forEach((f, idx) => {
-        playTone(f, now + idx * 0.16, 0.22, 'triangle', 0.18);
-      });
-      setTimeout(() => playMeow('sad'), 650);
-      break;
-  }
-}
+    function resetGame(keepBook) {
+      clearAllMesses();
+      state.coin = 200;
+      state.hunger = 80;
+      state.happy = 80;
+      state.clean = 85;
+      state.cleanCount = 0;
+      state.isGameOver = false;
+      if (!keepBook) {
+        state.owned = [0];
+        state.currentCatId = 0;
+        state.customNames = { 0: "치즈냥" };
+      }
+      document.getElementById("gameOverModal").classList.remove("open");
+      playMeow(CAT_DB[state.currentCatId].voice);
+      say(keepBook ? "도감을 유지하고 다시 시작!" : "완전 새 게임 시작!");
+      updateUI();
+    }
 
-// ==========================================
-// 2. 30마리 고양이 데이터 (IDs 0..29)
-// ==========================================
-const CATS = [
-  { id: 0, name: "치즈태비냥", emoji: "🐱", grade: "기본", meow: "cute" },
-  { id: 1, name: "턱시도냥", emoji: "🐈‍⬛", grade: "기본", meow: "short" },
-  { id: 2, name: "삼색냥", emoji: "🐈", grade: "기본", meow: "cute" },
-  { id: 3, name: "고등어태비", emoji: "🐯", grade: "기본", meow: "deep" },
-  { id: 4, name: "러시안블루", emoji: "🐺", grade: "레어", meow: "short" },
-  { id: 5, name: "샴고양이", emoji: "🦊", grade: "레어", meow: "cute" },
-  { id: 6, name: "먼치킨냥", emoji: "🐹", grade: "레어", meow: "baby" },
-  { id: 7, name: "스코티시폴드", emoji: "🐻", grade: "레어", meow: "baby" },
-  { id: 8, name: "페르시안냥", emoji: "🦁", grade: "레어", meow: "purr" },
-  { id: 9, name: "벵갈냥", emoji: "🐆", grade: "레어", meow: "deep" },
-  { id: 10, name: "스핑크스냥", emoji: "👽", grade: "에픽", meow: "short" },
-  { id: 11, name: "메인쿤대장", emoji: "🦁", grade: "에픽", meow: "deep" },
-  { id: 12, name: "랙돌천사냥", emoji: "🐩", grade: "에픽", meow: "purr" },
-  { id: 13, name: "노르웨이숲냥", emoji: "🦊", grade: "에픽", meow: "deep" },
-  { id: 14, name: "아비시니안", emoji: "🦌", grade: "에픽", meow: "short" },
-  { id: 15, name: "터키시앙고라", emoji: "🐇", grade: "에픽", meow: "cute" },
-  { id: 16, name: "아메리칸숏헤어", emoji: "🦝", grade: "기본", meow: "short" },
-  { id: 17, name: "브리티시숏헤어", emoji: "🐨", grade: "레어", meow: "purr" },
-  { id: 18, name: "아기우유냥", emoji: "🍼", grade: "레어", meow: "baby" },
-  { id: 19, name: "식빵굽는냥", emoji: "🍞", grade: "레어", meow: "purr" },
-  { id: 20, name: "우주비행사냥", emoji: "👩‍🚀", grade: "전설", meow: "cute" },
-  { id: 21, name: "마법사냥", emoji: "🧙‍♂️", grade: "전설", meow: "baby" },
-  { id: 22, name: "해적선장냥", emoji: "🏴‍☠️", grade: "전설", meow: "deep" },
-  { id: 23, name: "닌자그림자냥", emoji: "🥷", grade: "전설", meow: "short" },
-  { id: 24, name: "왕관황제냥", emoji: "👑", grade: "전설", meow: "deep" },
-  { id: 25, name: "로봇메카냥", emoji: "🤖", grade: "전설", meow: "short" },
-  { id: 26, name: "요정날개냥", emoji: "🧚", grade: "히든", meow: "baby" },
-  { id: 27, name: "용왕신령냥", emoji: "🐉", grade: "히든", meow: "deep" },
-  { id: 28, name: "황금복고양이", emoji: "🪙", grade: "히든", meow: "cute" },
-  { id: 29, name: "우주신냥이", emoji: "🌌", grade: "히든", meow: "purr" }
-];
+    // ==================== 돌봄 액션 버튼 이벤트 ====================
+    document.getElementById("feedBtn").addEventListener("click", () => {
+      if (state.coin < 10) return showReward("코인이 부족해요! (10🐟 필요)");
+      state.coin -= 10;
+      state.hunger = Math.min(100, state.hunger + 22);
+      playSFX("eat");
+      say("냠냠! 사료 맛있다!");
+      if (Math.random() < 0.35) spawnMess();
+      updateUI();
+    });
 
-// ==========================================
-// 3. 게임 상태 관리
-// ==========================================
-let state = {
-  coin: 200,
-  owned: [0],
-  currentCatId: 0,
-  hunger: 80,
-  love: 70,
-  clean: 85,
-  energy: 90,
-  petCount: 0,
-  cleanCount: 0,
-  studioWins: 0,
-  isGameOver: false
-};
+    document.getElementById("churuBtn").addEventListener("click", () => {
+      if (state.coin < 25) return showReward("코인이 부족해요! (25🐟 필요)");
+      state.coin -= 25;
+      state.hunger = Math.min(100, state.hunger + 15);
+      state.happy = Math.min(100, state.happy + 28);
+      playSFX("churu");
+      say("츄르 최고야!! 골골골~");
+      updateUI();
+    });
 
-let messes = [];
-let speechTimer = null;
-let studioAnimId = null;
-let studioState = {
-  active: false,
-  pattern: 0, // 0: 초고속 질주, 1: 변속 페이크, 2: 움직이는 타겟
-  cursorPos: 0,
-  cursorDir: 1,
-  zoneStart: 40,
-  zoneWidth: 16,
-  zoneDir: 1,
-  phase: 0
-};
+    document.getElementById("playBtn").addEventListener("click", () => {
+      state.happy = Math.min(100, state.happy + 18);
+      state.hunger = Math.max(0, state.hunger - 6);
+      state.coin += 3;
+      playMeow(CAT_DB[state.currentCatId].voice);
+      showReward("+3🐟 즐거운 놀이!");
+      say("우다다다! 너무 신나!");
+      updateUI();
+    });
 
-function showSpeech(msg) {
-  const el = document.getElementById('speechBubble');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(speechTimer);
-  speechTimer = setTimeout(() => {
-    el.classList.remove('show');
-  }, 2000);
-}
+    document.getElementById("washBtn").addEventListener("click", () => {
+      if (state.coin < 15) return showReward("코인이 부족해요! (15🐟 필요)");
+      state.coin -= 15;
+      state.clean = Math.min(100, state.clean + 30);
+      state.happy = Math.max(0, state.happy - 4);
+      playSFX("wash");
+      say("보송보송 깨끗해졌어!");
+      updateUI();
+    });
 
-function spawnFloatFx(text, color = '#ffb142') {
-  const room = document.getElementById('roomArea');
-  const fx = document.createElement('div');
-  fx.className = 'float-fx';
-  fx.textContent = text;
-  fx.style.color = color;
-  fx.style.left = (35 + Math.random() * 30) + '%';
-  fx.style.top = (35 + Math.random() * 20) + '%';
-  room.appendChild(fx);
-  setTimeout(() => fx.remove(), 850);
-}
-
-function updateUI() {
-  document.getElementById('coinText').textContent = state.coin;
-  document.getElementById('dexCountText').textContent = state.owned.length;
-
-  const cat = CATS[state.currentCatId];
-  document.getElementById('catRarityBadge').textContent = `No.${cat.id + 1} ${cat.grade}`;
-  document.getElementById('catEmoji').textContent = cat.emoji;
-  document.getElementById('catName').textContent = cat.name;
-
-  const stats = [
-    { key: 'hunger', valId: 'hungerVal', barId: 'hungerBar' },
-    { key: 'love', valId: 'loveVal', barId: 'loveBar' },
-    { key: 'clean', valId: 'cleanVal', barId: 'cleanBar' },
-    { key: 'energy', valId: 'energyVal', barId: 'energyBar' }
-  ];
-
-  stats.forEach((s) => {
-    const v = Math.max(0, Math.min(100, Math.round(state[s.key])));
-    state[s.key] = v;
-    document.getElementById(s.valId).textContent = v + '%';
-    document.getElementById(s.barId).style.width = v + '%';
-  });
-
-  checkHiddenUnlocks();
-  checkGameOver();
-}
-
-// ==========================================
-// 4. 배변 생성 & 청소 시스템
-// ==========================================
-function spawnMess() {
-  if (state.isGameOver || messes.length >= 6) return;
-  const room = document.getElementById('roomArea');
-  const type = Math.random() < 0.6 ? '💩' : '💧';
-  const id = Date.now() + Math.random();
-  const leftPct = (8 + Math.random() * 80) + '%';
-
-  const el = document.createElement('div');
-  el.className = 'mess-item';
-  el.textContent = type;
-  el.style.left = leftPct;
-  el.onclick = (e) => {
-    e.stopPropagation();
-    cleanSingleMess(id);
-  };
-
-  room.appendChild(el);
-  messes.push({ id, type, el });
-  playSfx('mess');
-  showSpeech(type === '💩' ? '응가했다냥! 얼른 치워달라냥!' : '쉬야 실수했다냥...');
-}
-
-function cleanSingleMess(id) {
-  const idx = messes.findIndex((m) => m.id === id);
-  if (idx === -1) return;
-  messes[idx].el.remove();
-  messes.splice(idx, 1);
-
-  state.coin += 2;
-  state.clean = Math.min(100, state.clean + 6);
-  state.cleanCount++;
-  playSfx('clean');
-  spawnFloatFx('+2 🐟 청소완료!', '#70a1ff');
-  updateUI();
-}
-
-function cleanAllMess() {
-  if (messes.length === 0) {
-    playMeow('short');
-    showSpeech('방이 이미 반짝반짝 깨끗하다냥!');
-    return;
-  }
-  const count = messes.length;
-  messes.forEach((m) => m.el.remove());
-  messes = [];
-
-  const reward = count * 2;
-  state.coin += reward;
-  state.clean = Math.min(100, state.clean + count * 6);
-  state.cleanCount += count;
-  playSfx('clean');
-  spawnFloatFx(`+${reward} 🐟 말끔청소!`, '#70a1ff');
-  showSpeech('깨끗해져서 기분이 최고다냥!');
-  updateUI();
-}
-
-// ==========================================
-// 5. 집사 돌보기 액션 & 고양이 전환
-// ==========================================
-function petCat() {
-  if (state.isGameOver) return;
-  state.love = Math.min(100, state.love + 5);
-  state.petCount++;
-  playMeow('random');
-  spawnFloatFx('💕 애정 +5', '#ff6b81');
-  const lines = [
-    '골골골... 집사 손길 최고다냥!',
-    '야옹~ 거기 턱 밑을 긁어달라냥!',
-    '기분 좋아서 꾹꾹이 발사한다냥!',
-    '집사야 나만 예뻐해 줘야 한다냥!'
-  ];
-  showSpeech(lines[Math.floor(Math.random() * lines.length)]);
-  updateUI();
-}
-
-function switchCat(dir) {
-  if (state.owned.length <= 1) {
-    playMeow('short');
-    showSpeech('아직 나 혼자뿐이다냥! 새 냥이를 입양해보자냥!');
-    return;
-  }
-  const curIdx = state.owned.indexOf(state.currentCatId);
-  const nextIdx = (curIdx + dir + state.owned.length) % state.owned.length;
-  state.currentCatId = state.owned[nextIdx];
-  const cat = CATS[state.currentCatId];
-  playMeow(cat.meow || 'random');
-  showSpeech(`${cat.name} 등장이다냥!`);
-  updateUI();
-}
-
-function feedCat() {
-  if (state.coin < 15) {
-    playMeow('sad');
-    showSpeech('생선코인이 부족하다냥! 놀이나 알바로 벌어오라냥!');
-    return;
-  }
-  state.coin -= 15;
-  state.hunger = Math.min(100, state.hunger + 28);
-  state.energy = Math.min(100, state.energy + 8);
-  playSfx('eat');
-  spawnFloatFx('🍖 포만감 +28', '#ffb142');
-  showSpeech('냠냠! 사료가 바삭바삭 맛있다냥!');
-  if (Math.random() < 0.45) setTimeout(spawnMess, 1200);
-  updateUI();
-}
-
-function giveChuru() {
-  if (state.coin < 35) {
-    playMeow('sad');
-    showSpeech('츄르 살 코인이 부족하다냥...');
-    return;
-  }
-  state.coin -= 35;
-  state.hunger = Math.min(100, state.hunger + 20);
-  state.love = Math.min(100, state.love + 25);
-  state.energy = Math.min(100, state.energy + 15);
-  playSfx('churu');
-  spawnFloatFx('💖 애정 +25 / 포만 +20', '#ff6b81');
-  showSpeech('으아앙 츄르다냥!! 집사 사랑한다냥!!');
-  updateUI();
-}
-
-function washCat() {
-  if (state.coin < 20) {
-    playMeow('sad');
-    showSpeech('목욕비 20코인이 부족하다냥!');
-    return;
-  }
-  state.coin -= 20;
-  state.clean = 100;
-  state.love = Math.max(0, state.love - 5);
-  playSfx('wash');
-  setTimeout(() => playMeow('cute'), 300);
-  spawnFloatFx('🫧 청결 100%!', '#70a1ff');
-  showSpeech('물은 싫지만 뽀송뽀송해졌다냥!');
-  updateUI();
-}
-
-function playCat() {
-  if (state.energy < 15) {
-    playMeow('sad');
-    showSpeech('너무 피곤하다냥... 낮잠부터 재워달라냥!');
-    return;
-  }
-  state.energy -= 15;
-  state.hunger = Math.max(0, state.hunger - 8);
-  state.love = Math.min(100, state.love + 10);
-  state.coin += 3;
-  playSfx('coin');
-  setTimeout(() => playMeow('baby'), 160);
-  spawnFloatFx('+3 🐟 낚싯대 성공!', '#ffb142');
-  showSpeech('잡았다냥! 낚싯대 사냥 대성공이다냥!');
-  updateUI();
-}
-
-function walkCat() {
-  if (state.energy < 20) {
-    playMeow('sad');
-    showSpeech('기운이 없어서 산책 못 간다냥...');
-    return;
-  }
-  const earned = 2 + Math.floor(Math.random() * 5); // +2~6🐟
-  state.energy -= 20;
-  state.clean = Math.max(0, state.clean - 12);
-  state.hunger = Math.max(0, state.hunger - 10);
-  state.coin += earned;
-  playSfx('coin');
-  setTimeout(() => playMeow('deep'), 180);
-  spawnFloatFx(`+${earned} 🐟 산책 보물!`, '#2ed573');
-  showSpeech(`산책길에서 생선코인 ${earned}개를 주웠다냥!`);
-  updateUI();
-}
-
-function restCat() {
-  state.energy = Math.min(100, state.energy + 35);
-  state.hunger = Math.max(0, state.hunger - 6);
-  playMeow('purr');
-  spawnFloatFx('⚡ 컨디션 +35', '#2ed573');
-  showSpeech('드르렁... 꿀잠 자고 기운이 펄펄 난다냥!');
-  updateUI();
-}
-
-// ==========================================
-// 6. 입양, 히든 해금, 도감 UI
-// ==========================================
-function adoptCat() {
-  if (state.coin < 80) {
-    playMeow('sad');
-    showSpeech('입양 후원금 80코인이 필요하다냥!');
-    return;
-  }
-  const normalPool = CATS.filter((c) => c.grade !== '히든' && !state.owned.includes(c.id));
-  if (normalPool.length === 0) {
-    playMeow('cute');
-    showSpeech('일반 고양이는 모두 입양했다냥! 이제 히든냥 조건에 도전하자냥!');
-    return;
-  }
-  state.coin -= 80;
-  const picked = normalPool[Math.floor(Math.random() * normalPool.length)];
-  state.owned.push(picked.id);
-  state.currentCatId = picked.id;
-  playSfx('fanfare');
-  setTimeout(() => playMeow(picked.meow || 'cute'), 380);
-  spawnFloatFx(`🎉 ${picked.name} 입양!`, '#ffb142');
-  showSpeech(`새 가족 [${picked.name}]이(가) 합류했다냥!`);
-  updateUI();
-}
-
-function unlockHidden(id, reason) {
-  if (state.owned.includes(id)) return;
-  state.owned.push(id);
-  state.currentCatId = id;
-  playSfx('fanfare');
-  setTimeout(() => playMeow('cute'), 400);
-  spawnFloatFx(`✨ 히든 해금: ${CATS[id].name}!`, '#ffb142');
-  showSpeech(`[${reason}] 달성! 히든 고양이 ${CATS[id].name} 등장!`);
-}
-
-function checkHiddenUnlocks() {
-  if (state.petCount >= 15) unlockHidden(26, '쓰다듬기 15회');
-  if (state.studioWins >= 3) unlockHidden(27, '화보 촬영 3회 성공');
-  if (state.coin >= 300) unlockHidden(28, '생선코인 300개 보유');
-  if (state.owned.length >= 29 && !state.owned.includes(29)) {
-    unlockHidden(29, '29마리 집사 달성');
-    setTimeout(() => {
-      playSfx('fanfare');
-      showSpeech('👑 축하합니다! 30마리 전설의 고양이 도감을 완성했습니다!');
-    }, 800);
-  }
-}
-
-function openDex() {
-  playMeow('short');
-  const grid = document.getElementById('dexGrid');
-  grid.innerHTML = '';
-  CATS.forEach((cat) => {
-    const owned = state.owned.includes(cat.id);
-    const active = state.currentCatId === cat.id;
-    const div = document.createElement('div');
-    div.className = 'dex-item ' + (owned ? (active ? 'owned active' : 'owned') : 'locked');
-    div.innerHTML = `
-      <div style="font-size:26px;">${owned ? cat.emoji : '❓'}</div>
-      <div style="font-weight:800; margin-top:3px;">${owned ? cat.name : '미발견 냥이'}</div>
-      <div style="color:#ffb142; font-size:10px;">No.${cat.id + 1} · ${cat.grade}</div>
-    `;
-    if (owned) {
-      div.onclick = () => {
-        state.currentCatId = cat.id;
-        playMeow(cat.meow || 'random');
-        showSpeech(`${cat.name}와(과) 함께한다냥!`);
+    document.getElementById("cleanBtn").addEventListener("click", () => {
+      if (messes.length > 0) {
+        const target = messes[0];
+        cleanSingleMess(target.id, target.el);
+      } else {
+        state.clean = Math.min(100, state.clean + 10);
+        state.cleanCount += 1;
+        state.coin += 2;
+        playSFX("clean");
+        showReward("+2🐟 먼지 털기!");
+        say("반짝반짝 깨끗한 방!");
         updateUI();
-        closeModal('dexModal');
-      };
+      }
+    });
+
+    document.getElementById("walkBtn").addEventListener("click", () => {
+      const earned = Math.floor(2 + Math.random() * 5); // +2~6🐟
+      state.coin += earned;
+      state.happy = Math.min(100, state.happy + 14);
+      state.hunger = Math.max(0, state.hunger - 8);
+      state.clean = Math.max(0, state.clean - 6);
+      playMeow(CAT_DB[state.currentCatId].voice);
+      showReward(`+${earned}🐟 산책 보물 발견!`);
+      say("바깥 구경 재밌었어!");
+      updateUI();
+    });
+
+    document.getElementById("adoptBtn").addEventListener("click", () => {
+      if (state.coin < 100) return showReward("입양 비용 100🐟가 부족해요!");
+      const locked = CAT_DB.filter((c) => !state.owned.includes(c.id));
+      if (locked.length === 0) return showReward("🎉 30마리 모두 수집 완료!");
+      state.coin -= 100;
+      const picked = locked[Math.floor(Math.random() * locked.length)];
+      state.owned.push(picked.id);
+      state.currentCatId = picked.id;
+      playSFX("fanfare");
+      setTimeout(() => playMeow(picked.voice), 350);
+      showReward(`🎉 신규 입양: ${picked.name}!`);
+      say(`안녕! 나는 ${picked.name}야!`);
+      updateUI();
+    });
+
+    document.getElementById("catActor").addEventListener("click", () => {
+      const cat = CAT_DB[state.currentCatId];
+      playMeow(cat.voice);
+      state.happy = Math.min(100, state.happy + 3);
+      const nextLeft = 20 + Math.random() * 60;
+      document.getElementById("catActor").style.left = nextLeft + "%";
+      say("야옹~ 쓰다듬어 줘서 고마워!");
+      updateUI();
+    });
+
+    document.getElementById("renameBtn").addEventListener("click", () => {
+      const cat = CAT_DB[state.currentCatId];
+      const current = state.customNames[cat.id] || cat.name;
+      const next = prompt("새 고양이 이름을 입력하세요 (최대 10자):", current);
+      if (next && next.trim()) {
+        state.customNames[cat.id] = next.trim().slice(0, 10);
+        updateUI();
+      }
+    });
+
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      if (state.soundOn) playMeow(CAT_DB[state.currentCatId].voice);
+      updateUI();
+    });
+
+    document.getElementById("quickRestartBtn").addEventListener("click", () => {
+      resetGame(true);
+    });
+
+    document.getElementById("retryKeepBookBtn").addEventListener("click", () => resetGame(true));
+    document.getElementById("retryFullResetBtn").addEventListener("click", () => resetGame(false));
+
+    // 모바일 도감 필터 탭
+    document.querySelectorAll(".filter-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.bookFilter = btn.dataset.filter;
+        renderBook();
+      });
+    });
+
+    // ==================== 고양이 화보 스튜디오 3패턴 하드코어 미니게임 ====================
+    const STUDIO_PATTERNS = [
+      "⚡ 초고속 질주",
+      "🌀 변속 페이크",
+      "🎯 움직이는 타겟"
+    ];
+
+    function openStudio() {
+      if (state.isGameOver) return;
+      studioActive = true;
+      studioPattern = Math.floor(Math.random() * 3);
+      cursorPos = 0;
+      cursorDir = 1;
+      targetPos = 38;
+      targetWidth = studioPattern === 0 ? 15 : 18;
+      targetDir = 1;
+      document.getElementById("studioPatternLabel").textContent = STUDIO_PATTERNS[studioPattern];
+      document.getElementById("studioTarget").style.left = targetPos + "%";
+      document.getElementById("studioTarget").style.width = targetWidth + "%";
+      document.getElementById("studioModal").classList.add("open");
+      loopStudio();
     }
-    grid.appendChild(div);
-  });
-  document.getElementById('dexModal').classList.add('open');
-}
 
-function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
-}
-
-// ==========================================
-// 7. 3가지 패턴 하드코어 화보 스튜디오 미니게임
-// ==========================================
-const STUDIO_PATTERNS = [
-  { name: '⚡ 초고속 질주', desc: '엄청난 속도로 왕복하는 바늘을 황금 구역에 멈추세요!' },
-  { name: '🌀 변속 페이크', desc: '갑자기 빨라졌다 느려지는 변속 바늘을 조심하세요!' },
-  { name: '🎯 움직이는 타겟', desc: '황금 촬영 구역까지 좌우로 움직입니다! 타이밍을 노리세요!' }
-];
-
-function openStudio() {
-  if (state.energy < 15) {
-    playMeow('sad');
-    showSpeech('컨디션이 부족해서 화보 촬영을 못 한다냥!');
-    return;
-  }
-  state.energy -= 15;
-  updateUI();
-
-  const pat = Math.floor(Math.random() * 3);
-  studioState = {
-    active: true,
-    pattern: pat,
-    cursorPos: 5,
-    cursorDir: 1,
-    zoneStart: 35 + Math.random() * 30,
-    zoneWidth: 16,
-    zoneDir: Math.random() < 0.5 ? 1 : -1,
-    phase: 0
-  };
-
-  document.getElementById('studioPatternLabel').textContent = STUDIO_PATTERNS[pat].name;
-  document.getElementById('studioDesc').textContent = STUDIO_PATTERNS[pat].desc;
-  document.getElementById('studioModal').classList.add('open');
-
-  cancelAnimationFrame(studioAnimId);
-  runStudioLoop();
-}
-
-function runStudioLoop() {
-  if (!studioState.active) return;
-  studioState.phase += 0.08;
-
-  let speed = 2.1;
-  if (studioState.pattern === 0) {
-    // 초고속 질주
-    speed = 2.85;
-  } else if (studioState.pattern === 1) {
-    // 변속 페이크
-    speed = 1.1 + Math.abs(Math.sin(studioState.phase * 1.7)) * 2.6;
-  } else if (studioState.pattern === 2) {
-    // 움직이는 타겟
-    speed = 1.95;
-    studioState.zoneStart += studioState.zoneDir * 0.85;
-    if (studioState.zoneStart <= 8 || studioState.zoneStart + studioState.zoneWidth >= 92) {
-      studioState.zoneDir *= -1;
+    function closeStudio() {
+      studioActive = false;
+      cancelAnimationFrame(studioRAF);
+      document.getElementById("studioModal").classList.remove("open");
     }
-  }
 
-  studioState.cursorPos += studioState.cursorDir * speed;
-  if (studioState.cursorPos >= 98) {
-    studioState.cursorPos = 98;
-    studioState.cursorDir = -1;
-  } else if (studioState.cursorPos <= 0) {
-    studioState.cursorPos = 0;
-    studioState.cursorDir = 1;
-  }
+    function loopStudio() {
+      if (!studioActive) return;
+      let speed = 2.4;
+      if (studioPattern === 0) {
+        speed = 3.1; // 초고속 질주
+      } else if (studioPattern === 1) {
+        speed = cursorPos > 25 && cursorPos < 65 ? 0.85 : 3.4; // 변속 페이크
+      } else if (studioPattern === 2) {
+        speed = 2.1;
+        targetPos += targetDir * 0.95; // 움직이는 타겟
+        if (targetPos <= 10 || targetPos + targetWidth >= 90) targetDir *= -1;
+        document.getElementById("studioTarget").style.left = targetPos + "%";
+      }
 
-  document.getElementById('gaugeZone').style.left = studioState.zoneStart + '%';
-  document.getElementById('gaugeZone').style.width = studioState.zoneWidth + '%';
-  document.getElementById('gaugeCursor').style.left = studioState.cursorPos + '%';
+      cursorPos += cursorDir * speed;
+      if (cursorPos >= 100) {
+        cursorPos = 100;
+        cursorDir = -1;
+      } else if (cursorPos <= 0) {
+        cursorPos = 0;
+        cursorDir = 1;
+      }
+      document.getElementById("studioCursor").style.left = cursorPos + "%";
+      studioRAF = requestAnimationFrame(loopStudio);
+    }
 
-  studioAnimId = requestAnimationFrame(runStudioLoop);
-}
+    document.getElementById("studioOpenBtn").addEventListener("click", openStudio);
+    document.getElementById("studioCloseBtn").addEventListener("click", closeStudio);
 
-function snapStudioPhoto() {
-  if (!studioState.active) return;
-  studioState.active = false;
-  cancelAnimationFrame(studioAnimId);
-  playSfx('shutter');
+    document.getElementById("shutterBtn").addEventListener("click", () => {
+      if (!studioActive) return;
+      playSFX("shutter");
+      const hit = cursorPos >= targetPos && cursorPos <= targetPos + targetWidth;
+      closeStudio();
+      if (hit) {
+        const reward = 45;
+        state.coin += reward;
+        state.happy = Math.min(100, state.happy + 15);
+        playSFX("fanfare");
+        showReward(`📸 인생샷 대성공! +${reward}🐟`);
+        say("화보 모델 데뷔해도 되겠어!");
+      } else {
+        playSFX("fail");
+        showReward("😅 셔터 타이밍 실패!");
+        say("눈 감았잖아~ 다시 찍어줘!");
+      }
+      updateUI();
+    });
 
-  const hit =
-    studioState.cursorPos >= studioState.zoneStart - 1.5 &&
-    studioState.cursorPos <= studioState.zoneStart + studioState.zoneWidth + 1.5;
+    // ==================== 실시간 상태 감소 & 자동 배설 루프 ====================
+    setInterval(() => {
+      if (state.isGameOver) return;
+      state.hunger = Math.max(0, state.hunger - 1.5);
+      state.happy = Math.max(0, state.happy - 1.2);
+      state.clean = Math.max(0, state.clean - (0.8 + messes.length * 0.7));
+      if (Math.random() < 0.18) spawnMess();
+      updateUI();
+    }, 3500);
 
-  closeModal('studioModal');
-
-  if (hit) {
-    const reward = 25 + Math.floor(Math.random() * 21); // +25~45🐟
-    state.coin += reward;
-    state.love = Math.min(100, state.love + 12);
-    state.studioWins++;
-    setTimeout(() => playSfx('fanfare'), 140);
-    spawnFloatFx(`📸 베스트샷! +${reward} 🐟`, '#ffb142');
-    showSpeech(`완벽한 인생샷이다냥! 모델료 ${reward}코인 획득!`);
-  } else {
-    setTimeout(() => playSfx('fail'), 140);
-    spawnFloatFx('💦 초점이 흔들렸다냥...', '#ff6b81');
-    showSpeech('눈 감았을 때 찍혔다냥... 촬영 실패!');
-  }
-  updateUI();
-}
-
-function closeStudio() {
-  studioState.active = false;
-  cancelAnimationFrame(studioAnimId);
-  closeModal('studioModal');
-}
-
-// ==========================================
-// 8. 자동 감소 루프 & 게임 오버 / 재시작
-// ==========================================
-setInterval(() => {
-  if (state.isGameOver) return;
-  const messPenalty = messes.length * 1.2;
-  state.hunger = Math.max(0, state.hunger - 1.5);
-  state.clean = Math.max(0, state.clean - (1.0 + messPenalty));
-  state.energy = Math.max(0, state.energy - 0.8);
-  if (state.hunger < 25 || state.clean < 25) {
-    state.love = Math.max(0, state.love - 1.5);
-  }
-  if (Math.random() < 0.14) {
-    spawnMess();
-  }
-  updateUI();
-}, 3500);
-
-function checkGameOver() {
-  if (state.isGameOver) return;
-  if (state.hunger <= 0 || state.energy <= 0 || (state.coin < 15 && state.hunger < 15)) {
-    state.isGameOver = true;
-    closeStudio();
-    closeModal('dexModal');
-    playSfx('gameover');
-    document.getElementById('gameOverModal').classList.add('open');
-  }
-}
-
-function clearAllMessDom() {
-  messes.forEach((m) => m.el.remove());
-  messes = [];
-}
-
-function restartKeepDex() {
-  clearAllMessDom();
-  const keptOwned = [...state.owned];
-  const keptCat = state.currentCatId;
-  state = {
-    coin: 200,
-    owned: keptOwned,
-    currentCatId: keptCat,
-    hunger: 80,
-    love: 70,
-    clean: 85,
-    energy: 90,
-    petCount: 0,
-    cleanCount: 0,
-    studioWins: 0,
-    isGameOver: false
-  };
-  closeModal('gameOverModal');
-  playMeow('cute');
-  showSpeech('도감을 유지한 채 새 출발이다냥!');
-  updateUI();
-}
-
-function restartFullNew() {
-  clearAllMessDom();
-  state = {
-    coin: 200,
-    owned: [0],
-    currentCatId: 0,
-    hunger: 80,
-    love: 70,
-    clean: 85,
-    energy: 90,
-    petCount: 0,
-    cleanCount: 0,
-    studioWins: 0,
-    isGameOver: false
-  };
-  closeModal('gameOverModal');
-  playMeow('baby');
-  showSpeech('처음부터 완전 새게임 시작이다냥!');
-  updateUI();
-}
-
-function quickRestart() {
-  restartKeepDex();
-}
-
-updateUI();
-</script>
+    window.addEventListener("resize", renderBook);
+    updateUI();
+  </script>
 </body>
 </html>
