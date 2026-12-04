@@ -1,619 +1,859 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<title>냥냥이 키우기 (모델 알바 + 올클리어 완전체)</title>
-<style>
-body {
-margin: 0; background: #2c2c54; color: #fff;
-display: flex; align-items: center;
-justify-content: center; height: 100vh;
-overflow: hidden; font-family: sans-serif; gap: 18px;
-}
-.main {
-position: relative; width: 540px; background: #40407a;
-padding: 15px; border-radius: 14px;
-border: 3px solid #ffb142; box-sizing: border-box;
-}
-.top {
-display: flex; justify-content: space-between;
-align-items: center; background: #2c2c54;
-padding: 9px 12px; border-radius: 8px;
-font-weight: bold; margin-bottom: 8px; font-size: 14px;
-}
-.name-btn {
-background: #706fd3; color: #fff; border: none;
-border-radius: 5px; padding: 3px 7px;
-font-size: 11px; cursor: pointer; margin-left: 6px;
-}
-.bars {
-display: flex; gap: 8px; margin-bottom: 8px;
-}
-.bar-box {
-flex: 1; background: #2c2c54; padding: 7px;
-border-radius: 8px; font-size: 12px;
-}
-.bar-bg {
-width: 100%; height: 9px; background: #1e272e;
-border-radius: 5px; margin-top: 4px; overflow: hidden;
-}
-.bar-fill { height: 100%; transition: 0.3s; }
-.room {
-position: relative; width: 100%; height: 235px;
-background: linear-gradient(#f7f1e3 68%, #ccae62 68%);
-border-radius: 10px; border: 3px solid #706fd3;
-overflow: hidden; cursor: pointer; transition: 0.4s;
-}
-.room.sakura { background: linear-gradient(#ffcccc 68%, #ffb8b8 68%); }
-.room.space { background: linear-gradient(#192a56 68%, #273c75 68%); }
-.cat-area {
-position: absolute; left: 50%; top: 52%;
-transform: translate(-50%, -50%);
-text-align: center; user-select: none; transition: 0.2s;
-}
-.cat-area:active { transform: translate(-50%, -50%) scale(1.1); }
-.cat-face { font-size: 70px; line-height: 1; }
-.cat-acc { font-size: 25px; margin-bottom: -8px; }
-.cat-msg {
-background: rgba(0,0,0,0.75); color: #fff;
-padding: 4px 10px; border-radius: 12px;
-font-size: 12px; margin-top: 5px;
-}
-.mess {
-position: absolute; font-size: 28px;
-cursor: pointer; user-select: none; animation: pop 0.3s;
-}
-@keyframes pop {
-from { transform: scale(0); }
-to { transform: scale(1); }
-}
-.btns {
-display: grid; grid-template-columns: repeat(3, 1fr);
-gap: 6px; margin-top: 8px;
-}
-.btns button {
-padding: 9px 4px; border: none; border-radius: 8px;
-font-weight: bold; cursor: pointer; font-size: 12px; color: #fff;
-}
-.studio-btn {
-grid-column: span 3;
-background: linear-gradient(90deg, #ff9f1a, #ff3838);
-font-size: 13px !important; padding: 10px !important;
-box-shadow: 0 3px 10px rgba(255, 56, 56, 0.4);
-}
-.overlay {
-display: none; position: absolute;
-top: 0; left: 0; width: 100%; height: 100%;
-background: rgba(20, 20, 40, 0.95);
-border-radius: 11px; flex-direction: column;
-align-items: center; justify-content: center;
-text-align: center; z-index: 20; padding: 20px;
-box-sizing: border-box;
-}
-.studio-bar {
-position: relative; width: 360px; height: 28px;
-background: #1e272e; border: 3px solid #fff;
-border-radius: 14px; margin: 18px 0; overflow: hidden;
-}
-.zone-good {
-position: absolute; left: 32%; width: 36%; height: 100%;
-background: #34ace0;
-}
-.zone-perfect {
-position: absolute; left: 45%; width: 10%; height: 100%;
-background: #ffda79;
-}
-.cursor {
-position: absolute; top: 0; left: 0; width: 8px; height: 100%;
-background: #ff3838; box-shadow: 0 0 8px #fff;
-}
-.shutter-btn {
-padding: 11px 22px; background: #ffda79;
-color: #1e272e; border: none; border-radius: 8px;
-font-size: 15px; font-weight: bold; cursor: pointer;
-margin: 4px;
-}
-.book {
-width: 340px; height: 555px; background: #40407a;
-padding: 14px; border-radius: 14px;
-border: 3px solid #ffb142; box-sizing: border-box;
-display: flex; flex-direction: column;
-}
-.book h3 {
-margin: 0 0 6px; text-align: center;
-color: #ffda79; font-size: 16px;
-}
-.guide-box {
-background: #2c2c54; padding: 7px 9px;
-border-radius: 8px; font-size: 11px;
-color: #d1ccc0; margin-bottom: 8px; line-height: 1.4;
-}
-.grid {
-flex: 1; display: grid;
-grid-template-columns: repeat(4, 1fr);
-gap: 6px; overflow-y: auto; padding-right: 2px;
-}
-.card {
-background: #2c2c54; border-radius: 8px;
-padding: 5px 2px; text-align: center;
-border: 2px solid transparent; cursor: pointer; font-size: 11px;
-}
-.card.has { border-color: #33d9b2; }
-.card.active { border-color: #ffb142; background: #474787; }
-.card .ic { font-size: 24px; display: block; }
-.adopt-btn {
-margin-top: 8px; width: 100%; padding: 10px;
-background: #ff5252; color: #fff; border: none;
-border-radius: 8px; font-weight: bold;
-font-size: 13px; cursor: pointer;
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>30마리 냥냥 다마고치 & 화보 스튜디오</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Malgun Gothic', sans-serif; user-select: none; }
+    body {
+      background: #1e1e3f;
+      color: #f5f6fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .wrap {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .main {
+      width: 660px;
+      max-width: 100%;
+      background: #2c2c54;
+      border: 3px solid #40407a;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #40407a;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lv-badge {
+      background: #ffb142;
+      color: #2c2c54;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+    .cat-name-input {
+      background: #2c2c54;
+      border: 1px solid #706fd3;
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      width: 130px;
+      font-weight: bold;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .coin-box {
+      background: #2c2c54;
+      border: 1px solid #ffb142;
+      color: #ffb142;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .btn-top-restart {
+      background: #ff5252;
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-top-restart:hover { background: #ff793f; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: #40407a;
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 5px;
+      color: #d1ccc0;
+    }
+    .bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #2c2c54;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+    .room {
+      position: relative;
+      height: 290px;
+      background: linear-gradient(180deg, #343466 0%, #26264a 72%, #474787 72%, #3d3d75 100%);
+      border: 2px solid #40407a;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .window-deco {
+      position: absolute;
+      top: 18px;
+      left: 24px;
+      width: 84px;
+      height: 84px;
+      background: #1e272e;
+      border: 4px solid #706fd3;
+      border-radius: 10px;
+      box-shadow: inset 0 0 12px rgba(255, 177, 66, 0.25);
+    }
+    .window-deco::after {
+      content: '🌙';
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 20px;
+    }
+    .cat-stage {
+      position: absolute;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .cat-stage:active { transform: translateX(-50%) scale(0.95); }
+    .speech {
+      background: #fff;
+      color: #2c2c54;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      white-space: nowrap;
+    }
+    .cat-sprite {
+      font-size: 86px;
+      line-height: 1;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.4));
+      animation: floatCat 2.2s ease-in-out infinite;
+    }
+    @keyframes floatCat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .mess-item {
+      position: absolute;
+      font-size: 28px;
+      cursor: pointer;
+      animation: popIn 0.25s ease;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.4));
+    }
+    @keyframes popIn {
+      from { transform: scale(0.2); }
+      to { transform: scale(1); }
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .act-btn {
+      background: #40407a;
+      border: 2px solid #706fd3;
+      color: #fff;
+      padding: 10px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: 0.15s;
+    }
+    .act-btn:hover { background: #4b4b8f; border-color: #ffb142; }
+    .act-btn span { font-size: 11px; color: #ffb142; }
+    .sub-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .sub-btn {
+      background: #ffb142;
+      color: #2c2c54;
+      border: none;
+      padding: 11px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .sub-btn.gacha { background: #33d9b2; }
+    .sub-btn:hover { opacity: 0.92; }
+
+    /* 도감 패널 (420px) */
+    .book {
+      width: 420px;
+      max-width: 100%;
+      background: #2c2c54;
+      border: 3px solid #40407a;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .book-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #40407a;
+    }
+    .book-title { font-size: 16px; font-weight: 800; color: #ffb142; }
+    .book-count { font-size: 13px; color: #d1ccc0; font-weight: bold; }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      max-height: 455px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .cat-card {
+      background: #40407a;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .cat-card.active { border-color: #ffb142; background: #4b4b8f; }
+    .cat-card.locked { opacity: 0.4; cursor: not-allowed; }
+    .cat-card .ico { font-size: 26px; margin-bottom: 3px; }
+    .cat-card .nm { font-size: 11px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cat-card .rt { font-size: 9px; color: #ffb142; }
+
+    /* 화보 스튜디오 모달 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 15, 35, 0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 460px;
+      max-width: 100%;
+      background: #2c2c54;
+      border: 3px solid #ffb142;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+    }
+    .studio-track {
+      position: relative;
+      height: 36px;
+      background: #1e1e3f;
+      border-radius: 999px;
+      border: 2px solid #706fd3;
+      margin: 18px 0;
+      overflow: hidden;
+    }
+    .studio-zone {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      background: rgba(51, 217, 178, 0.45);
+      border-left: 2px solid #33d9b2;
+      border-right: 2px solid #33d9b2;
+    }
+    .studio-cursor {
+      position: absolute;
+      top: 0;
+      width: 8px;
+      height: 100%;
+      background: #ffb142;
+      box-shadow: 0 0 10px #ffb142;
+    }
+
+    /* 게임오버 화면 */
+    #goScreen {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 16, 40, 0.92);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .go-card {
+      width: 420px;
+      max-width: 100%;
+      background: #2c2c54;
+      border: 3px solid #ff5252;
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    }
+    .go-title { font-size: 26px; font-weight: 900; color: #ff5252; margin-bottom: 10px; }
+    .go-reason { font-size: 15px; color: #f5f6fa; background: #40407a; padding: 10px; border-radius: 10px; margin-bottom: 14px; font-weight: bold; }
+    .go-stats { font-size: 14px; color: #ffb142; margin-bottom: 18px; line-height: 1.7; font-weight: bold; }
+    .go-btns { display: flex; flex-direction: column; gap: 10px; }
+    .btn-restart-keep {
+      background: #33d9b2;
+      color: #1e1e3f;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-restart-full {
+      background: #ff5252;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
-<div class="main">
-<div class="overlay" id="goScreen">
-<h2 style="color:#ff5252;font-size:28px;margin:0 0 10px">😿 GAME OVER</h2>
-<p id="goReason" style="font-size:15px;margin:0 0 20px;line-height:1.5"></p>
-<button class="shutter-btn" onclick="restartGame(false)">🔄 상태 초기화 후 다시하기</button>
-</div>
-<div class="overlay" id="clearScreen">
-<div style="font-size:50px;margin-bottom:6px">👑🎉🐱</div>
-<h2 style="color:#ffda79;font-size:26px;margin:0 0 10px">🎊 20종 도감 올클리어! 🎊</h2>
-<p id="clearStats" style="font-size:14px;color:#f7f1e3;margin:0 0 18px;line-height:1.6"></p>
-<div>
-<button class="shutter-btn" style="background:#33d9b2" onclick="continueAfterClear()">🐾 계속 자유롭게 키우기</button>
-<button class="shutter-btn" style="background:#ff5252;color:#fff" onclick="restartGame(true)">🔄 도감까지 초기화 새게임</button>
-</div>
-</div>
-<div class="overlay" id="studioScreen">
-<h3 style="color:#ffda79;margin:0 0 6px;font-size:20px">📸 냥냥 패션 화보 촬영장</h3>
-<p style="font-size:12px;color:#d1ccc0;margin:0">
-노란색 정중앙에 빨간 선이 올 때 셔터를 누르세요!<br>
-(대성공: +50🐟 / 실패: -25🐟 위약금 & 체력 대폭 하락)
-</p>
-<div style="font-size:64px;margin-top:10px" id="studioCat">🐱</div>
-<div class="studio-bar">
-<div class="zone-good"></div>
-<div class="zone-perfect"></div>
-<div class="cursor" id="cursor"></div>
-</div>
-<button class="shutter-btn" onclick="snapPhoto()">📸 찰칵! 셔터 누르기</button>
-</div>
-<div class="top">
-<div>
-<span id="cTitle">No.1 치즈냥 (Lv.1)</span>
-<button class="name-btn" onclick="renameCat()">이름변경</button>
-</div>
-<span>🐟 <b id="coin" style="color:#ffda79">40</b> | 🧹 <b id="cleanCnt">0</b>회</span>
-</div>
-<div class="bars">
-<div class="bar-box">
-<span>🍖 배고픔 <b id="vHung">70</b>%</span>
-<div class="bar-bg"><div id="bHung" class="bar-fill" style="width:70%;background:#ff793f"></div></div>
-</div>
-<div class="bar-box">
-<span>🧶 심심함 <b id="vBore">70</b>%</span>
-<div class="bar-bg"><div id="bBore" class="bar-fill" style="width:70%;background:#34ace0"></div></div>
-</div>
-<div class="bar-box">
-<span>🛁 청결도 <b id="vClean">70</b>%</span>
-<div class="bar-bg"><div id="bClean" class="bar-fill" style="width:70%;background:#33d9b2"></div></div>
-</div>
-</div>
-<div class="room" id="room">
-<div style="position:absolute;top:8px;left:10px;font-size:11px;color:#555;background:rgba(255,255,255,0.75);padding:2px 6px;border-radius:6px">
-⚠️ 배고픔이나 청결이 0%가 되면 게임오버!
-</div>
-<div class="cat-area" onclick="petCat()">
-<div class="cat-acc" id="cAcc">🧀</div>
-<div class="cat-face" id="cFace">🐱</div>
-<div class="cat-msg" id="cMsg">야옹~ 모델 알바하고 20마리 다 모으자!</div>
-</div>
-</div>
-<div class="btns">
-<button style="background:#ff793f" onclick="feed()">🍖 사료주기 (-12🐟)</button>
-<button style="background:#34ace0" onclick="play()">🧶 놀아주기 (+6🐟)</button>
-<button style="background:#33d9b2;color:#1e272e" onclick="wash()">🛁 목욕하기 (-12🐟)</button>
-<button style="background:#ff5252" onclick="churu()">🍤 츄르주기 (-30🐟)</button>
-<button style="background:#2ed573;color:#1e272e" onclick="walk()">🌳 산책가기 (15% 발견)</button>
-<button style="background:#706fd3" onclick="changeTheme()">🏠 방테마변경 (-40🐟)</button>
-<button class="studio-btn" onclick="openStudio()">📸 고양이 모델 알바하기 (하이리스크 · 하이리턴)</button>
-</div>
-</div>
-<div class="book">
-<h3>📖 고양이 도감 (<span id="cnt">1</span> / 20)</h3>
-<div class="guide-box">
-<b style="color:#ffda79">[고양이 모으는 방법]</b><br>
-• 1~12번: <b>[새 고양이 입양]</b> (신규 확률 35%)<br>
-• 13~16번: <b>[🌳 산책가기]</b> (발견 확률 15%)<br>
-• 17~20번: <b>❓카드 클릭</b>해 특별 조건 달성!
-</div>
-<div class="grid" id="grid"></div>
-<button class="adopt-btn" onclick="adoptCat()">🎁 새 고양이 입양 (60🐟 / 확률 35%)</button>
-</div>
-<script>
-const cats = new Array(
-{ id: 0, name: '치즈냥', face: '🐱', acc: '🧀', how: '기본 친구' },
-{ id: 1, name: '우유냥', face: '😺', acc: '🥛', how: '입양(60🐟, 35%)' },
-{ id: 2, name: '리본냥', face: '😸', acc: '🎀', how: '입양(60🐟, 35%)' },
-{ id: 3, name: '생선냥', face: '😻', acc: '🐟', how: '입양(60🐟, 35%)' },
-{ id: 4, name: '낮잠냥', face: '😴', acc: '💤', how: '입양(60🐟, 35%)' },
-{ id: 5, name: '새침냥', face: '😼', acc: '🕶️', how: '입양(60🐟, 35%)' },
-{ id: 6, name: '딸기냥', face: '😺', acc: '🍓', how: '입양(60🐟, 35%)' },
-{ id: 7, name: '클로버냥', face: '🐱', acc: '🍀', how: '입양(60🐟, 35%)' },
-{ id: 8, name: '사과냥', face: '😸', acc: '🍎', how: '입양(60🐟, 35%)' },
-{ id: 9, name: '꿀벌냥', face: '🐱', acc: '🐝', how: '입양(60🐟, 35%)' },
-{ id: 10, name: '튤립냥', face: '😻', acc: '🌷', how: '입양(60🐟, 35%)' },
-{ id: 11, name: '초코냥', face: '🐱', acc: '🍫', how: '입양(60🐟, 35%)' },
-{ id: 12, name: '별빛냥', face: '😽', acc: '⭐', how: '산책가기 보상 (15%)' },
-{ id: 13, name: '해적냥', face: '😼', acc: '🏴‍☠️', how: '산책가기 보상 (15%)' },
-{ id: 14, name: '마법냥', face: '😺', acc: '🪄', how: '산책가기 보상 (15%)' },
-{ id: 15, name: '천사냥', face: '😻', acc: '😇', how: '산책가기 보상 (15%)' },
-{ id: 16, name: '청소왕냥', face: '😼', acc: '🧹', how: '응가/쉬 10번 치우기' },
-{ id: 17, name: '우주냥', face: '🐱', acc: '🚀', how: '고양이 Lv.5 달성' },
-{ id: 18, name: '왕관냥', face: '😸', acc: '👑', how: '코인 200🐟 이상 보유' },
-{ id: 19, name: '무지개냥', face: '😻', acc: '🌈', how: '다른 고양이 15마리 수집' }
-);
-let save = JSON.parse(localStorage.getItem('catSaveFinal')) || {
-coin: 40, cur: 0, owned: new Array(),
-hung: 70, bore: 70, clean: 70, exp: 0,
-cleanCnt: 0, names: {}, theme: 0, cleared: false
-};
-if (!Array.isArray(save.owned)) save.owned = new Array();
-if (!save.owned.includes(0)) {
-save.owned.unshift(0);
-}
-let messes = new Array();
-const themes = new Array('', 'sakura', 'space');
-let isGameOver = false;
-let isPaused = false;
-let isStudio = false;
-let curPos = 0, curDir = 1, studioAnim = null;
-let lastPetTime = 0;
-function persist() {
-localStorage.setItem('catSaveFinal', JSON.stringify(save));
-}
-function say(txt) {
-document.getElementById('cMsg').innerText = txt;
-}
-function getCatName(id) {
-return save.names[id] || cats.at(id).name;
-}
-function openStudio() {
-if (isGameOver || isStudio || isPaused) return;
-if (save.hung < 25 || save.clean < 25) {
-say('배고픔과 청결이 25% 이상이어야 모델 촬영 가능해냥!');
-return;
-}
-isStudio = true;
-curPos = 0;
-curDir = 1;
-document.getElementById('studioCat').innerText = cats.at(save.cur).face;
-document.getElementById('studioScreen').style.display = 'flex';
-runStudioBar();
-}
-function runStudioBar() {
-if (!isStudio) return;
-curPos += curDir * 3.4;
-if (curPos >= 97) { curPos = 97; curDir = -1; }
-if (curPos <= 0) { curPos = 0; curDir = 1; }
-document.getElementById('cursor').style.left = curPos + '%';
-studioAnim = requestAnimationFrame(runStudioBar);
-}
-function snapPhoto() {
-if (!isStudio) return;
-isStudio = false;
-cancelAnimationFrame(studioAnim);
-document.getElementById('studioScreen').style.display = 'none';
-if (curPos >= 44 && curPos <= 56) {
-const reward = 50 + Math.floor(Math.random() * 16);
-save.coin += reward;
-save.exp += 45;
-save.hung -= 15;
-save.clean -= 12;
-say('📸 표지 모델 대성공! 대박 출연료 +' + reward + '🐟!');
-} else if (curPos >= 31 && curPos <= 69) {
-save.coin += 20;
-save.exp += 20;
-save.hung -= 18;
-save.clean -= 15;
-say('📷 광고 모델 합격! 출연료 +20🐟 획득!');
-} else {
-save.coin = Math.max(0, save.coin - 25);
-save.hung -= 22;
-save.clean -= 20;
-save.bore -= 15;
-say('💥 촬영 망했다냥... 위약금 -25🐟 & 체력 급감!');
-}
-updateUI();
-}
-function triggerGameOver(reason) {
-isGameOver = true;
-isStudio = false;
-cancelAnimationFrame(studioAnim);
-document.getElementById('studioScreen').style.display = 'none';
-document.getElementById('goReason').innerHTML = reason + '<br>도달 레벨: Lv.' + (Math.floor(save.exp / 100) + 1) + ' / 수집 고양이: ' + save.owned.length + ' / 20마리';
-document.getElementById('goScreen').style.display = 'flex';
-}
-function triggerGameClear() {
-save.cleared = true;
-isPaused = true;
-isStudio = false;
-cancelAnimationFrame(studioAnim);
-document.getElementById('studioScreen').style.display = 'none';
-const lv = Math.floor(save.exp / 100) + 1;
-document.getElementById('clearStats').innerHTML =
-'축하합니다! 전설의 냥집사가 되었습니다!<br>' +
-'최종 레벨: <b>Lv.' + lv + '</b> | 보유 코인: <b>' + save.coin + '🐟</b><br>' +
-'총 응가·쉬 청소 횟수: <b>' + save.cleanCnt + '회</b>';
-document.getElementById('clearScreen').style.display = 'flex';
-persist();
-}
-function continueAfterClear() {
-isPaused = false;
-document.getElementById('clearScreen').style.display = 'none';
-say('20마리 친구들과 함께하는 행복한 냥월드다냥!');
-}
-function restartGame(fullReset) {
-const room = document.getElementById('room');
-messes.forEach(m => { if (m.parentNode === room) room.removeChild(m); });
-messes = new Array();
-save.coin = 40;
-save.hung = 70;
-save.bore = 70;
-save.clean = 70;
-save.exp = 0;
-save.cleanCnt = 0;
-if (fullReset) {
-save.owned = new Array();
-save.owned.push(0);
-save.cur = 0;
-save.names = {};
-save.theme = 0;
-save.cleared = false;
-}
-isGameOver = false;
-isPaused = false;
-document.getElementById('goScreen').style.display = 'none';
-document.getElementById('clearScreen').style.display = 'none';
-say('다시 열심히 키워달라냥!');
-updateUI();
-drawBook();
-}
-function checkSpecialUnlocks() {
-const lv = Math.floor(save.exp / 100) + 1;
-let unlocked = false;
-if (!save.owned.includes(16) && save.cleanCnt >= 10) {
-save.owned.push(16); unlocked = '청소왕냥';
-}
-if (!save.owned.includes(17) && lv >= 5) {
-save.owned.push(17); unlocked = '우주냥';
-}
-if (!save.owned.includes(18) && save.coin >= 200) {
-save.owned.push(18); unlocked = '왕관냥';
-}
-if (!save.owned.includes(19) && save.owned.length >= 15) {
-save.owned.push(19); unlocked = '무지개냥';
-}
-if (unlocked) {
-say('🎊 히든 고양이 [' + unlocked + '] 해금 완료!');
-drawBook();
-}
-if (!save.cleared && save.owned.length >= 20) {
-triggerGameClear();
-}
-}
-function updateUI() {
-const c = cats.at(save.cur);
-const lv = Math.floor(save.exp / 100) + 1;
-document.getElementById('cTitle').innerText = 'No.' + (c.id + 1) + ' ' + getCatName(c.id) + ' (Lv.' + lv + ')';
-document.getElementById('cAcc').innerText = c.acc;
-document.getElementById('cFace').innerText = c.face;
-document.getElementById('coin').innerText = save.coin;
-document.getElementById('cnt').innerText = save.owned.length;
-document.getElementById('cleanCnt').innerText = save.cleanCnt;
-const room = document.getElementById('room');
-room.className = 'room ' + themes.at(save.theme);
-save.hung = Math.max(0, Math.min(100, Math.round(save.hung)));
-save.bore = Math.max(0, Math.min(100, Math.round(save.bore)));
-save.clean = Math.max(0, Math.min(100, Math.round(save.clean)));
-document.getElementById('vHung').innerText = save.hung;
-document.getElementById('bHung').style.width = save.hung + '%';
-document.getElementById('vBore').innerText = save.bore;
-document.getElementById('bBore').style.width = save.bore + '%';
-document.getElementById('vClean').innerText = save.clean;
-document.getElementById('bClean').style.width = save.clean + '%';
-if (!isGameOver) {
-if (save.hung <= 0) {
-triggerGameOver('배고픔이 0%가 되어 고양이가 밥을 찾아 떠났습니다!');
-} else if (save.clean <= 0) {
-triggerGameOver('청결도가 0%가 되어 너무 지저분해서 고양이가 도망갔습니다!');
-}
-}
-checkSpecialUnlocks();
-persist();
-}
-function drawBook() {
-const grid = document.getElementById('grid');
-grid.innerHTML = '';
-cats.forEach(c => {
-const has = save.owned.includes(c.id);
-const div = document.createElement('div');
-div.className = 'card' + (has ? ' has' : '') + (save.cur === c.id ? ' active' : '');
-const ic = document.createElement('span');
-ic.className = 'ic';
-ic.innerText = has ? c.face : '❓';
-const nm = document.createElement('div');
-nm.innerText = has ? c.acc + getCatName(c.id) : 'No.' + (c.id + 1);
-div.appendChild(ic);
-div.appendChild(nm);
-div.onclick = () => {
-if (isGameOver || isStudio || isPaused) return;
-if (has) {
-save.cur = c.id;
-say(getCatName(c.id) + ' 등장! 야옹~');
-updateUI();
-drawBook();
-} else {
-say('💡 No.' + (c.id + 1) + ' 획득법: ' + c.how);
-}
-};
-grid.appendChild(div);
-});
-}
-function renameCat() {
-if (isGameOver || isStudio || isPaused) return;
-const curName = getCatName(save.cur);
-const next = prompt('새 이름을 입력하세요 (최대 6자):', curName);
-if (next && next.trim()) {
-save.names[save.cur] = next.trim().slice(0, 6);
-updateUI();
-drawBook();
-}
-}
-function petCat() {
-if (isGameOver || isStudio || isPaused) return;
-const now = Date.now();
-if (now - lastPetTime < 4000) {
-say('조금 있다가 다시 쓰다듬어줘냥! (4초 쿨타임)');
-return;
-}
-lastPetTime = now;
-save.bore += 4;
-save.coin += 1;
-save.exp += 5;
-say('골골골~ 기분 좋아! (+1🐟)');
-updateUI();
-}
-function feed() {
-if (isGameOver || isStudio || isPaused) return;
-if (save.coin < 12) { say('코인이 부족해냥! 모델 알바나 청소로 벌어줘!'); return; }
-save.coin -= 12;
-save.hung += 28;
-save.exp += 15;
-say('냠냠! 사료 맛있다냥!');
-if (Math.random() < 0.5) spawnMess();
-updateUI();
-}
-function churu() {
-if (isGameOver || isStudio || isPaused) return;
-if (save.coin < 30) { say('츄르는 30🐟 코인이 필요해냥!'); return; }
-save.coin -= 30;
-save.hung += 45;
-save.bore += 35;
-save.exp += 35;
-say('츄르 최고다냥~ 행복해! (+35 EXP)');
-if (Math.random() < 0.4) spawnMess();
-updateUI();
-}
-function play() {
-if (isGameOver || isStudio || isPaused) return;
-if (save.hung < 18 || save.clean < 15) {
-say('배고프거나 더러워서 못 놀겠다냥!');
-return;
-}
-save.hung -= 12;
-save.bore += 22;
-save.clean -= 8;
-save.coin += 6;
-save.exp += 18;
-say('우다다다! 신난다냥! (+6🐟)');
-updateUI();
-}
-function wash() {
-if (isGameOver || isStudio || isPaused) return;
-if (save.coin < 12) { say('코인이 부족해냥!'); return; }
-save.coin -= 12;
-save.clean += 32;
-save.exp += 15;
-say('뽀송뽀송 깨끗해졌다냥~');
-updateUI();
-}
-function walk() {
-if (isGameOver || isStudio || isPaused) return;
-if (save.hung < 22 || save.clean < 22) {
-say('배고프거나 더러워서 산책 못 가냥!');
-return;
-}
-save.hung -= 15;
-save.clean -= 12;
-save.bore += 25;
-save.exp += 22;
-const walkPool = new Array(12, 13, 14, 15).filter(id => !save.owned.includes(id));
-if (walkPool.length > 0 && Math.random() < 0.15) {
-const foundId = walkPool.at(Math.floor(Math.random() * walkPool.length));
-save.owned.push(foundId);
-save.cur = foundId;
-say('🌳 대박! 산책 중 희귀 고양이 [' + cats.at(foundId).name + '] 발견!');
-drawBook();
-} else {
-const bonus = 5 + Math.floor(Math.random() * 8);
-save.coin += bonus;
-say('🌳 산책 다녀왔다냥! 길에서 +' + bonus + '🐟 주웠다!');
-}
-updateUI();
-}
-function changeTheme() {
-if (isGameOver || isStudio || isPaused) return;
-if (save.coin < 40) { say('방 테마 변경은 40🐟 필요해냥!'); return; }
-save.coin -= 40;
-save.theme = (save.theme + 1) % themes.length;
-say('🏠 새로운 방 인테리어 마음에 든다냥!');
-updateUI();
-}
-function spawnMess() {
-if (isGameOver || isPaused || messes.length >= 8) return;
-const room = document.getElementById('room');
-const el = document.createElement('div');
-el.className = 'mess';
-const isPoop = Math.random() < 0.55;
-el.innerText = isPoop ? '💩' : '💧';
-el.style.left = (25 + Math.random() * 440) + 'px';
-el.style.top = (150 + Math.random() * 45) + 'px';
-el.onclick = e => {
-e.stopPropagation();
-if (isGameOver || isStudio || isPaused) return;
-room.removeChild(el);
-messes = messes.filter(m => m !== el);
-save.clean += 8;
-save.coin += 3;
-save.exp += 10;
-save.cleanCnt++;
-say((isPoop ? '응가' : '쉬') + ' 치우기 완료! (+3🐟)');
-updateUI();
-};
-room.appendChild(el);
-messes.push(el);
-say(isPoop ? '앗! 응가 쌌다냥... 빨리 치워줘!' : '찔끔... 쉬 쌌다냥!');
-}
-function adoptCat() {
-if (isGameOver || isStudio || isPaused) return;
-if (save.coin < 60) { say('입양하려면 60🐟 코인이 필요해냥!'); return; }
-save.coin -= 60;
-const adoptPool = new Array(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11).filter(id => !save.owned.includes(id));
-if (adoptPool.length > 0 && Math.random() < 0.35) {
-const pickedId = adoptPool.at(Math.floor(Math.random() * adoptPool.length));
-save.owned.push(pickedId);
-save.cur = pickedId;
-say('🎉 축하해! 새로운 친구 [' + cats.at(pickedId).name + '] 입양 성공!');
-drawBook();
-} else {
-save.coin += 10;
-save.exp += 40;
-say('💨 아쉽다냥! 새 친구는 안 왔지만 +40 EXP & +10🐟!');
-}
-updateUI();
-}
-setInterval(() => {
-if (isGameOver || isStudio || isPaused) return;
-save.hung -= 2;
-save.bore -= 1.5;
-save.clean -= (1.5 + messes.length * 1.5);
-if (Math.random() < 0.22) spawnMess();
-updateUI();
-}, 3000);
-updateUI();
-drawBook();
-</script>
+  <div class="wrap">
+    <!-- 메인 육성 창 (660px) -->
+    <div class="main">
+      <div class="top">
+        <div class="top-left">
+          <span class="lv-badge" id="lvBadge">Lv.1</span>
+          <input type="text" id="catNameInput" class="cat-name-input" maxlength="10" value="치즈냥" onchange="renameCat(this.value)" />
+        </div>
+        <div class="top-right">
+          <div class="coin-box">🐟 <span id="coin">200</span></div>
+          <button class="btn-top-restart" onclick="confirmQuickRestart()">🔄 재시작</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label"><span>🍖 배부름</span><span id="hungVal">70%</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="hungBar" style="width:70%; background:#ffb142;"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><span>🧶 즐거움</span><span id="boreVal">70%</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="boreBar" style="width:70%; background:#33d9b2;"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><span>✨ 청결도</span><span id="cleanVal">70%</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="cleanBar" style="width:70%; background:#706fd3;"></div></div>
+        </div>
+      </div>
+
+      <div class="room" id="roomArea">
+        <div class="window-deco"></div>
+        <div class="cat-stage" onclick="petCat()">
+          <div class="speech" id="speech">냐옹! 반가워 집사야 🐾</div>
+          <div class="cat-sprite" id="catSprite">🐱</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="act-btn" onclick="feedCat()">🐟 밥주기<span>-15🐟 / 배부름+25</span></button>
+        <button class="act-btn" onclick="playCat()">🧶 놀아주기<span>+3🐟 / 즐거움+20</span></button>
+        <button class="act-btn" onclick="cleanRoom()">🧹 청소하기<span>+2🐟 / 청결+25</span></button>
+        <button class="act-btn" onclick="walkCat()">🌳 산책하기<span>+2~6🐟 / 경험치+15</span></button>
+      </div>
+
+      <div class="sub-actions">
+        <button class="sub-btn" onclick="openStudio()">📸 화보 스튜디오 (보너스 🐟)</button>
+        <button class="sub-btn gacha" onclick="drawCat()">🎁 새 고양이 입양 (100🐟)</button>
+      </div>
+    </div>
+
+    <!-- 30종 고양이 도감 (420px) -->
+    <div class="book">
+      <div class="book-header">
+        <span class="book-title">📖 30종 고양이 도감</span>
+        <span class="book-count" id="bookCount">1 / 30마리</span>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
+    </div>
+  </div>
+
+  <!-- 화보 스튜디오 미니게임 -->
+  <div class="modal-overlay" id="studioModal">
+    <div class="modal-box">
+      <h3 style="color:#ffb142; margin-bottom:6px;">📸 하드코어 화보 스튜디오</h3>
+      <p id="studioDesc" style="font-size:13px; color:#d1ccc0;">움직이는 바가 초록 구역에 올 때 셔터를 누르세요!</p>
+      <div class="studio-track">
+        <div class="studio-zone" id="studioZone"></div>
+        <div class="studio-cursor" id="studioCursor"></div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center;">
+        <button class="sub-btn" style="flex:1;" onclick="snapStudio()">📷 셔터 촬영!</button>
+        <button class="sub-btn" style="background:#706fd3; color:#fff; width:90px;" onclick="closeStudio()">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 게임 오버 화면 -->
+  <div id="goScreen">
+    <div class="go-card">
+      <div class="go-title">😿 GAME OVER</div>
+      <div class="go-reason" id="goReason">배고픔이 0%가 되어 고양이가 가출했습니다...</div>
+      <div class="go-stats" id="goStats">
+        도달 레벨: Lv.1<br />
+        수집한 도감: 1 / 30마리
+      </div>
+      <div class="go-btns">
+        <button class="btn-restart-keep" onclick="restartGame(false)">🔄 도감 유지하고 다시하기</button>
+        <button class="btn-restart-full" onclick="restartGame(true)">🆕 처음부터 완전 새게임</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATS = [
+      { id: 0, name: '치즈냥', icon: '🐱', grade: '노멀' },
+      { id: 1, name: '턱시도냥', icon: '🐈‍⬛', grade: '노멀' },
+      { id: 2, name: '삼색냥', icon: '🐈', grade: '노멀' },
+      { id: 3, name: '고등어냥', icon: '🐯', grade: '노멀' },
+      { id: 4, name: '올블랙냥', icon: '🖤', grade: '노멀' },
+      { id: 5, name: '백설냥', icon: '🤍', grade: '노멀' },
+      { id: 6, name: '회색먼치킨', icon: '🐭', grade: '노멀' },
+      { id: 7, name: '러시안블루', icon: '🫐', grade: '레어' },
+      { id: 8, name: '샴고양이', icon: '🦊', grade: '레어' },
+      { id: 9, name: '스코티시폴드', icon: '🦉', grade: '레어' },
+      { id: 10, name: '아메숏', icon: '🦝', grade: '레어' },
+      { id: 11, name: '뱅갈냥', icon: '🐆', grade: '레어' },
+      { id: 12, name: '노르웨이숲', icon: '🦁', grade: '레어' },
+      { id: 13, name: '페르시안', icon: '🐩', grade: '레어' },
+      { id: 14, name: '스핑크스', icon: '👽', grade: '에픽' },
+      { id: 15, name: '랙돌냥', icon: '🧸', grade: '에픽' },
+      { id: 16, name: '메인쿤', icon: '🐺', grade: '에픽' },
+      { id: 17, name: '아비시니안', icon: '🦌', grade: '에픽' },
+      { id: 18, name: '터키시앙고라', icon: '🕊️', grade: '에픽' },
+      { id: 19, name: '코숏왕자', icon: '👑', grade: '에픽' },
+      { id: 20, name: '식빵굽는냥', icon: '🍞', grade: '유니크' },
+      { id: 21, name: '해적선장냥', icon: '🏴‍☠️', grade: '유니크' },
+      { id: 22, name: '마법사냥', icon: '🧙', grade: '유니크' },
+      { id: 23, name: '우주비행사냥', icon: '🚀', grade: '유니크' },
+      { id: 24, name: '닌자냥', icon: '🥷', grade: '유니크' },
+      { id: 25, name: '요리사냥', icon: '👨‍🍳', grade: '레전드' },
+      { id: 26, name: '탐정냥', icon: '🕵️', grade: '레전드' },
+      { id: 27, name: '로봇냥', icon: '🤖', grade: '레전드' },
+      { id: 28, name: '천사냥', icon: '😇', grade: '미스틱' },
+      { id: 29, name: '황금신냥', icon: '🌟', grade: '미스틱' }
+    ];
+
+    const STORAGE_KEY = 'catSave30_v3';
+    let isGameOver = false;
+    let messes = [];
+    let studioAnim = null;
+    let studioPos = 0;
+    let studioDir = 1;
+    let studioPattern = 0;
+    let studioZoneStart = 40;
+    let studioZoneWidth = 18;
+
+    function createDefaultSave() {
+      return {
+        coin: 200,
+        lv: 1,
+        exp: 0,
+        hung: 70,
+        bore: 70,
+        clean: 70,
+        cleanCnt: 0,
+        curCat: 0,
+        owned: [0],
+        names: { 0: '치즈냥' }
+      };
+    }
+
+    let save = loadSave();
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultSave();
+        const parsed = JSON.parse(raw);
+        return Object.assign(createDefaultSave(), parsed);
+      } catch (e) {
+        return createDefaultSave();
+      }
+    }
+
+    function persistSave() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+      } catch (e) {}
+    }
+
+    function say(text) {
+      document.getElementById('speech').textContent = text;
+    }
+
+    function addExp(amount) {
+      if (isGameOver) return;
+      save.exp += amount;
+      const need = save.lv * 50;
+      if (save.exp >= need) {
+        save.exp -= need;
+        save.lv += 1;
+        say('🎉 레벨 업! Lv.' + save.lv + ' 달성!');
+      }
+    }
+
+    function spawnMess() {
+      if (isGameOver || messes.length >= 6) return;
+      const room = document.getElementById('roomArea');
+      const type = Math.random() < 0.5 ? '💩' : '💧';
+      const el = document.createElement('div');
+      el.className = 'mess-item';
+      el.textContent = type;
+      const x = 30 + Math.floor(Math.random() * 540);
+      const y = 185 + Math.floor(Math.random() * 70);
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.onclick = function () {
+        if (isGameOver) return;
+        el.remove();
+        messes = messes.filter(m => m !== el);
+        save.clean = Math.min(100, save.clean + 8);
+        save.coin += 2;
+        say('쓱싹쓱싹! 바닥 청소 완료 (+2🐟)');
+        updateUI();
+      };
+      room.appendChild(el);
+      messes.push(el);
+    }
+
+    function clearAllMesses() {
+      messes.forEach(el => el.remove());
+      messes = [];
+    }
+
+    function feedCat() {
+      if (isGameOver) return;
+      if (save.coin < 15) {
+        say('🐟 생선 코인이 부족해요! (15🐟 필요)');
+        return;
+      }
+      save.coin -= 15;
+      save.hung = Math.min(100, save.hung + 25);
+      addExp(10);
+      say('냠냠! 맛있는 생선 최고다냥~ 🐟');
+      if (Math.random() < 0.45) spawnMess();
+      updateUI();
+    }
+
+    function playCat() {
+      if (isGameOver) return;
+      save.bore = Math.min(100, save.bore + 20);
+      save.hung = Math.max(0, save.hung - 6);
+      save.coin += 3;
+      addExp(12);
+      say('우다다다! 너무 신난다냥! (+3🐟)');
+      checkGameOver();
+      updateUI();
+    }
+
+    function cleanRoom() {
+      if (isGameOver) return;
+      clearAllMesses();
+      save.clean = Math.min(100, save.clean + 25);
+      save.cleanCnt += 1;
+      save.coin += 2;
+      addExp(8);
+      say('반짝반짝 깨끗해졌다냥! (+2🐟)');
+      updateUI();
+    }
+
+    function walkCat() {
+      if (isGameOver) return;
+      if (save.hung <= 12) {
+        say('배가 너무 고파서 산책할 힘이 없다냥...');
+        return;
+      }
+      const earned = 2 + Math.floor(Math.random() * 5); // +2~6🐟
+      save.coin += earned;
+      save.hung = Math.max(0, save.hung - 10);
+      save.clean = Math.max(0, save.clean - 8);
+      save.bore = Math.min(100, save.bore + 12);
+      addExp(15);
+      say('산책하면서 생선 ' + earned + '개 주웠다냥! 🌳');
+      if (Math.random() < 0.4) spawnMess();
+      checkGameOver();
+      updateUI();
+    }
+
+    function petCat() {
+      if (isGameOver) return;
+      save.bore = Math.min(100, save.bore + 4);
+      say('골골골... 기분 좋다냥 💕');
+      updateUI();
+    }
+
+    function drawCat() {
+      if (isGameOver) return;
+      if (save.coin < 100) {
+        say('새 고양이 입양에는 100🐟가 필요해요!');
+        return;
+      }
+      const unowned = CATS.filter(c => !save.owned.includes(c.id));
+      if (unowned.length === 0) {
+        say('축하합니다! 30종 고양이를 모두 모았어요! 🏆');
+        return;
+      }
+      save.coin -= 100;
+      const picked = unowned[Math.floor(Math.random() * unowned.length)];
+      save.owned.push(picked.id);
+      save.names[picked.id] = picked.name;
+      save.curCat = picked.id;
+      say('🎊 새 가족 [' + picked.name + '] 입양 성공!');
+      updateUI();
+    }
+
+    function selectCat(id) {
+      if (isGameOver || !save.owned.includes(id)) return;
+      save.curCat = id;
+      say((save.names[id] || CATS[id].name) + ' 등장이다냥! 🐾');
+      updateUI();
+    }
+
+    function renameCat(val) {
+      if (isGameOver) return;
+      const trimmed = val.trim();
+      if (!trimmed) return;
+      save.names[save.curCat] = trimmed;
+      updateUI();
+    }
+
+    /* 하드코어 3패턴 화보 스튜디오 */
+    function openStudio() {
+      if (isGameOver) return;
+      document.getElementById('studioModal').style.display = 'flex';
+      studioPattern = Math.floor(Math.random() * 3);
+      studioPos = 0;
+      studioDir = 1;
+      studioZoneStart = 20 + Math.floor(Math.random() * 55);
+      studioZoneWidth = studioPattern === 2 ? 13 : 16;
+
+      const zoneEl = document.getElementById('studioZone');
+      zoneEl.style.left = studioZoneStart + '%';
+      zoneEl.style.width = studioZoneWidth + '%';
+
+      const patternNames = [
+        '패턴 1: 초고속 등속 스캔! 정확한 타이밍에 촬영하세요!',
+        '패턴 2: 변속 가속 바! 중앙 부근에서 급가속합니다!',
+        '패턴 3: 좁은 황금 구역 + 왕복 페이크 모션!'
+      ];
+      document.getElementById('studioDesc').textContent = patternNames[studioPattern];
+
+      if (studioAnim) cancelAnimationFrame(studioAnim);
+      let tick = 0;
+      function loopStudio() {
+        if (isGameOver) {
+          closeStudio();
+          return;
+        }
+        tick += 1;
+        let speed = 1.9;
+        if (studioPattern === 1) {
+          speed = 1.1 + Math.abs(Math.sin(tick * 0.08)) * 2.4;
+        } else if (studioPattern === 2) {
+          speed = 2.1;
+          if (tick % 45 === 0 && Math.random() < 0.45) studioDir *= -1;
+        }
+        studioPos += studioDir * speed;
+        if (studioPos >= 98) { studioPos = 98; studioDir = -1; }
+        if (studioPos <= 0) { studioPos = 0; studioDir = 1; }
+        document.getElementById('studioCursor').style.left = studioPos + '%';
+        studioAnim = requestAnimationFrame(loopStudio);
+      }
+      studioAnim = requestAnimationFrame(loopStudio);
+    }
+
+    function snapStudio() {
+      if (isGameOver) return;
+      const hit = studioPos >= studioZoneStart && studioPos <= (studioZoneStart + studioZoneWidth);
+      closeStudio();
+      if (hit) {
+        const prize = 18 + Math.floor(Math.random() * 13);
+        save.coin += prize;
+        addExp(20);
+        say('📸 베스트 컷 성공! 화보 모델료 +' + prize + '🐟');
+      } else {
+        save.bore = Math.max(0, save.bore - 5);
+        say('📸 찰칵! 아쉽게 초점이 흔들렸다냥...');
+      }
+      updateUI();
+    }
+
+    function closeStudio() {
+      if (studioAnim) {
+        cancelAnimationFrame(studioAnim);
+        studioAnim = null;
+      }
+      document.getElementById('studioModal').style.display = 'none';
+    }
+
+    /* 게임 오버 및 재시작 로직 */
+    function checkGameOver() {
+      if (isGameOver) return;
+      if (save.hung <= 0) {
+        triggerGameOver('배부름 수치가 0%가 되어 고양이가 굶주림에 지쳐 떠났습니다...');
+      } else if (save.clean <= 0) {
+        triggerGameOver('청결도 수치가 0%가 되어 방이 너무 더러워져 고양이가 가출했습니다...');
+      }
+    }
+
+    function triggerGameOver(reason) {
+      isGameOver = true;
+      closeStudio();
+      document.getElementById('goReason').textContent = reason;
+      document.getElementById('goStats').innerHTML =
+        '도달 레벨: Lv.' + save.lv + '<br />' +
+        '수집한 도감: ' + save.owned.length + ' / 30마리';
+      document.getElementById('goScreen').style.display = 'flex';
+    }
+
+    function confirmQuickRestart() {
+      triggerGameOver('집사의 요청으로 게임을 재시작합니다. 방식을 선택하세요!');
+    }
+
+    function restartGame(fullReset) {
+      isGameOver = false;
+      closeStudio();
+      clearAllMesses();
+      document.getElementById('goScreen').style.display = 'none';
+
+      if (fullReset) {
+        save = createDefaultSave();
+        say('🆕 처음부터 완전 새게임 시작! (초기 자금 200🐟)');
+      } else {
+        const keptOwned = Array.isArray(save.owned) && save.owned.length > 0 ? save.owned.slice() : [0];
+        const keptNames = Object.assign({ 0: '치즈냥' }, save.names || {});
+        const keptCurCat = keptOwned.includes(save.curCat) ? save.curCat : keptOwned[0];
+        save = {
+          coin: 200,
+          lv: 1,
+          exp: 0,
+          hung: 70,
+          bore: 70,
+          clean: 70,
+          cleanCnt: 0,
+          curCat: keptCurCat,
+          owned: keptOwned,
+          names: keptNames
+        };
+        say('🔄 도감을 유지한 채 새롭게 다시 시작합니다! (200🐟)');
+      }
+      updateUI();
+    }
+
+    function renderBook() {
+      const grid = document.getElementById('catGrid');
+      grid.innerHTML = '';
+      CATS.forEach(cat => {
+        const unlocked = save.owned.includes(cat.id);
+        const card = document.createElement('div');
+        card.className = 'cat-card' + (unlocked ? '' : ' locked') + (save.curCat === cat.id ? ' active' : '');
+        const displayName = unlocked ? (save.names[cat.id] || cat.name) : '???';
+        card.innerHTML =
+          '<div class="ico">' + (unlocked ? cat.icon : '❓') + '</div>' +
+          '<div class="nm">' + displayName + '</div>' +
+          '<div class="rt">' + cat.grade + '</div>';
+        if (unlocked) {
+          card.onclick = () => selectCat(cat.id);
+        }
+        grid.appendChild(card);
+      });
+      document.getElementById('bookCount').textContent = save.owned.length + ' / 30마리';
+    }
+
+    function updateUI() {
+      document.getElementById('coin').textContent = save.coin;
+      document.getElementById('lvBadge').textContent = 'Lv.' + save.lv;
+      document.getElementById('catNameInput').value = save.names[save.curCat] || CATS[save.curCat].name;
+      document.getElementById('catSprite').textContent = CATS[save.curCat].icon;
+
+      document.getElementById('hungVal').textContent = save.hung + '%';
+      document.getElementById('hungBar').style.width = save.hung + '%';
+
+      document.getElementById('boreVal').textContent = save.bore + '%';
+      document.getElementById('boreBar').style.width = save.bore + '%';
+
+      document.getElementById('cleanVal').textContent = save.clean + '%';
+      document.getElementById('cleanBar').style.width = save.clean + '%';
+
+      renderBook();
+      persistSave();
+    }
+
+    // 실시간 상태 감소 루프 (게임오버 시 일시정지)
+    setInterval(() => {
+      if (isGameOver) return;
+      save.hung = Math.max(0, save.hung - 2);
+      save.bore = Math.max(0, save.bore - 2);
+      const messPenalty = messes.length > 0 ? 2 : 1;
+      save.clean = Math.max(0, save.clean - messPenalty);
+
+      if (Math.random() < 0.25) spawnMess();
+      checkGameOver();
+      updateUI();
+    }, 3500);
+
+    updateUI();
+  </script>
 </body>
 </html>
