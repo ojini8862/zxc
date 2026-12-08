@@ -2,14 +2,29 @@
    BEYOND THE STARS
    MAIN GAME CONTROLLER
 
-   Version : 1.0
+   Version : 2.0
    Type    : Main System
+
+   Responsibilities:
+   - Global BTS API
+   - Application State
+   - Game Controller
+   - Input Controller
+   - Save / Load
+   - Settings
+   - Effects
 ========================================= */
+
+
+(() => {
+
+"use strict";
 
 
 /* =========================================
    01. GAME CONFIGURATION
 ========================================= */
+
 
 const GAME_CONFIG = {
 
@@ -31,81 +46,135 @@ const GAME_CONFIG = {
 
 
 /* =========================================
-   02. GAME STATE
+   02. GLOBAL APPLICATION STATE
 ========================================= */
 
-const APP = {
 
-    initialized: false,
+const DEFAULT_SETTINGS = {
 
-    started: false,
+    musicVolume: 0.35,
 
-    paused: false,
+    soundVolume: 0.45,
 
-    currentScene: "title",
+    vibration: true,
 
-    previousScene: null,
+    textSpeed: 35
 
-    startTime: null,
+};
 
-    pausedTime: 0,
 
-    pauseStartedAt: null,
+const APP = window.BTS?.app || {};
 
-    dialogueActive: false,
 
-    settings: {
+Object.assign(APP, {
 
-        musicVolume: 0.35,
+    initialized: APP.initialized ?? false,
 
-        soundVolume: 0.45,
+    started: APP.started ?? false,
 
-        vibration: true,
+    paused: APP.paused ?? false,
 
-        textSpeed: 35
+    currentScene: APP.currentScene || "title",
 
-    }
+    previousScene: APP.previousScene || null,
+
+    startTime: APP.startTime ?? null,
+
+    pausedTime: APP.pausedTime ?? 0,
+
+    pauseStartedAt: APP.pauseStartedAt ?? null,
+
+    dialogueActive: APP.dialogueActive ?? false
+
+});
+
+
+APP.settings = {
+
+    ...DEFAULT_SETTINGS,
+
+    ...(APP.settings || {})
+
+};
+
+
+/* GAME TIME */
+
+APP.time = APP.time || {
+
+    elapsed: 0,
+
+    remaining: GAME_CONFIG.targetPlayTime
 
 };
 
 
 /* =========================================
-   03. EVENT SYSTEM
+   03. GLOBAL BTS CONNECTION
 ========================================= */
 
-const EventManager = {
 
-    events: new Map(),
+const BTS = window.BTS || {};
+
+window.BTS = BTS;
 
 
-    on(eventName, callback) {
+BTS.config = {
 
-        if (!this.events.has(eventName)) {
+    ...GAME_CONFIG,
 
-            this.events.set(eventName, []);
+    ...(BTS.config || {})
+
+};
+
+
+BTS.app = APP;
+
+
+/* =========================================
+   04. EVENT SYSTEM CONNECTION
+========================================= */
+
+
+const externalEventManager =
+
+    typeof EventManager !== "undefined"
+
+        ? EventManager
+
+        : null;
+
+
+const localEvents = new Map();
+
+
+const LocalEventManager = {
+
+
+    on(name, callback) {
+
+        if (!localEvents.has(name)) {
+
+            localEvents.set(name, []);
 
         }
 
-        this.events.get(eventName).push(callback);
+        localEvents.get(name).push(callback);
 
-        return () => {
-
-            this.off(eventName, callback);
-
-        };
+        return () => this.off(name, callback);
 
     },
 
 
-    off(eventName, callback) {
+    off(name, callback) {
 
-        if (!this.events.has(eventName)) return;
+        const callbacks = localEvents.get(name);
 
-        const callbacks = this.events.get(eventName);
+        if (!callbacks) return;
 
-        this.events.set(
+        localEvents.set(
 
-            eventName,
+            name,
 
             callbacks.filter(fn => fn !== callback)
 
@@ -114,18 +183,9 @@ const EventManager = {
     },
 
 
-    emit(eventName, data = {}) {
+    emit(name, data = {}) {
 
-        if (GAME_CONFIG.debugMode) {
-
-            console.log(
-                `[BTS EVENT] ${eventName}`,
-                data
-            );
-
-        }
-
-        const callbacks = this.events.get(eventName);
+        const callbacks = localEvents.get(name);
 
         if (!callbacks) return;
 
@@ -138,8 +198,11 @@ const EventManager = {
             } catch (error) {
 
                 console.error(
-                    `Event Error: ${eventName}`,
+
+                    `[BTS EVENT ERROR] ${name}`,
+
                     error
+
                 );
 
             }
@@ -151,11 +214,47 @@ const EventManager = {
 };
 
 
+const Events =
+
+    BTS.events &&
+
+    typeof BTS.events.on === "function" &&
+
+    typeof BTS.events.emit === "function"
+
+        ? BTS.events
+
+        : externalEventManager
+
+            ? {
+
+                on: (name, callback) =>
+
+                    externalEventManager.on(name, callback),
+
+                off: (name, callback) =>
+
+                    externalEventManager.off(name, callback),
+
+                emit: (name, data) =>
+
+                    externalEventManager.emit(name, data)
+
+            }
+
+            : LocalEventManager;
+
+
+BTS.events = Events;
+
+
 /* =========================================
-   04. DOM MANAGER
+   05. DOM MANAGER
 ========================================= */
 
+
 const DOM = {
+
 
     get(selector) {
 
@@ -183,192 +282,280 @@ const DOM = {
 
         return element;
 
-    },
-
-
-    remove(element) {
-
-        if (element) {
-
-            element.remove();
-
-        }
-
-    },
-
-
-    show(element) {
-
-        if (!element) return;
-
-        element.style.display = "";
-
-        element.classList.remove("hidden");
-
-    },
-
-
-    hide(element) {
-
-        if (!element) return;
-
-        element.classList.add("hidden");
-
-    },
-
-
-    setText(element, text) {
-
-        if (!element) return;
-
-        element.textContent = text;
-
     }
 
 };
 
 
 /* =========================================
-   05. SCREEN MANAGER
+   06. SCREEN SYSTEM CONNECTION
 ========================================= */
 
-const ScreenManager = {
+
+const externalScreenManager =
+
+    typeof ScreenManager !== "undefined"
+
+        ? ScreenManager
+
+        : null;
 
 
-    getScreens() {
-
-        return DOM.getAll("[data-screen]");
-
-    },
+const existingScreenAPI = BTS.screen;
 
 
-    show(sceneName, options = {}) {
+const ScreenAPI = {
 
-        const target = DOM.get(
-            `[data-screen="${sceneName}"]`
-        );
 
-        if (!target) {
+    show(name, options = {}) {
 
-            console.warn(
-                `Scene not found: ${sceneName}`
+        const previous = APP.currentScene;
+
+
+        let result;
+
+
+        if (
+
+            existingScreenAPI &&
+
+            typeof existingScreenAPI.show === "function"
+
+        ) {
+
+            result = existingScreenAPI.show(
+
+                name,
+
+                options
+
             );
-
-            return false;
 
         }
 
+        else if (
 
-        this.getScreens().forEach(screen => {
+            externalScreenManager &&
 
-            screen.classList.remove("active");
+            typeof externalScreenManager.show === "function"
 
-            screen.classList.remove("is-active");
+        ) {
 
-            screen.setAttribute(
-                "aria-hidden",
-                "true"
+            result = externalScreenManager.show(
+
+                name,
+
+                options
+
             );
-
-        });
-
-
-        target.classList.add("active");
-
-        target.classList.add("is-active");
-
-        target.setAttribute(
-            "aria-hidden",
-            "false"
-        );
-
-
-        APP.previousScene = APP.currentScene;
-
-        APP.currentScene = sceneName;
-
-
-        EventManager.emit("bts:screenchange", {
-
-            scene: sceneName,
-
-            previousScene: APP.previousScene
-
-        });
-
-
-        if (options.fade !== false) {
-
-            this.fadeIn(target);
 
         }
 
+        else {
 
-        return true;
+            const target = DOM.get(
 
-    },
+                `[data-screen="${name}"]`
+
+            );
 
 
-    fadeIn(element) {
+            if (!target) {
 
-        element.animate(
+                console.warn(
 
-            [
+                    "Scene not found:",
 
-                {
+                    name
 
-                    opacity: 0
+                );
 
-                },
-
-                {
-
-                    opacity: 1
-
-                }
-
-            ],
-
-            {
-
-                duration: 600,
-
-                easing: "ease-out"
+                return false;
 
             }
 
-        );
 
-    },
+            DOM.getAll("[data-screen]").forEach(screen => {
+
+                screen.classList.remove("active");
+
+                screen.classList.remove("is-active");
+
+                screen.setAttribute(
+
+                    "aria-hidden",
+
+                    "true"
+
+                );
+
+            });
 
 
-    async fadeOut(callback) {
+            target.classList.add("active");
 
-        const overlay = DOM.get(
-            "#screenFade"
-        );
+            target.classList.add("is-active");
 
-        if (!overlay) {
+            target.setAttribute(
 
-            if (callback) callback();
+                "aria-hidden",
 
-            return;
+                "false"
+
+            );
+
+
+            Events.emit("bts:screenchange", {
+
+                scene: name,
+
+                previousScene: previous
+
+            });
+
+
+            result = true;
 
         }
 
 
-        overlay.classList.add("active");
+        if (result !== false) {
 
-        await new Promise(resolve => {
+            APP.previousScene = previous;
 
-            setTimeout(resolve, 1000);
+            APP.currentScene = name;
 
-        });
+        }
+
+
+        return result;
+
+    },
+
+
+    fade(callback) {
+
+        if (
+
+            existingScreenAPI &&
+
+            typeof existingScreenAPI.fade === "function"
+
+        ) {
+
+            return existingScreenAPI.fade(callback);
+
+        }
+
+
+        if (
+
+            externalScreenManager &&
+
+            typeof externalScreenManager.fadeOut === "function"
+
+        ) {
+
+            return externalScreenManager.fadeOut(callback);
+
+        }
 
 
         if (callback) callback();
 
-        overlay.classList.remove("active");
+    }
+
+};
+
+
+BTS.screen = ScreenAPI;
+
+
+/* =========================================
+   07. GAME TIME MANAGER
+========================================= */
+
+
+const GameTimeManager = {
+
+
+    getElapsedTime() {
+
+        if (!APP.startTime) return 0;
+
+
+        let elapsed =
+
+            Date.now() - APP.startTime;
+
+
+        elapsed -= APP.pausedTime;
+
+
+        if (
+
+            APP.paused &&
+
+            APP.pauseStartedAt
+
+        ) {
+
+            elapsed -= (
+
+                Date.now() - APP.pauseStartedAt
+
+            );
+
+        }
+
+
+        const seconds = Math.max(
+
+            0,
+
+            Math.floor(elapsed / 1000)
+
+        );
+
+
+        APP.time.elapsed = seconds;
+
+
+        APP.time.remaining = Math.max(
+
+            0,
+
+            GAME_CONFIG.targetPlayTime - seconds
+
+        );
+
+
+        return seconds;
+
+    },
+
+
+    getRemainingTime() {
+
+        this.getElapsedTime();
+
+        return APP.time.remaining;
+
+    },
+
+
+    getSnapshot() {
+
+        this.getElapsedTime();
+
+
+        return {
+
+            elapsed: APP.time.elapsed,
+
+            remaining: APP.time.remaining
+
+        };
 
     }
 
@@ -376,8 +563,9 @@ const ScreenManager = {
 
 
 /* =========================================
-   06. GAME CONTROLLER
+   08. GAME CONTROLLER
 ========================================= */
+
 
 const GameController = {
 
@@ -386,32 +574,42 @@ const GameController = {
 
         if (APP.initialized) return;
 
+
         APP.initialized = true;
 
 
         console.log(
-            "BEYOND THE STARS SYSTEM INITIALIZED"
+
+            "BEYOND THE STARS : MAIN SYSTEM READY"
+
         );
 
 
-        ScreenManager.show(
+        ScreenAPI.show(
+
             GAME_CONFIG.defaultScene,
+
             { fade: false }
+
         );
 
 
         InputManager.init();
 
+
         UIManager.init();
 
-        EventManager.emit("bts:initialized");
+
+        Events.emit("bts:initialized");
+
 
     },
 
 
     start() {
 
-        if (APP.started) return;
+        if (APP.started) return false;
+
 
         APP.started = true;
 
@@ -421,20 +619,23 @@ const GameController = {
 
         APP.pausedTime = 0;
 
-
-        console.log(
-            "GAME START"
-        );
+        APP.pauseStartedAt = null;
 
 
-        EventManager.emit("bts:start", {
+        Events.emit("bts:start", {
 
             timestamp: APP.startTime
 
         });
 
 
-        EventManager.emit("bts:usergesture");
+        Events.emit("bts:usergesture");
+
+
+        console.log("GAME START");
+
+
+        return true;
 
     },
 
@@ -443,12 +644,14 @@ const GameController = {
 
         if (!APP.started || APP.paused) return;
 
+
         APP.paused = true;
 
         APP.pauseStartedAt = Date.now();
 
 
-        EventManager.emit("bts:pause");
+        Events.emit("bts:pause");
+
 
         console.log("GAME PAUSED");
 
@@ -458,6 +661,7 @@ const GameController = {
     resume() {
 
         if (!APP.paused) return;
+
 
         APP.pausedTime += (
 
@@ -471,48 +675,43 @@ const GameController = {
         APP.pauseStartedAt = null;
 
 
-        EventManager.emit("bts:resume");
+        Events.emit("bts:resume");
+
 
         console.log("GAME RESUMED");
 
     },
 
 
+    resetSession() {
+
+        APP.started = false;
+
+        APP.paused = false;
+
+        APP.startTime = null;
+
+        APP.pausedTime = 0;
+
+        APP.pauseStartedAt = null;
+
+        APP.time.elapsed = 0;
+
+        APP.time.remaining = GAME_CONFIG.targetPlayTime;
+
+    },
+
+
     getElapsedTime() {
 
-        if (!APP.startTime) return 0;
-
-        let elapsed = Date.now() - APP.startTime;
-
-        elapsed -= APP.pausedTime;
-
-
-        if (APP.paused && APP.pauseStartedAt) {
-
-            elapsed -= (
-
-                Date.now() - APP.pauseStartedAt
-
-            );
-
-        }
-
-
-        return Math.floor(elapsed / 1000);
+        return GameTimeManager.getElapsedTime();
 
     },
 
 
     getRemainingTime() {
 
-        return Math.max(
-
-            0,
-
-            GAME_CONFIG.targetPlayTime -
-            this.getElapsedTime()
-
-        );
+        return GameTimeManager.getRemainingTime();
 
     }
 
@@ -520,13 +719,23 @@ const GameController = {
 
 
 /* =========================================
-   07. INPUT MANAGER
+   09. INPUT MANAGER
 ========================================= */
+
 
 const InputManager = {
 
 
+    initialized: false,
+
+
     init() {
+
+        if (this.initialized) return;
+
+
+        this.initialized = true;
+
 
         this.bindKeyboard();
 
@@ -545,23 +754,32 @@ const InputManager = {
 
             event => {
 
-                const key = event.key;
 
-                const typing = (
+                const target = event.target;
 
-                    event.target.tagName === "INPUT" ||
 
-                    event.target.tagName === "TEXTAREA"
+                const typing =
 
-                );
+                    target instanceof Element &&
+
+                    target.closest(
+
+                        "input, textarea, select, " +
+
+                        "[contenteditable='true']"
+
+                    );
 
 
                 if (typing) return;
 
 
+                const key = event.key.toLowerCase();
+
+
                 if (
 
-                    key === "Enter" ||
+                    key === "enter" ||
 
                     key === " "
 
@@ -578,36 +796,30 @@ const InputManager = {
                 }
 
 
-                if (key === "Escape") {
+                if (key === "escape") {
 
                     this.escape();
 
                 }
 
 
-                if (key.toLowerCase() === "i") {
+                if (key === "i") {
 
-                    EventManager.emit(
-                        "bts:inventory"
-                    );
+                    Events.emit("bts:inventory");
 
                 }
 
 
-                if (key.toLowerCase() === "m") {
+                if (key === "m") {
 
-                    EventManager.emit(
-                        "bts:map"
-                    );
+                    Events.emit("bts:map");
 
                 }
 
 
-                if (key.toLowerCase() === "e") {
+                if (key === "e") {
 
-                    EventManager.emit(
-                        "bts:interact"
-                    );
+                    Events.emit("bts:interact");
 
                 }
 
@@ -631,11 +843,13 @@ const InputManager = {
 
             event => {
 
+
                 if (
 
                     event.target.closest(
 
                         "button, a, input, select, textarea, " +
+
                         ".interactive, [data-no-advance]"
 
                     )
@@ -667,9 +881,19 @@ const InputManager = {
 
             event => {
 
-                const button = event.target.closest(
+
+                const target = event.target;
+
+
+                if (!(target instanceof Element)) return;
+
+
+                const button = target.closest(
+
                     "[data-action]"
+
                 );
+
 
                 if (!button) return;
 
@@ -689,9 +913,7 @@ const InputManager = {
 
                     case "continue-game":
 
-                        EventManager.emit(
-                            "bts:continue"
-                        );
+                        Events.emit("bts:continue");
 
                         break;
 
@@ -726,43 +948,35 @@ const InputManager = {
 
                     case "open-inventory":
 
-                        EventManager.emit(
-                            "bts:inventory"
-                        );
+                        Events.emit("bts:inventory");
 
                         break;
 
 
                     case "open-settings":
 
-                        EventManager.emit(
-                            "bts:settings"
-                        );
+                        Events.emit("bts:settings");
 
                         break;
 
 
                     case "open-encyclopedia":
 
-                        EventManager.emit(
-                            "bts:encyclopedia"
-                        );
+                        Events.emit("bts:encyclopedia");
 
                         break;
 
 
                     case "save-game":
 
-                        EventManager.emit(
-                            "bts:save"
-                        );
+                        Events.emit("bts:save");
 
                         break;
 
 
                     case "return-title":
 
-                        ScreenManager.show("title");
+                        ScreenAPI.show("title");
 
                         break;
 
@@ -782,53 +996,40 @@ const InputManager = {
         if (!APP.dialogueActive) return;
 
 
-        EventManager.emit(
-            "bts:advance"
-        );
+        Events.emit("bts:advance");
 
     },
 
 
     escape() {
 
-        if (APP.paused) {
-
-            GameController.resume();
-
-            return;
-
-        }
-
-
-        EventManager.emit(
-            "bts:escape"
-        );
+        Events.emit("bts:escape");
 
     },
 
 
     startGame() {
 
-        GameController.start();
+        if (!GameController.start()) return;
 
-        EventManager.emit(
-            "bts:newgame"
-        );
+
+        Events.emit("bts:newgame");
 
     },
 
 
     newGame() {
 
-        EventManager.emit(
-            "bts:reset"
-        );
+        Events.emit("bts:reset");
+
+
+        GameController.resetSession();
+
 
         GameController.start();
 
-        EventManager.emit(
-            "bts:newgame"
-        );
+
+        Events.emit("bts:newgame");
 
     }
 
@@ -836,15 +1037,33 @@ const InputManager = {
 
 
 /* =========================================
-   08. UI MANAGER
+   10. NOTIFICATION SYSTEM CONNECTION
 ========================================= */
+
+
+const existingNotify = BTS.ui?.notify;
+
 
 const UIManager = {
 
 
+    initialized: false,
+
+
     init() {
 
-        this.createNotificationContainer();
+        if (this.initialized) return;
+
+
+        this.initialized = true;
+
+
+        if (!existingNotify) {
+
+            this.createNotificationContainer();
+
+        }
+
 
         this.bindVisibility();
 
@@ -857,9 +1076,13 @@ const UIManager = {
 
 
         const container = DOM.create(
+
             "div",
+
             "notification-container"
+
         );
+
 
         container.id = "notificationContainer";
 
@@ -871,16 +1094,40 @@ const UIManager = {
 
     notify(message, type = "info", duration = 2500) {
 
+
+        if (existingNotify) {
+
+            existingNotify(
+
+                message,
+
+                type,
+
+                duration
+
+            );
+
+            return;
+
+        }
+
+
         const container = DOM.get(
+
             "#notificationContainer"
+
         );
+
 
         if (!container) return;
 
 
         const notification = DOM.create(
+
             "div",
+
             `game-notification ${type}`
+
         );
 
 
@@ -901,6 +1148,7 @@ const UIManager = {
 
             notification.classList.remove("show");
 
+
             setTimeout(() => {
 
                 notification.remove();
@@ -920,17 +1168,16 @@ const UIManager = {
 
             () => {
 
+
                 if (document.hidden) {
 
-                    EventManager.emit(
-                        "bts:windowhidden"
-                    );
+                    Events.emit("bts:windowhidden");
 
-                } else {
+                }
 
-                    EventManager.emit(
-                        "bts:windowvisible"
-                    );
+                else {
+
+                    Events.emit("bts:windowvisible");
 
                 }
 
@@ -943,16 +1190,48 @@ const UIManager = {
 };
 
 
+BTS.ui = BTS.ui || {};
+
+
+if (typeof BTS.ui.notify !== "function") {
+
+    BTS.ui.notify = (
+
+        message,
+
+        type,
+
+        duration
+
+    ) => {
+
+        UIManager.notify(
+
+            message,
+
+            type,
+
+            duration
+
+        );
+
+    };
+
+}
+
+
 /* =========================================
-   09. SAVE MANAGER
+   11. SAVE MANAGER
 ========================================= */
+
 
 const SaveManager = {
 
 
-    save(data) {
+    save(data = {}) {
 
         try {
+
 
             const saveData = {
 
@@ -962,11 +1241,11 @@ const SaveManager = {
 
                 scene: APP.currentScene,
 
-                elapsedTime: GameController.getElapsedTime(),
+                elapsedTime: GameTimeManager.getElapsedTime(),
 
-                settings: APP.settings,
+                settings: { ...APP.settings },
 
-                gameData: data || {}
+                gameData: data
 
             };
 
@@ -980,31 +1259,34 @@ const SaveManager = {
             );
 
 
-            EventManager.emit(
-                "bts:saved",
-                saveData
-            );
+            Events.emit("bts:saved", saveData);
 
 
             UIManager.notify(
+
                 "게임 데이터가 저장되었습니다.",
+
                 "success"
+
             );
 
 
             return true;
 
-        } catch (error) {
+        }
 
-            console.error(
-                "SAVE ERROR",
-                error
-            );
+        catch (error) {
+
+
+            console.error("SAVE ERROR", error);
 
 
             UIManager.notify(
+
                 "저장에 실패했습니다.",
+
                 "error"
+
             );
 
 
@@ -1019,8 +1301,11 @@ const SaveManager = {
 
         try {
 
+
             const raw = localStorage.getItem(
+
                 GAME_CONFIG.saveKey
+
             );
 
 
@@ -1037,20 +1322,18 @@ const SaveManager = {
             }
 
 
-            EventManager.emit(
-                "bts:loaded",
-                data
-            );
+            Events.emit("bts:loaded", data);
 
 
             return data;
 
-        } catch (error) {
+        }
 
-            console.error(
-                "LOAD ERROR",
-                error
-            );
+        catch (error) {
+
+
+            console.error("LOAD ERROR", error);
+
 
             return null;
 
@@ -1062,7 +1345,9 @@ const SaveManager = {
     exists() {
 
         return localStorage.getItem(
+
             GAME_CONFIG.saveKey
+
         ) !== null;
 
     },
@@ -1071,13 +1356,18 @@ const SaveManager = {
     delete() {
 
         localStorage.removeItem(
+
             GAME_CONFIG.saveKey
+
         );
 
 
         UIManager.notify(
+
             "저장 데이터가 삭제되었습니다.",
+
             "info"
+
         );
 
     }
@@ -1086,13 +1376,148 @@ const SaveManager = {
 
 
 /* =========================================
-   10. EFFECT MANAGER
+   12. SETTINGS MANAGER
 ========================================= */
+
+
+const SettingsManager = {
+
+
+    update(setting, value) {
+
+
+        if (!(setting in APP.settings)) {
+
+            return false;
+
+        }
+
+
+        APP.settings[setting] = value;
+
+
+        Events.emit("bts:settingchange", {
+
+            setting,
+
+            value
+
+        });
+
+
+        this.save();
+
+
+        return true;
+
+    },
+
+
+    save() {
+
+        try {
+
+
+            localStorage.setItem(
+
+                `${GAME_CONFIG.saveKey}_settings`,
+
+                JSON.stringify(APP.settings)
+
+            );
+
+            return true;
+
+        }
+
+        catch (error) {
+
+
+            console.warn(
+
+                "SETTINGS SAVE ERROR",
+
+                error
+
+            );
+
+
+            return false;
+
+        }
+
+    },
+
+
+    load() {
+
+        try {
+
+
+            const saved = localStorage.getItem(
+
+                `${GAME_CONFIG.saveKey}_settings`
+
+            );
+
+
+            if (!saved) return;
+
+
+            const settings = JSON.parse(saved);
+
+
+            if (
+
+                !settings ||
+
+                typeof settings !== "object"
+
+            ) {
+
+                return;
+
+            }
+
+
+            APP.settings = {
+
+                ...DEFAULT_SETTINGS,
+
+                ...settings
+
+            };
+
+        }
+
+        catch (error) {
+
+
+            console.warn(
+
+                "SETTINGS LOAD ERROR",
+
+                error
+
+            );
+
+        }
+
+    }
+
+};
+
+
+/* =========================================
+   13. EFFECT MANAGER
+========================================= */
+
 
 const EffectManager = {
 
 
     vibration(pattern = 30) {
+
 
         if (!GAME_CONFIG.mobileVibration) return;
 
@@ -1114,6 +1539,7 @@ const EffectManager = {
 
     shake(intensity = 5, duration = 300) {
 
+
         const root = DOM.get("#gameRoot");
 
         if (!root) return;
@@ -1123,15 +1549,12 @@ const EffectManager = {
 
             [
 
-                {
-
-                    transform: "translate(0, 0)"
-
-                },
+                { transform: "translate(0, 0)" },
 
                 {
 
                     transform:
+
                         `translate(${intensity}px, -${intensity}px)`
 
                 },
@@ -1139,21 +1562,18 @@ const EffectManager = {
                 {
 
                     transform:
+
                         `translate(-${intensity}px, ${intensity}px)`
 
                 },
 
-                {
-
-                    transform: "translate(0, 0)"
-
-                }
+                { transform: "translate(0, 0)" }
 
             ],
 
             {
 
-                duration: duration,
+                duration,
 
                 iterations: 2
 
@@ -1169,13 +1589,18 @@ const EffectManager = {
 
     flash(color = "white") {
 
+
         const overlay = DOM.create(
+
             "div",
+
             "screen-flash"
+
         );
 
 
         overlay.style.background = color;
+
 
         document.body.appendChild(overlay);
 
@@ -1192,262 +1617,176 @@ const EffectManager = {
 
 
 /* =========================================
-   11. SETTINGS MANAGER
+   14. GLOBAL GAME API
 ========================================= */
 
-const SettingsManager = {
+
+BTS.game = {
 
 
-    update(setting, value) {
-
-        if (!(setting in APP.settings)) return;
+    ...(BTS.game || {}),
 
 
-        APP.settings[setting] = value;
+    start: () => GameController.start(),
+
+    pause: () => GameController.pause(),
+
+    resume: () => GameController.resume(),
+
+    elapsed: () => GameTimeManager.getElapsedTime(),
+
+    remaining: () => GameTimeManager.getRemainingTime(),
+
+    getTime: () => GameTimeManager.getSnapshot()
+
+};
 
 
-        EventManager.emit(
-            "bts:settingchange",
-            {
-
-                setting,
-
-                value
-
-            }
-
-        );
+BTS.save = {
 
 
-        this.save();
-
-    },
+    ...(BTS.save || {}),
 
 
-    save() {
+    write: data => SaveManager.save(data),
 
-        try {
+    read: () => SaveManager.load(),
 
-            localStorage.setItem(
+    exists: () => SaveManager.exists(),
 
-                `${GAME_CONFIG.saveKey}_settings`,
+    delete: () => SaveManager.delete()
 
-                JSON.stringify(APP.settings)
-
-            );
-
-        } catch (error) {
-
-            console.warn(
-                "Settings save failed",
-                error
-            );
-
-        }
-
-    },
+};
 
 
-    load() {
-
-        try {
-
-            const saved = localStorage.getItem(
-
-                `${GAME_CONFIG.saveKey}_settings`
-
-            );
+BTS.settings = SettingsManager;
 
 
-            if (!saved) return;
+BTS.effect = {
 
 
-            const settings = JSON.parse(saved);
+    ...(BTS.effect || {}),
 
 
-            APP.settings = {
+    vibrate: pattern => EffectManager.vibration(pattern),
 
-                ...APP.settings,
+    shake: (intensity, duration) =>
 
-                ...settings
+        EffectManager.shake(intensity, duration),
 
-            };
+    flash: color => EffectManager.flash(color)
 
-        } catch (error) {
+};
 
-            console.warn(
-                "Settings load failed",
-                error
-            );
 
-        }
+/* GAME STATE CONNECTION */
 
-    }
+if (window.GameState) {
+
+    BTS.state = window.GameState;
+
+}
+
+
+/* =========================================
+   15. PUBLIC MANAGERS
+========================================= */
+
+
+BTS.managers = {
+
+
+    game: GameController,
+
+    input: InputManager,
+
+    ui: UIManager,
+
+    save: SaveManager,
+
+    settings: SettingsManager,
+
+    effects: EffectManager,
+
+    time: GameTimeManager
 
 };
 
 
 /* =========================================
-   12. GLOBAL GAME API
+   16. INITIALIZATION
 ========================================= */
 
-window.BTS = {
 
+function initializeGame() {
 
-    config: GAME_CONFIG,
 
-    app: APP,
+    if (APP.initialized) return;
 
 
-    events: {
+    SettingsManager.load();
 
-        on: (name, callback) => {
 
-            return EventManager.on(name, callback);
+    if (window.GameState) {
 
-        },
-
-
-        off: (name, callback) => {
-
-            EventManager.off(name, callback);
-
-        },
-
-
-        emit: (name, data) => {
-
-            EventManager.emit(name, data);
-
-        }
-
-    },
-
-
-    screen: {
-
-        show: (name, options) => {
-
-            return ScreenManager.show(
-                name,
-                options
-            );
-
-        },
-
-
-        fade: callback => {
-
-            ScreenManager.fadeOut(callback);
-
-        }
-
-    },
-
-
-    game: {
-
-        start: () => GameController.start(),
-
-        pause: () => GameController.pause(),
-
-        resume: () => GameController.resume(),
-
-        elapsed: () => GameController.getElapsedTime(),
-
-        remaining: () => GameController.getRemainingTime()
-
-    },
-
-
-    save: {
-
-        write: data => SaveManager.save(data),
-
-        read: () => SaveManager.load(),
-
-        exists: () => SaveManager.exists(),
-
-        delete: () => SaveManager.delete()
-
-    },
-
-
-    ui: {
-
-        notify: (message, type, duration) => {
-
-            UIManager.notify(
-                message,
-                type,
-                duration
-            );
-
-        }
-
-    },
-
-
-    effect: {
-
-        vibrate: pattern => EffectManager.vibration(pattern),
-
-        shake: (intensity, duration) => {
-
-            EffectManager.shake(
-                intensity,
-                duration
-            );
-
-        },
-
-        flash: color => EffectManager.flash(color)
-
-    },
-
-
-    settings: SettingsManager
-
-};
-
-
-/* =========================================
-   13. INITIALIZE GAME
-========================================= */
-
-document.addEventListener(
-
-    "DOMContentLoaded",
-
-    () => {
-
-        SettingsManager.load();
-
-        GameController.init();
-
-
-        console.log(
-
-            "%c BEYOND THE STARS ",
-
-            "background:#07182c;" +
-            "color:#8eeaff;" +
-            "font-size:20px;" +
-            "padding:12px;" +
-            "letter-spacing:4px;"
-
-        );
-
-
-        console.log(
-            "All systems are waiting for activation."
-        );
+        BTS.state = window.GameState;
 
     }
 
-);
+
+    GameController.init();
+
+
+    console.log(
+
+        "%c BEYOND THE STARS ",
+
+        "background:#07182c;" +
+
+        "color:#8eeaff;" +
+
+        "font-size:20px;" +
+
+        "padding:12px;" +
+
+        "letter-spacing:4px;"
+
+    );
+
+
+    console.log(
+
+        "ALL SYSTEMS ARE WAITING FOR ACTIVATION."
+
+    );
+
+}
+
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+
+        "DOMContentLoaded",
+
+        initializeGame,
+
+        { once: true }
+
+    );
+
+}
+
+else {
+
+    initializeGame();
+
+}
 
 
 /* =========================================
-   END OF MAIN.JS
+   END OF MAIN GAME CONTROLLER
 ========================================= */
+
+
+})();
