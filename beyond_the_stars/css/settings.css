@@ -1,0 +1,826 @@
+/* =========================================
+   BEYOND THE STARS
+   SETTINGS UI STYLESHEET
+
+   Version : 1.0
+   STEP    : 11
+
+   Theme:
+   - Sci-Fi Interface
+   - Neon Blue
+   - Glassmorphism
+   - Responsive Design
+========================================= */
+
+
+/* =========================================
+   01. SETTINGS VARIABLES
+========================================= */
+
+:root {
+
+    --settings-bg: rgba(5, 13, 29, 0.97);
+
+    --settings-panel:
+        rgba(13, 28, 51, 0.96);
+
+    --settings-border:
+        rgba(111, 195, 255, 0.18);
+
+    --settings-primary:
+        #78dfff;
+
+    --settings-secondary:
+        #4599d9;
+
+    --settings-text:
+        #edf7ff;
+
+    --settings-muted:
+        #8da9c3;
+
+    --settings-glow:
+        rgba(64, 190, 255, 0.25);
+
+}
+
+
+/* =========================================
+   02. MODAL CONTAINER
+========================================= */
+
+.settings-modal {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 10000;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    visibility: hidden;
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    transition:
+
+        opacity 0.35s ease,
+
+        visibility 0.35s ease;
+
+}
+
+
+.settings-modal.active {
+
+    visibility: visible;
+
+    opacity: 1;
+
+    pointer-events: auto;
+
+}
+
+
+/* =========================================
+   03. BACKDROP
+========================================= */
+
+.settings-backdrop {
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+
+        radial-gradient(
+            circle at center,
+            rgba(20, 75, 120, 0.15),
+            transparent 65%
+        ),
+
+        rgba(1, 6, 17, 0.82);
+
+    backdrop-filter: blur(12px);
+
+    -webkit-backdrop-filter: blur(12px);
+
+}
+
+
+/* =========================================
+   04. SETTINGS PANEL
+========================================= */
+
+.settings-panel {
+
+    position: relative;
+
+    width: min(520px, calc(100% - 36px));
+
+    max-height: min(85vh, 720px);
+
+    overflow-y: auto;
+
+    background:
+
+        linear-gradient(
+            145deg,
+            rgba(20, 43, 72, 0.98),
+            rgba(5, 16, 34, 0.99)
+        );
+
+    border: 1px solid var(--settings-border);
+
+    border-radius: 18px;
+
+    box-shadow:
+
+        0 25px 80px rgba(0, 0, 0, 0.65),
+
+        0 0 40px var(--settings-glow),
+
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+    padding: 32px;
+
+    transform: translateY(25px) scale(0.97);
+
+    opacity: 0;
+
+    transition:
+
+        transform 0.4s cubic-bezier(
+            0.16,
+            1,
+            0.3,
+            1
+        ),
+
+        opacity 0.35s ease;
+
+}
+
+
+.settings-modal.active .settings-panel {
+
+    transform: translateY(0) scale(1);
+
+    opacity: 1;
+
+}
+
+
+.settings-panel::-webkit-scrollbar {
+
+    width: 5px;
+
+}
+
+
+.settings-panel::-webkit-scrollbar-thumb {
+
+    background: rgba(120, 223, 255, 0.3);
+
+    border-radius: 10px;
+
+}
+
+
+/* =========================================
+   05. HEADER
+========================================= */
+
+.settings-header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: flex-start;
+
+    padding-bottom: 25px;
+
+    border-bottom: 1px solid var(--settings-border);
+
+}
+
+
+.settings-eyebrow {
+
+    display: block;
+
+    color: var(--settings-primary);
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    letter-spacing: 3px;
+
+    margin-bottom: 12px;
+
+}
+
+
+.settings-header h2 {
+
+    color: var(--settings-text);
+
+    font-size: 29px;
+
+    font-weight: 700;
+
+    margin: 0;
+
+    letter-spacing: 1px;
+
+}
+
+
+.settings-header p {
+
+    color: var(--settings-muted);
+
+    font-size: 12px;
+
+    margin-top: 10px;
+
+    line-height: 1.6;
+
+}
+
+
+/* =========================================
+   06. CLOSE BUTTON
+========================================= */
+
+.settings-close {
+
+    width: 38px;
+
+    height: 38px;
+
+    border: 1px solid var(--settings-border);
+
+    border-radius: 10px;
+
+    background: rgba(255, 255, 255, 0.04);
+
+    color: var(--settings-muted);
+
+    font-size: 25px;
+
+    cursor: pointer;
+
+    transition: 0.25s ease;
+
+}
+
+
+.settings-close:hover {
+
+    color: white;
+
+    background: rgba(255, 80, 100, 0.15);
+
+    border-color: rgba(255, 100, 120, 0.5);
+
+    transform: rotate(90deg);
+
+}
+
+
+/* =========================================
+   07. SETTINGS CONTENT
+========================================= */
+
+.settings-content {
+
+    padding: 12px 0;
+
+}
+
+
+.settings-section {
+
+    padding: 22px 0;
+
+    border-bottom: 1px solid rgba(120, 180, 230, 0.1);
+
+}
+
+
+.settings-section:last-child {
+
+    border-bottom: none;
+
+}
+
+
+.settings-label {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 18px;
+
+}
+
+
+.settings-label > span:first-child {
+
+    color: var(--settings-text);
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+}
+
+
+.settings-value {
+
+    color: var(--settings-primary);
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+
+/* =========================================
+   08. RANGE SLIDER
+========================================= */
+
+.settings-section input[type="range"] {
+
+    appearance: none;
+
+    -webkit-appearance: none;
+
+    width: 100%;
+
+    height: 5px;
+
+    border-radius: 10px;
+
+    background: rgba(120, 180, 230, 0.2);
+
+    outline: none;
+
+    cursor: pointer;
+
+}
+
+
+.settings-section input[type="range"]::-webkit-slider-thumb {
+
+    appearance: none;
+
+    -webkit-appearance: none;
+
+    width: 17px;
+
+    height: 17px;
+
+    border-radius: 50%;
+
+    background: var(--settings-primary);
+
+    border: 3px solid #ffffff;
+
+    box-shadow:
+
+        0 0 10px var(--settings-primary),
+
+        0 0 22px var(--settings-glow);
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
+
+}
+
+
+.settings-section input[type="range"]::-webkit-slider-thumb:hover {
+
+    transform: scale(1.2);
+
+}
+
+
+.settings-section input[type="range"]::-moz-range-thumb {
+
+    width: 12px;
+
+    height: 12px;
+
+    border-radius: 50%;
+
+    background: var(--settings-primary);
+
+    border: 3px solid white;
+
+    box-shadow: 0 0 12px var(--settings-primary);
+
+    cursor: pointer;
+
+}
+
+
+/* =========================================
+   09. DESCRIPTION
+========================================= */
+
+.settings-description {
+
+    color: var(--settings-muted);
+
+    font-size: 10px;
+
+    margin-top: 12px;
+
+    line-height: 1.5;
+
+}
+
+
+/* =========================================
+   10. TOGGLE SWITCH
+========================================= */
+
+.settings-toggle-row {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 15px;
+
+}
+
+
+.settings-toggle-row > div > span {
+
+    display: block;
+
+    color: var(--settings-text);
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+}
+
+
+.settings-toggle-row p {
+
+    color: var(--settings-muted);
+
+    font-size: 10px;
+
+    margin-top: 8px;
+
+    line-height: 1.5;
+
+}
+
+
+.settings-switch {
+
+    position: relative;
+
+    display: inline-block;
+
+    flex-shrink: 0;
+
+    width: 48px;
+
+    height: 26px;
+
+}
+
+
+.settings-switch input {
+
+    opacity: 0;
+
+    width: 0;
+
+    height: 0;
+
+}
+
+
+.settings-switch-slider {
+
+    position: absolute;
+
+    inset: 0;
+
+    background: rgba(100, 130, 160, 0.3);
+
+    border: 1px solid rgba(150, 180, 210, 0.2);
+
+    border-radius: 30px;
+
+    cursor: pointer;
+
+    transition: 0.3s ease;
+
+}
+
+
+.settings-switch-slider::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 18px;
+
+    height: 18px;
+
+    left: 3px;
+
+    top: 3px;
+
+    background: #9aafc3;
+
+    border-radius: 50%;
+
+    transition: 0.3s ease;
+
+}
+
+
+.settings-switch input:checked + .settings-switch-slider {
+
+    background: rgba(65, 190, 255, 0.25);
+
+    border-color: var(--settings-primary);
+
+    box-shadow: 0 0 12px var(--settings-glow);
+
+}
+
+
+.settings-switch input:checked + .settings-switch-slider::before {
+
+    transform: translateX(22px);
+
+    background: var(--settings-primary);
+
+    box-shadow: 0 0 10px var(--settings-primary);
+
+}
+
+
+/* =========================================
+   11. FOOTER
+========================================= */
+
+.settings-footer {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 12px;
+
+    padding-top: 22px;
+
+    border-top: 1px solid var(--settings-border);
+
+}
+
+
+.settings-footer button {
+
+    min-height: 42px;
+
+    padding: 0 20px;
+
+    border-radius: 9px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.25s ease;
+
+}
+
+
+.settings-reset {
+
+    background: rgba(255, 255, 255, 0.04);
+
+    border: 1px solid rgba(150, 180, 210, 0.2);
+
+    color: var(--settings-muted);
+
+}
+
+
+.settings-reset:hover {
+
+    color: white;
+
+    border-color: rgba(255, 255, 255, 0.4);
+
+    background: rgba(255, 255, 255, 0.1);
+
+}
+
+
+.settings-confirm {
+
+    min-width: 110px;
+
+    background:
+
+        linear-gradient(
+            135deg,
+            #58caff,
+            #328edb
+        );
+
+    border: 1px solid rgba(150, 230, 255, 0.5);
+
+    color: #041426;
+
+    box-shadow: 0 0 18px rgba(65, 180, 255, 0.2);
+
+}
+
+
+.settings-confirm:hover {
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 0 25px rgba(65, 180, 255, 0.45);
+
+}
+
+
+/* =========================================
+   12. BODY STATE
+========================================= */
+
+body.settings-open {
+
+    overflow: hidden;
+
+}
+
+
+/* =========================================
+   13. ACCESSIBILITY
+========================================= */
+
+.settings-modal button:focus-visible,
+
+.settings-modal input:focus-visible {
+
+    outline: 2px solid var(--settings-primary);
+
+    outline-offset: 4px;
+
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .settings-modal,
+
+    .settings-panel,
+
+    .settings-modal * {
+
+        transition-duration: 0.01ms !important;
+
+        animation-duration: 0.01ms !important;
+
+    }
+
+}
+
+
+/* =========================================
+   14. MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+
+
+    .settings-panel {
+
+        width: calc(100% - 28px);
+
+        max-height: 88vh;
+
+        padding: 24px 20px;
+
+        border-radius: 15px;
+
+    }
+
+
+    .settings-header h2 {
+
+        font-size: 24px;
+
+    }
+
+
+    .settings-header p {
+
+        font-size: 11px;
+
+    }
+
+
+    .settings-section {
+
+        padding: 19px 0;
+
+    }
+
+
+    .settings-label > span:first-child {
+
+        font-size: 13px;
+
+    }
+
+
+    .settings-toggle-row p {
+
+        max-width: 220px;
+
+    }
+
+
+    .settings-footer button {
+
+        padding: 0 13px;
+
+        font-size: 11px;
+
+    }
+
+}
+
+
+@media (max-width: 360px) {
+
+
+    .settings-panel {
+
+        padding: 20px 15px;
+
+    }
+
+
+    .settings-header h2 {
+
+        font-size: 21px;
+
+    }
+
+
+    .settings-footer {
+
+        gap: 8px;
+
+    }
+
+
+}
+
+
+/* =========================================
+   END OF SETTINGS CSS
+========================================= */

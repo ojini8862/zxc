@@ -1,0 +1,1999 @@
+/* =========================================
+   BEYOND THE STARS
+   UI DESIGN SYSTEM
+
+   Version : 1.0
+   STEP    : UI-02
+
+   Design:
+   - Sci-Fi Interface
+   - Glassmorphism
+   - Neon Cyan
+   - Responsive HUD
+   - Mobile Optimization
+========================================= */
+
+
+/* =========================================
+   01. DESIGN VARIABLES
+========================================= */
+
+:root {
+
+    --ui-bg: rgba(5, 16, 31, 0.82);
+
+    --ui-panel: rgba(10, 29, 49, 0.78);
+
+    --ui-panel-light: rgba(19, 49, 72, 0.65);
+
+    --ui-border: rgba(120, 215, 255, 0.18);
+
+    --ui-cyan: #75eaff;
+
+    --ui-blue: #459bff;
+
+    --ui-purple: #9b8cff;
+
+    --ui-green: #72f2c1;
+
+    --ui-orange: #ffbb70;
+
+    --ui-red: #ff667f;
+
+    --ui-text: #e9f6ff;
+
+    --ui-muted: #8caabd;
+
+    --ui-shadow:
+
+        0 10px 35px rgba(0, 0, 0, 0.35);
+
+    --ui-glow:
+
+        0 0 18px rgba(117, 234, 255, 0.15);
+
+    --ui-radius: 12px;
+
+}
+
+
+/* =========================================
+   02. ROOT CONTAINER
+========================================= */
+
+.bts-ui-root {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 50;
+
+    width: 100%;
+
+    height: 100%;
+
+    color: var(--ui-text);
+
+    font-family:
+
+        "Pretendard",
+
+        "Noto Sans KR",
+
+        sans-serif;
+
+    pointer-events: none;
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    transition:
+
+        opacity 0.45s ease,
+
+        visibility 0.45s ease;
+
+    overflow: hidden;
+
+    box-sizing: border-box;
+
+}
+
+
+.bts-ui-root * {
+
+    box-sizing: border-box;
+
+}
+
+
+.bts-ui-root.ui-visible {
+
+    opacity: 1;
+
+    visibility: visible;
+
+}
+
+
+.bts-ui-root button,
+
+.bts-ui-root input {
+
+    pointer-events: auto;
+
+}
+
+
+/* =========================================
+   03. TOP HUD
+========================================= */
+
+.bts-hud-top {
+
+    position: absolute;
+
+    top: 20px;
+
+    left: 24px;
+
+    right: 24px;
+
+    height: 68px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0 22px;
+
+    background:
+
+        linear-gradient(
+
+            110deg,
+
+            rgba(7, 24, 43, 0.92),
+
+            rgba(12, 38, 61, 0.76)
+
+        );
+
+    border: 1px solid var(--ui-border);
+
+    border-radius: 14px;
+
+    backdrop-filter: blur(18px);
+
+    box-shadow: var(--ui-shadow);
+
+}
+
+
+.bts-brand {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 13px;
+
+}
+
+
+.bts-brand-symbol {
+
+    width: 38px;
+
+    height: 38px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    color: var(--ui-cyan);
+
+    font-size: 25px;
+
+    border: 1px solid var(--ui-border);
+
+    border-radius: 10px;
+
+    background: rgba(117, 234, 255, 0.08);
+
+    box-shadow: var(--ui-glow);
+
+}
+
+
+.bts-brand strong {
+
+    display: block;
+
+    font-size: 13px;
+
+    letter-spacing: 2.5px;
+
+    font-weight: 700;
+
+}
+
+
+.bts-brand small {
+
+    display: block;
+
+    margin-top: 4px;
+
+    font-size: 8px;
+
+    letter-spacing: 2px;
+
+    color: var(--ui-muted);
+
+}
+
+
+.bts-chapter {
+
+    text-align: center;
+
+}
+
+
+.bts-chapter small {
+
+    display: block;
+
+    margin-bottom: 5px;
+
+    font-size: 9px;
+
+    letter-spacing: 2px;
+
+    color: var(--ui-muted);
+
+}
+
+
+.bts-chapter strong {
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    color: var(--ui-cyan);
+
+}
+
+
+.bts-top-controls {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+}
+
+
+.bts-playtime {
+
+    text-align: right;
+
+    margin-right: 12px;
+
+}
+
+
+.bts-playtime small {
+
+    display: block;
+
+    font-size: 8px;
+
+    letter-spacing: 1.5px;
+
+    color: var(--ui-muted);
+
+}
+
+
+.bts-playtime strong {
+
+    display: block;
+
+    margin-top: 4px;
+
+    font-size: 16px;
+
+    letter-spacing: 2px;
+
+    font-variant-numeric: tabular-nums;
+
+    color: var(--ui-cyan);
+
+}
+
+
+/* TOP BUTTONS */
+
+.bts-top-controls button {
+
+    width: 43px;
+
+    height: 38px;
+
+    color: var(--ui-cyan);
+
+    background: rgba(117, 234, 255, 0.06);
+
+    border: 1px solid var(--ui-border);
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    font-size: 12px;
+
+    transition: 0.25s;
+
+}
+
+
+.bts-top-controls button:hover {
+
+    background: rgba(117, 234, 255, 0.18);
+
+    border-color: var(--ui-cyan);
+
+    box-shadow: var(--ui-glow);
+
+    transform: translateY(-2px);
+
+}
+
+
+/* =========================================
+   04. COMMON PANEL DESIGN
+========================================= */
+
+.bts-status-panel,
+
+.bts-ship-panel {
+
+    position: absolute;
+
+    top: 112px;
+
+    width: 250px;
+
+    padding: 20px;
+
+    background:
+
+        linear-gradient(
+
+            145deg,
+
+            rgba(9, 28, 48, 0.91),
+
+            rgba(8, 20, 36, 0.82)
+
+        );
+
+    border: 1px solid var(--ui-border);
+
+    border-radius: var(--ui-radius);
+
+    backdrop-filter: blur(18px);
+
+    box-shadow: var(--ui-shadow);
+
+}
+
+
+.bts-status-panel {
+
+    left: 24px;
+
+}
+
+
+.bts-ship-panel {
+
+    right: 24px;
+
+}
+
+
+.bts-panel-heading {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding-bottom: 14px;
+
+    border-bottom: 1px solid var(--ui-border);
+
+    font-size: 9px;
+
+    letter-spacing: 1.5px;
+
+    color: var(--ui-muted);
+
+}
+
+
+.bts-online {
+
+    font-size: 8px;
+
+    color: var(--ui-green);
+
+    letter-spacing: 0.5px;
+
+}
+
+
+/* =========================================
+   05. PLAYER INFORMATION
+========================================= */
+
+.bts-player-name {
+
+    margin: 18px 0 20px;
+
+    font-size: 21px;
+
+    font-weight: 700;
+
+    letter-spacing: 3px;
+
+}
+
+
+.bts-player-name small {
+
+    display: block;
+
+    margin-top: 5px;
+
+    font-size: 8px;
+
+    font-weight: 400;
+
+    letter-spacing: 1.5px;
+
+    color: var(--ui-muted);
+
+}
+
+
+/* =========================================
+   06. STATUS ITEMS
+========================================= */
+
+.bts-status-item,
+
+.bts-ship-item {
+
+    margin-top: 17px;
+
+}
+
+
+.bts-status-item > div:first-child {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    margin-bottom: 9px;
+
+    font-size: 11px;
+
+    color: #c6dce9;
+
+}
+
+
+.bts-status-item strong,
+
+.bts-ship-item strong {
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    color: var(--ui-text);
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+
+/* =========================================
+   07. STATUS BARS
+========================================= */
+
+.bts-status-bar {
+
+    width: 100%;
+
+    height: 5px;
+
+    overflow: hidden;
+
+    background: rgba(255, 255, 255, 0.08);
+
+    border-radius: 10px;
+
+}
+
+
+.bts-bar-fill {
+
+    height: 100%;
+
+    width: 0%;
+
+    border-radius: inherit;
+
+    transition:
+
+        width 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+
+        background 0.3s ease;
+
+}
+
+
+/* PLAYER BARS */
+
+.bts-bar-fill.health {
+
+    background: linear-gradient(
+
+        90deg,
+
+        #ff637f,
+
+        #ff9caa
+
+    );
+
+    box-shadow: 0 0 10px rgba(255, 99, 127, 0.4);
+
+}
+
+
+.bts-bar-fill.hunger {
+
+    background: linear-gradient(
+
+        90deg,
+
+        #ffb35e,
+
+        #ffdf88
+
+    );
+
+}
+
+
+.bts-bar-fill.fatigue {
+
+    background: linear-gradient(
+
+        90deg,
+
+        #9587ff,
+
+        #c5a9ff
+
+    );
+
+}
+
+
+/* SHIP BARS */
+
+.bts-bar-fill.ship {
+
+    background: linear-gradient(
+
+        90deg,
+
+        #4aaaff,
+
+        #83d7ff
+
+    );
+
+}
+
+
+.bts-bar-fill.oxygen {
+
+    background: linear-gradient(
+
+        90deg,
+
+        #4be0cf,
+
+        #91ffe9
+
+    );
+
+}
+
+
+.bts-bar-fill.power {
+
+    background: linear-gradient(
+
+        90deg,
+
+        #9a83ff,
+
+        #c5adff
+
+    );
+
+}
+
+
+.bts-bar-fill.fuel {
+
+    background: linear-gradient(
+
+        90deg,
+
+        #f2b35f,
+
+        #ffe09a
+
+    );
+
+}
+
+
+/* CRITICAL STATUS */
+
+.bts-bar-fill.critical {
+
+    background: var(--ui-red) !important;
+
+    box-shadow: 0 0 12px rgba(255, 70, 100, 0.55);
+
+    animation: criticalPulse 1s infinite alternate;
+
+}
+
+
+@keyframes criticalPulse {
+
+    from {
+
+        opacity: 0.65;
+
+    }
+
+    to {
+
+        opacity: 1;
+
+    }
+
+}
+
+
+/* =========================================
+   08. SHIP STATUS
+========================================= */
+
+.bts-ship-item {
+
+    display: grid;
+
+    grid-template-columns: 1fr auto;
+
+    gap: 9px;
+
+    align-items: center;
+
+}
+
+
+.bts-ship-item > span {
+
+    font-size: 10px;
+
+    color: #c6dce9;
+
+}
+
+
+.bts-ship-item .bts-status-bar {
+
+    grid-column: 1 / 3;
+
+}
+
+
+/* =========================================
+   09. QUICK MENU
+========================================= */
+
+.bts-quick-menu {
+
+    position: absolute;
+
+    left: 50%;
+
+    bottom: 24px;
+
+    transform: translateX(-50%);
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+    padding: 10px;
+
+    background: rgba(6, 22, 40, 0.9);
+
+    border: 1px solid var(--ui-border);
+
+    border-radius: 14px;
+
+    backdrop-filter: blur(20px);
+
+    box-shadow: var(--ui-shadow);
+
+}
+
+
+.bts-quick-menu button {
+
+    width: 85px;
+
+    height: 65px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 6px;
+
+    color: var(--ui-muted);
+
+    background: transparent;
+
+    border: 1px solid transparent;
+
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    transition: all 0.25s ease;
+
+}
+
+
+.bts-quick-menu button > span {
+
+    font-size: 23px;
+
+    color: var(--ui-cyan);
+
+    transition: 0.25s;
+
+}
+
+
+.bts-quick-menu button small {
+
+    font-size: 9px;
+
+    white-space: nowrap;
+
+}
+
+
+.bts-quick-menu button:hover {
+
+    color: var(--ui-text);
+
+    background: rgba(117, 234, 255, 0.09);
+
+    border-color: var(--ui-border);
+
+    transform: translateY(-4px);
+
+}
+
+
+.bts-quick-menu button:hover > span {
+
+    text-shadow: 0 0 14px var(--ui-cyan);
+
+}
+
+
+/* =========================================
+   10. DISCOVERY PROGRESS
+========================================= */
+
+.bts-discovery-progress {
+
+    position: absolute;
+
+    right: 24px;
+
+    bottom: 115px;
+
+    width: 230px;
+
+    padding: 14px;
+
+    background: rgba(6, 22, 40, 0.82);
+
+    border: 1px solid var(--ui-border);
+
+    border-radius: 10px;
+
+    backdrop-filter: blur(12px);
+
+}
+
+
+.bts-discovery-progress > span {
+
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 8px;
+
+    letter-spacing: 1.5px;
+
+    color: var(--ui-muted);
+
+}
+
+
+.bts-discovery-progress > strong {
+
+    display: block;
+
+    margin-bottom: 9px;
+
+    font-size: 13px;
+
+    color: var(--ui-cyan);
+
+}
+
+
+.bts-bar-fill.discovery {
+
+    background: linear-gradient(
+
+        90deg,
+
+        #459bff,
+
+        #75eaff
+
+    );
+
+    box-shadow: 0 0 12px rgba(117, 234, 255, 0.4);
+
+}
+
+
+/* =========================================
+   11. MODAL BACKGROUND
+========================================= */
+
+.bts-ui-modal {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 100;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(1, 8, 18, 0.78);
+
+    backdrop-filter: blur(9px);
+
+    opacity: 0;
+
+    transition: opacity 0.3s ease;
+
+    pointer-events: auto;
+
+}
+
+
+.bts-ui-modal[hidden],
+
+.bts-pause-overlay[hidden] {
+
+    display: none !important;
+
+}
+
+
+.bts-ui-modal.active {
+
+    opacity: 1;
+
+}
+
+
+/* =========================================
+   12. MODAL CONTENT
+========================================= */
+
+.bts-modal-content {
+
+    position: relative;
+
+    width: 100%;
+
+    max-width: 560px;
+
+    max-height: 85%;
+
+    overflow-y: auto;
+
+    padding: 35px;
+
+    background:
+
+        linear-gradient(
+
+            145deg,
+
+            rgba(14, 39, 63, 0.98),
+
+            rgba(5, 17, 33, 0.98)
+
+        );
+
+    border: 1px solid rgba(117, 234, 255, 0.3);
+
+    border-radius: 16px;
+
+    box-shadow:
+
+        0 20px 80px rgba(0, 0, 0, 0.65),
+
+        0 0 35px rgba(69, 155, 255, 0.08);
+
+    animation: modalAppear 0.35s ease;
+
+}
+
+
+@keyframes modalAppear {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(15px) scale(0.97);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0) scale(1);
+
+    }
+
+}
+
+
+.bts-modal-content h2 {
+
+    margin: 0 0 25px;
+
+    padding-bottom: 18px;
+
+    border-bottom: 1px solid var(--ui-border);
+
+    font-size: 21px;
+
+    font-weight: 600;
+
+    letter-spacing: 2px;
+
+    color: var(--ui-cyan);
+
+}
+
+
+/* CLOSE BUTTON */
+
+.bts-modal-close {
+
+    position: absolute;
+
+    top: 18px;
+
+    right: 20px;
+
+    width: 32px;
+
+    height: 32px;
+
+    color: var(--ui-muted);
+
+    background: transparent;
+
+    border: 1px solid var(--ui-border);
+
+    border-radius: 8px;
+
+    font-size: 22px;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+
+}
+
+
+.bts-modal-close:hover {
+
+    color: white;
+
+    background: rgba(255, 100, 130, 0.15);
+
+    border-color: var(--ui-red);
+
+}
+
+
+/* =========================================
+   13. FOOD INVENTORY
+========================================= */
+
+.bts-inventory-description {
+
+    margin-bottom: 20px;
+
+    font-size: 12px;
+
+    color: var(--ui-muted);
+
+}
+
+
+.bts-food-list {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+
+}
+
+
+.bts-food-item {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 16px;
+
+    background: rgba(117, 234, 255, 0.045);
+
+    border: 1px solid var(--ui-border);
+
+    border-radius: 10px;
+
+    transition: 0.2s;
+
+}
+
+
+.bts-food-item:hover {
+
+    background: rgba(117, 234, 255, 0.09);
+
+    border-color: rgba(117, 234, 255, 0.4);
+
+}
+
+
+.bts-food-info strong {
+
+    font-size: 13px;
+
+    color: var(--ui-text);
+
+}
+
+
+.bts-food-info p {
+
+    margin: 7px 0;
+
+    font-size: 10px;
+
+    color: var(--ui-muted);
+
+}
+
+
+.bts-food-info small {
+
+    font-size: 10px;
+
+    color: var(--ui-cyan);
+
+}
+
+
+.bts-food-item button,
+
+.bts-setting-item button {
+
+    min-width: 85px;
+
+    padding: 9px 12px;
+
+    color: var(--ui-cyan);
+
+    background: rgba(117, 234, 255, 0.08);
+
+    border: 1px solid var(--ui-border);
+
+    border-radius: 7px;
+
+    font-size: 10px;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+
+}
+
+
+.bts-food-item button:hover,
+
+.bts-setting-item button:hover {
+
+    background: rgba(117, 234, 255, 0.2);
+
+    border-color: var(--ui-cyan);
+
+}
+
+
+.bts-food-item button:disabled {
+
+    opacity: 0.35;
+
+    cursor: not-allowed;
+
+}
+
+
+/* =========================================
+   14. SETTINGS
+========================================= */
+
+.bts-settings-list {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 23px;
+
+}
+
+
+.bts-setting-item {
+
+    display: grid;
+
+    grid-template-columns: 1fr auto;
+
+    align-items: center;
+
+    gap: 12px;
+
+}
+
+
+.bts-setting-item label {
+
+    font-size: 12px;
+
+    color: var(--ui-text);
+
+}
+
+
+.bts-setting-item input[type="range"] {
+
+    grid-column: 1;
+
+    width: 100%;
+
+    accent-color: var(--ui-cyan);
+
+    cursor: pointer;
+
+}
+
+
+.bts-setting-item > span {
+
+    grid-column: 2;
+
+    grid-row: 2;
+
+    font-size: 10px;
+
+    color: var(--ui-cyan);
+
+}
+
+
+/* =========================================
+   15. PAUSE SCREEN
+========================================= */
+
+.bts-pause-overlay {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 200;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background: rgba(1, 7, 18, 0.86);
+
+    backdrop-filter: blur(15px);
+
+    pointer-events: auto;
+
+}
+
+
+.bts-pause-content {
+
+    width: 340px;
+
+    max-width: 90%;
+
+    padding: 40px 30px;
+
+    text-align: center;
+
+    background:
+
+        linear-gradient(
+
+            145deg,
+
+            rgba(13, 37, 61, 0.95),
+
+            rgba(5, 17, 32, 0.98)
+
+        );
+
+    border: 1px solid var(--ui-border);
+
+    border-radius: 16px;
+
+    box-shadow: var(--ui-shadow);
+
+}
+
+
+.bts-pause-content > small {
+
+    color: var(--ui-cyan);
+
+    font-size: 9px;
+
+    letter-spacing: 4px;
+
+}
+
+
+.bts-pause-content h1 {
+
+    margin: 20px 0 12px;
+
+    font-size: 35px;
+
+    letter-spacing: 5px;
+
+    color: white;
+
+    text-shadow: 0 0 20px rgba(117, 234, 255, 0.4);
+
+}
+
+
+.bts-pause-content p {
+
+    margin-bottom: 30px;
+
+    font-size: 11px;
+
+    color: var(--ui-muted);
+
+}
+
+
+.bts-pause-content button {
+
+    display: block;
+
+    width: 100%;
+
+    margin-top: 10px;
+
+    padding: 13px;
+
+    color: var(--ui-text);
+
+    background: rgba(117, 234, 255, 0.06);
+
+    border: 1px solid var(--ui-border);
+
+    border-radius: 8px;
+
+    font-size: 12px;
+
+    cursor: pointer;
+
+    transition: 0.25s;
+
+}
+
+
+.bts-pause-content button:hover {
+
+    color: var(--ui-cyan);
+
+    background: rgba(117, 234, 255, 0.14);
+
+    border-color: var(--ui-cyan);
+
+    transform: translateY(-2px);
+
+}
+
+
+.bts-pause-content button:first-of-type {
+
+    color: #061727;
+
+    background: var(--ui-cyan);
+
+    border-color: var(--ui-cyan);
+
+    font-weight: 700;
+
+}
+
+
+.bts-pause-content button:first-of-type:hover {
+
+    background: white;
+
+}
+
+
+/* =========================================
+   16. SCROLLBAR
+========================================= */
+
+.bts-modal-content::-webkit-scrollbar {
+
+    width: 5px;
+
+}
+
+
+.bts-modal-content::-webkit-scrollbar-track {
+
+    background: rgba(255, 255, 255, 0.03);
+
+}
+
+
+.bts-modal-content::-webkit-scrollbar-thumb {
+
+    background: rgba(117, 234, 255, 0.35);
+
+    border-radius: 10px;
+
+}
+
+
+/* =========================================
+   17. RESPONSIVE TABLET
+========================================= */
+
+@media (max-width: 1000px) {
+
+    .bts-status-panel,
+
+    .bts-ship-panel {
+
+        width: 210px;
+
+        padding: 15px;
+
+    }
+
+
+    .bts-hud-top {
+
+        left: 15px;
+
+        right: 15px;
+
+    }
+
+
+    .bts-status-panel {
+
+        left: 15px;
+
+    }
+
+
+    .bts-ship-panel {
+
+        right: 15px;
+
+    }
+
+
+    .bts-discovery-progress {
+
+        width: 190px;
+
+        right: 15px;
+
+    }
+
+
+    .bts-quick-menu button {
+
+        width: 72px;
+
+    }
+
+}
+
+
+/* =========================================
+   18. RESPONSIVE MOBILE
+========================================= */
+
+@media (max-width: 640px) {
+
+
+    .bts-hud-top {
+
+        top: 8px;
+
+        left: 8px;
+
+        right: 8px;
+
+        height: 54px;
+
+        padding: 0 10px;
+
+        border-radius: 9px;
+
+    }
+
+
+    .bts-brand {
+
+        gap: 7px;
+
+    }
+
+
+    .bts-brand-symbol {
+
+        width: 29px;
+
+        height: 29px;
+
+        font-size: 18px;
+
+    }
+
+
+    .bts-brand strong {
+
+        font-size: 9px;
+
+        letter-spacing: 1px;
+
+    }
+
+
+    .bts-brand small {
+
+        font-size: 6px;
+
+        letter-spacing: 1px;
+
+    }
+
+
+    .bts-chapter {
+
+        display: none;
+
+    }
+
+
+    .bts-top-controls {
+
+        gap: 6px;
+
+    }
+
+
+    .bts-playtime {
+
+        margin-right: 4px;
+
+    }
+
+
+    .bts-playtime small {
+
+        font-size: 6px;
+
+    }
+
+
+    .bts-playtime strong {
+
+        font-size: 12px;
+
+    }
+
+
+    .bts-top-controls button {
+
+        width: 33px;
+
+        height: 32px;
+
+        font-size: 10px;
+
+    }
+
+
+    /* STATUS PANELS */
+
+    .bts-status-panel,
+
+    .bts-ship-panel {
+
+        top: 72px;
+
+        width: calc(50% - 13px);
+
+        padding: 11px;
+
+        border-radius: 9px;
+
+    }
+
+
+    .bts-status-panel {
+
+        left: 8px;
+
+    }
+
+
+    .bts-ship-panel {
+
+        right: 8px;
+
+    }
+
+
+    .bts-panel-heading {
+
+        font-size: 7px;
+
+        letter-spacing: 0.5px;
+
+        padding-bottom: 9px;
+
+    }
+
+
+    .bts-online {
+
+        font-size: 6px;
+
+    }
+
+
+    .bts-player-name {
+
+        margin: 12px 0;
+
+        font-size: 15px;
+
+    }
+
+
+    .bts-player-name small {
+
+        font-size: 6px;
+
+    }
+
+
+    .bts-status-item,
+
+    .bts-ship-item {
+
+        margin-top: 12px;
+
+    }
+
+
+    .bts-status-item > div:first-child,
+
+    .bts-ship-item > span {
+
+        font-size: 8px;
+
+    }
+
+
+    .bts-status-item strong,
+
+    .bts-ship-item strong {
+
+        font-size: 8px;
+
+    }
+
+
+    .bts-status-bar {
+
+        height: 4px;
+
+    }
+
+
+    /* DISCOVERY */
+
+    .bts-discovery-progress {
+
+        right: 8px;
+
+        bottom: 95px;
+
+        width: 150px;
+
+        padding: 9px;
+
+    }
+
+
+    .bts-discovery-progress > span {
+
+        font-size: 6px;
+
+    }
+
+
+    .bts-discovery-progress > strong {
+
+        font-size: 10px;
+
+    }
+
+
+    /* QUICK MENU */
+
+    .bts-quick-menu {
+
+        bottom: 8px;
+
+        left: 8px;
+
+        right: 8px;
+
+        width: auto;
+
+        transform: none;
+
+        justify-content: space-around;
+
+        gap: 2px;
+
+        padding: 6px 3px;
+
+        border-radius: 10px;
+
+    }
+
+
+    .bts-quick-menu button {
+
+        flex: 1;
+
+        min-width: 0;
+
+        width: auto;
+
+        height: 55px;
+
+        gap: 4px;
+
+    }
+
+
+    .bts-quick-menu button > span {
+
+        font-size: 19px;
+
+    }
+
+
+    .bts-quick-menu button small {
+
+        font-size: 7px;
+
+    }
+
+
+    /* MODAL */
+
+    .bts-ui-modal {
+
+        padding: 12px;
+
+    }
+
+
+    .bts-modal-content {
+
+        padding: 25px 18px;
+
+        max-height: 85%;
+
+    }
+
+
+    .bts-modal-content h2 {
+
+        font-size: 17px;
+
+    }
+
+
+    .bts-food-item {
+
+        padding: 12px;
+
+    }
+
+
+    .bts-food-info p {
+
+        font-size: 9px;
+
+    }
+
+
+    .bts-food-item button {
+
+        min-width: 70px;
+
+        font-size: 9px;
+
+    }
+
+
+}
+
+
+/* =========================================
+   19. SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+
+
+    .bts-brand small {
+
+        display: none;
+
+    }
+
+
+    .bts-status-panel,
+
+    .bts-ship-panel {
+
+        padding: 8px;
+
+    }
+
+
+    .bts-panel-heading {
+
+        font-size: 6px;
+
+    }
+
+
+    .bts-quick-menu button small {
+
+        font-size: 6px;
+
+    }
+
+
+    .bts-discovery-progress {
+
+        width: 125px;
+
+    }
+
+}
+
+
+/* =========================================
+   20. LANDSCAPE MOBILE
+========================================= */
+
+@media (max-height: 500px) and (orientation: landscape) {
+
+
+    .bts-hud-top {
+
+        top: 5px;
+
+        height: 43px;
+
+    }
+
+
+    .bts-status-panel,
+
+    .bts-ship-panel {
+
+        top: 58px;
+
+        padding: 9px;
+
+    }
+
+
+    .bts-player-name {
+
+        margin: 8px 0;
+
+        font-size: 14px;
+
+    }
+
+
+    .bts-status-item,
+
+    .bts-ship-item {
+
+        margin-top: 8px;
+
+    }
+
+
+    .bts-quick-menu {
+
+        bottom: 5px;
+
+        padding: 4px;
+
+    }
+
+
+    .bts-quick-menu button {
+
+        height: 45px;
+
+    }
+
+
+    .bts-discovery-progress {
+
+        bottom: 65px;
+
+    }
+
+}
+
+
+/* =========================================
+   21. ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .bts-ui-root * {
+
+        animation-duration: 0.01ms !important;
+
+        transition-duration: 0.01ms !important;
+
+    }
+
+}
+
+
+/* =========================================
+   END OF UI.CSS
+========================================= */

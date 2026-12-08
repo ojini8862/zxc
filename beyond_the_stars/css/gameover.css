@@ -1,0 +1,974 @@
+/* =========================================
+   BEYOND THE STARS
+   GAME OVER DESIGN
+
+   Version : 1.0
+
+   Design:
+   - Cinematic Game Over
+   - Sci-Fi Interface
+   - Neon Red / Deep Blue
+   - Responsive Layout
+   - Animated Background
+========================================= */
+
+
+/* =========================================
+   01. OVERLAY
+========================================= */
+
+.gameover-overlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 99999;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 24px;
+
+    overflow-y: auto;
+
+    background: rgba(2, 6, 17, 0.96);
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    pointer-events: none;
+
+    transition:
+        opacity 0.5s ease,
+        visibility 0.5s ease;
+
+}
+
+
+.gameover-overlay[hidden] {
+
+    display: none !important;
+
+}
+
+
+.gameover-overlay.active {
+
+    opacity: 1;
+
+    visibility: visible;
+
+    pointer-events: auto;
+
+}
+
+
+/* =========================================
+   02. BACKGROUND
+========================================= */
+
+.gameover-backdrop {
+
+    position: absolute;
+
+    inset: 0;
+
+    overflow: hidden;
+
+    background:
+
+        radial-gradient(
+            ellipse at 50% 40%,
+            rgba(95, 24, 43, 0.22),
+            transparent 55%
+        ),
+
+        radial-gradient(
+            ellipse at 20% 80%,
+            rgba(18, 69, 112, 0.18),
+            transparent 50%
+        ),
+
+        linear-gradient(
+            135deg,
+            #030712,
+            #081426,
+            #030712
+        );
+
+}
+
+
+.gameover-backdrop::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    opacity: 0.35;
+
+    background-image:
+
+        radial-gradient(
+            1px 1px at 20% 30%,
+            white,
+            transparent
+        ),
+
+        radial-gradient(
+            2px 2px at 70% 20%,
+            white,
+            transparent
+        ),
+
+        radial-gradient(
+            1px 1px at 40% 80%,
+            white,
+            transparent
+        ),
+
+        radial-gradient(
+            2px 2px at 85% 70%,
+            white,
+            transparent
+        ),
+
+        radial-gradient(
+            1px 1px at 10% 60%,
+            white,
+            transparent
+        );
+
+    background-size: 350px 350px;
+
+    animation: gameoverStars 35s linear infinite;
+
+}
+
+
+.gameover-backdrop::after {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+
+        linear-gradient(
+            transparent 50%,
+            rgba(255, 255, 255, 0.015) 50%
+        );
+
+    background-size: 100% 4px;
+
+    pointer-events: none;
+
+}
+
+
+@keyframes gameoverStars {
+
+    from {
+
+        transform: translateY(0);
+
+    }
+
+    to {
+
+        transform: translateY(-350px);
+
+    }
+
+}
+
+
+/* =========================================
+   03. MAIN CONTENT
+========================================= */
+
+.gameover-content {
+
+    position: relative;
+
+    z-index: 2;
+
+    width: min(100%, 560px);
+
+    padding: 42px 48px;
+
+    text-align: center;
+
+    background:
+
+        linear-gradient(
+            145deg,
+            rgba(17, 30, 52, 0.94),
+            rgba(5, 12, 26, 0.97)
+        );
+
+    border: 1px solid rgba(255, 91, 112, 0.22);
+
+    border-radius: 18px;
+
+    box-shadow:
+
+        0 0 60px rgba(255, 40, 70, 0.08),
+
+        0 30px 100px rgba(0, 0, 0, 0.65),
+
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+    transform: translateY(35px) scale(0.97);
+
+    opacity: 0;
+
+    transition:
+
+        transform 0.6s cubic-bezier(.2,.8,.2,1),
+
+        opacity 0.6s ease;
+
+}
+
+
+.gameover-overlay.active .gameover-content {
+
+    transform: translateY(0) scale(1);
+
+    opacity: 1;
+
+}
+
+
+/* =========================================
+   04. DECORATION
+========================================= */
+
+.gameover-decoration {
+
+    position: relative;
+
+    width: 110px;
+
+    height: 110px;
+
+    margin: 0 auto 28px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+}
+
+
+.gameover-orbit {
+
+    position: absolute;
+
+    width: 100%;
+
+    height: 100%;
+
+    border: 1px solid rgba(255, 92, 112, 0.55);
+
+    border-radius: 50%;
+
+    animation: orbitRotate 8s linear infinite;
+
+}
+
+
+.gameover-orbit::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: -4px;
+
+    left: 50%;
+
+    width: 8px;
+
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: #ff657b;
+
+    box-shadow:
+
+        0 0 10px #ff657b,
+
+        0 0 20px #ff657b;
+
+}
+
+
+.gameover-orbit.orbit-two {
+
+    width: 80%;
+
+    height: 80%;
+
+    border-color: rgba(94, 193, 255, 0.45);
+
+    animation-direction: reverse;
+
+    animation-duration: 12s;
+
+}
+
+
+.gameover-orbit.orbit-two::before {
+
+    background: #5ec1ff;
+
+    box-shadow:
+
+        0 0 10px #5ec1ff,
+
+        0 0 20px #5ec1ff;
+
+}
+
+
+@keyframes orbitRotate {
+
+    from {
+
+        transform: rotate(0deg);
+
+    }
+
+    to {
+
+        transform: rotate(360deg);
+
+    }
+
+}
+
+
+.gameover-core {
+
+    width: 48px;
+
+    height: 48px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    border-radius: 50%;
+
+    background:
+
+        radial-gradient(
+            circle,
+            #ff9ba8,
+            #ff334f 65%,
+            #9d122c
+        );
+
+    box-shadow:
+
+        0 0 15px rgba(255, 52, 79, 0.7),
+
+        0 0 40px rgba(255, 52, 79, 0.35);
+
+    animation: corePulse 2s ease-in-out infinite;
+
+}
+
+
+.gameover-core span {
+
+    color: white;
+
+    font-size: 30px;
+
+    font-weight: 800;
+
+}
+
+
+@keyframes corePulse {
+
+    0%, 100% {
+
+        transform: scale(1);
+
+        box-shadow: 0 0 15px rgba(255, 52, 79, 0.6);
+
+    }
+
+    50% {
+
+        transform: scale(1.08);
+
+        box-shadow: 0 0 35px rgba(255, 52, 79, 0.9);
+
+    }
+
+}
+
+
+/* =========================================
+   05. HEADER
+========================================= */
+
+.gameover-header {
+
+    margin-bottom: 25px;
+
+}
+
+
+.gameover-eyebrow {
+
+    display: block;
+
+    margin-bottom: 12px;
+
+    color: #ff7387;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    letter-spacing: 5px;
+
+    text-shadow: 0 0 12px rgba(255, 80, 110, 0.5);
+
+}
+
+
+.gameover-title {
+
+    margin: 0;
+
+    color: #f4f7ff;
+
+    font-size: clamp(34px, 6vw, 48px);
+
+    font-weight: 800;
+
+    letter-spacing: 5px;
+
+    line-height: 1.2;
+
+    text-shadow:
+
+        0 0 15px rgba(255, 60, 90, 0.35),
+
+        0 0 35px rgba(255, 60, 90, 0.15);
+
+}
+
+
+.gameover-subtitle {
+
+    margin-top: 15px;
+
+    color: #a9b5ca;
+
+    font-size: 13px;
+
+    letter-spacing: 1px;
+
+}
+
+
+/* =========================================
+   06. DIVIDER
+========================================= */
+
+.gameover-divider {
+
+    width: 100%;
+
+    height: 1px;
+
+    margin: 28px 0;
+
+    background:
+
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 92, 112, 0.65),
+            rgba(94, 193, 255, 0.45),
+            transparent
+        );
+
+}
+
+
+/* =========================================
+   07. STATISTICS
+========================================= */
+
+.gameover-statistics {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 12px;
+
+}
+
+
+.gameover-stat {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 9px;
+
+    padding: 17px 10px;
+
+    background: rgba(255, 255, 255, 0.035);
+
+    border: 1px solid rgba(255, 255, 255, 0.07);
+
+    border-radius: 9px;
+
+    transition:
+
+        background 0.3s ease,
+
+        border-color 0.3s ease;
+
+}
+
+
+.gameover-stat:hover {
+
+    background: rgba(255, 255, 255, 0.07);
+
+    border-color: rgba(94, 193, 255, 0.3);
+
+}
+
+
+.stat-label {
+
+    color: #778ba8;
+
+    font-size: 9px;
+
+    font-weight: 700;
+
+    letter-spacing: 2px;
+
+}
+
+
+.stat-value {
+
+    color: #eaf3ff;
+
+    font-size: 16px;
+
+    font-weight: 700;
+
+}
+
+
+/* =========================================
+   08. MESSAGE
+========================================= */
+
+.gameover-message {
+
+    margin: 28px 0;
+
+    line-height: 1.8;
+
+}
+
+
+.gameover-message p {
+
+    margin: 5px 0;
+
+    color: #9eacc2;
+
+    font-size: 12px;
+
+    letter-spacing: 0.3px;
+
+}
+
+
+.gameover-message p:first-child {
+
+    color: #d5ddec;
+
+    font-size: 14px;
+
+}
+
+
+/* =========================================
+   09. ACTION BUTTONS
+========================================= */
+
+.gameover-actions {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+
+}
+
+
+.gameover-button {
+
+    width: 100%;
+
+    min-height: 50px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 12px;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+    transition:
+
+        transform 0.25s ease,
+
+        background 0.25s ease,
+
+        box-shadow 0.25s ease,
+
+        border-color 0.25s ease;
+
+}
+
+
+.gameover-button span {
+
+    font-size: 19px;
+
+}
+
+
+.gameover-button:hover {
+
+    transform: translateY(-3px);
+
+}
+
+
+.gameover-button:active {
+
+    transform: translateY(0) scale(0.98);
+
+}
+
+
+.gameover-button:focus-visible {
+
+    outline: 2px solid #8eeaff;
+
+    outline-offset: 4px;
+
+}
+
+
+/* PRIMARY */
+
+.gameover-button.primary {
+
+    color: #ffffff;
+
+    background:
+
+        linear-gradient(
+            135deg,
+            #e83d5b,
+            #a91e3e
+        );
+
+    border: 1px solid rgba(255, 120, 140, 0.5);
+
+    box-shadow:
+
+        0 5px 20px rgba(220, 35, 75, 0.2),
+
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+
+}
+
+
+.gameover-button.primary:hover {
+
+    background:
+
+        linear-gradient(
+            135deg,
+            #ff526e,
+            #ca2549
+        );
+
+    box-shadow:
+
+        0 8px 30px rgba(255, 45, 85, 0.35);
+
+}
+
+
+/* SECONDARY */
+
+.gameover-button.secondary {
+
+    color: #b6c7dc;
+
+    background: rgba(255, 255, 255, 0.035);
+
+    border: 1px solid rgba(125, 164, 205, 0.25);
+
+}
+
+
+.gameover-button.secondary:hover {
+
+    color: #ffffff;
+
+    background: rgba(85, 151, 210, 0.13);
+
+    border-color: rgba(94, 193, 255, 0.5);
+
+}
+
+
+/* =========================================
+   10. FOOTER
+========================================= */
+
+.gameover-footer {
+
+    margin-top: 30px;
+
+    color: rgba(125, 157, 190, 0.4);
+
+    font-size: 9px;
+
+    letter-spacing: 5px;
+
+}
+
+
+/* =========================================
+   11. BODY STATE
+========================================= */
+
+body.game-is-over {
+
+    overflow: hidden;
+
+    user-select: none;
+
+}
+
+
+/* =========================================
+   12. RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+
+    .gameover-overlay {
+
+        padding: 16px;
+
+    }
+
+
+    .gameover-content {
+
+        width: 100%;
+
+        padding: 32px 22px;
+
+        border-radius: 14px;
+
+    }
+
+
+    .gameover-decoration {
+
+        width: 85px;
+
+        height: 85px;
+
+        margin-bottom: 22px;
+
+    }
+
+
+    .gameover-core {
+
+        width: 40px;
+
+        height: 40px;
+
+    }
+
+
+    .gameover-title {
+
+        font-size: 34px;
+
+        letter-spacing: 3px;
+
+    }
+
+
+    .gameover-subtitle {
+
+        font-size: 11px;
+
+    }
+
+
+    .gameover-stat {
+
+        padding: 14px 8px;
+
+    }
+
+
+    .stat-value {
+
+        font-size: 14px;
+
+    }
+
+
+    .gameover-message p {
+
+        font-size: 11px;
+
+    }
+
+
+    .gameover-button {
+
+        min-height: 48px;
+
+        font-size: 12px;
+
+    }
+
+}
+
+
+/* =========================================
+   13. SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+
+    .gameover-content {
+
+        padding: 25px 16px;
+
+    }
+
+
+    .gameover-title {
+
+        font-size: 29px;
+
+    }
+
+
+    .gameover-statistics {
+
+        gap: 8px;
+
+    }
+
+
+    .gameover-stat {
+
+        padding: 12px 5px;
+
+    }
+
+}
+
+
+/* =========================================
+   14. ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .gameover-overlay,
+
+    .gameover-content,
+
+    .gameover-button,
+
+    .gameover-stat {
+
+        transition: none !important;
+
+    }
+
+
+    .gameover-orbit,
+
+    .gameover-core,
+
+    .gameover-backdrop::before {
+
+        animation: none !important;
+
+    }
+
+}
+
+
+/* =========================================
+   END OF GAMEOVER.CSS
+========================================= */
