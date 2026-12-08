@@ -1,0 +1,1987 @@
+/* =========================================
+   BEYOND THE STARS
+   ENDING SCENE CSS
+
+   Version : 1.0
+
+   FEATURES:
+   - Cinematic Space Background
+   - Earth Animation
+   - Starfield
+   - DEV Character
+   - Dialogue UI
+   - Companion Creation
+   - Final Ending
+   - Ending Credits
+   - Responsive Design
+========================================= */
+
+
+/* =========================================
+   01. GLOBAL
+========================================= */
+
+.ending-scene {
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+    overflow: hidden;
+
+    background: #020713;
+
+    color: #ffffff;
+
+    font-family:
+
+        "Pretendard",
+
+        "Noto Sans KR",
+
+        sans-serif;
+
+    isolation: isolate;
+
+}
+
+
+.ending-scene * {
+
+    box-sizing: border-box;
+
+}
+
+
+.ending-scene .hidden {
+
+    display: none !important;
+
+}
+
+
+.ending-background {
+
+    position: absolute;
+
+    inset: 0;
+
+    overflow: hidden;
+
+    background:
+
+        radial-gradient(
+
+            ellipse at 50% 80%,
+
+            #142b48 0%,
+
+            #081426 40%,
+
+            #020713 100%
+
+        );
+
+}
+
+
+/* =========================================
+   02. STARFIELD
+========================================= */
+
+.ending-stars {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 1;
+
+    background-image:
+
+        radial-gradient(
+
+            1px 1px at 10% 20%,
+
+            #ffffff 100%,
+
+            transparent
+
+        ),
+
+        radial-gradient(
+
+            2px 2px at 30% 70%,
+
+            #b8d9ff 100%,
+
+            transparent
+
+        ),
+
+        radial-gradient(
+
+            1px 1px at 60% 15%,
+
+            #ffffff 100%,
+
+            transparent
+
+        ),
+
+        radial-gradient(
+
+            2px 2px at 80% 40%,
+
+            #ffffff 100%,
+
+            transparent
+
+        ),
+
+        radial-gradient(
+
+            1px 1px at 90% 85%,
+
+            #9bc9ff 100%,
+
+            transparent
+
+        ),
+
+        radial-gradient(
+
+            1px 1px at 45% 45%,
+
+            #ffffff 100%,
+
+            transparent
+
+        );
+
+
+    background-size:
+
+        300px 300px,
+
+        400px 400px,
+
+        250px 250px,
+
+        350px 350px,
+
+        280px 280px,
+
+        320px 320px;
+
+
+    animation:
+
+        starDrift 100s linear infinite;
+
+}
+
+
+@keyframes starDrift {
+
+    from {
+
+        transform: translateY(0);
+
+    }
+
+    to {
+
+        transform: translateY(-300px);
+
+    }
+
+}
+
+
+/* =========================================
+   03. EARTH
+========================================= */
+
+.ending-earth {
+
+    position: absolute;
+
+    z-index: 2;
+
+    width: min(65vw, 720px);
+
+    aspect-ratio: 1 / 1;
+
+    left: 50%;
+
+    top: 8%;
+
+    transform: translateX(-50%);
+
+    border-radius: 50%;
+
+
+    background:
+
+        radial-gradient(
+
+            circle at 35% 35%,
+
+            #75d9ff 0%,
+
+            #2385d1 25%,
+
+            #104b91 55%,
+
+            #071d48 80%,
+
+            #020713 100%
+
+        );
+
+
+    box-shadow:
+
+        0 0 50px rgba(65, 165, 255, 0.35),
+
+        0 0 120px rgba(50, 135, 255, 0.2),
+
+        inset -35px -20px 80px rgba(0, 0, 0, 0.8);
+
+
+    animation: earthAppear 5s ease forwards;
+
+}
+
+
+.ending-earth::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    border-radius: 50%;
+
+
+    background:
+
+        radial-gradient(
+
+            ellipse at 35% 35%,
+
+            rgba(255,255,255,0.45),
+
+            transparent 35%
+
+        ),
+
+        radial-gradient(
+
+            ellipse at 60% 65%,
+
+            rgba(0, 30, 80, 0.5),
+
+            transparent 55%
+
+        );
+
+
+}
+
+
+.ending-earth::after {
+
+    content: "";
+
+    position: absolute;
+
+    inset: -12px;
+
+    border-radius: 50%;
+
+
+    border: 2px solid rgba(113, 196, 255, 0.25);
+
+
+    box-shadow:
+
+        0 0 35px rgba(80, 170, 255, 0.3);
+
+
+}
+
+
+@keyframes earthAppear {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+
+            translate(-50%, 80px)
+
+            scale(0.85);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+
+            translate(-50%, 0)
+
+            scale(1);
+
+    }
+
+}
+
+
+/* =========================================
+   04. GROUND
+========================================= */
+
+.ending-ground {
+
+    position: absolute;
+
+    z-index: 3;
+
+    bottom: -20%;
+
+    left: -20%;
+
+    width: 140%;
+
+    height: 55%;
+
+    border-radius: 50% 50% 0 0;
+
+
+    background:
+
+        linear-gradient(
+
+            180deg,
+
+            #263b51,
+
+            #101b2b 35%,
+
+            #050a12 100%
+
+        );
+
+
+    box-shadow:
+
+        0 -15px 70px rgba(90, 170, 255, 0.18);
+
+
+}
+
+
+/* =========================================
+   05. LIGHT EFFECT
+========================================= */
+
+.ending-light {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 4;
+
+    pointer-events: none;
+
+
+    background:
+
+        radial-gradient(
+
+            ellipse at 50% 50%,
+
+            rgba(105, 185, 255, 0.12),
+
+            transparent 60%
+
+        );
+
+
+    animation: lightPulse 6s ease-in-out infinite;
+
+}
+
+
+@keyframes lightPulse {
+
+    0%, 100% {
+
+        opacity: 0.5;
+
+    }
+
+    50% {
+
+        opacity: 1;
+
+    }
+
+}
+
+
+/* =========================================
+   06. VIGNETTE
+========================================= */
+
+.ending-vignette {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 5;
+
+    pointer-events: none;
+
+
+    background:
+
+        radial-gradient(
+
+            ellipse at center,
+
+            transparent 35%,
+
+            rgba(0, 0, 0, 0.65) 100%
+
+        );
+
+}
+
+
+/* =========================================
+   07. HEADER
+========================================= */
+
+.ending-header {
+
+    position: absolute;
+
+    z-index: 10;
+
+    top: 28px;
+
+    left: 40px;
+
+    right: 40px;
+
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+
+    font-size: 11px;
+
+    letter-spacing: 4px;
+
+    color: rgba(210, 230, 255, 0.65);
+
+
+}
+
+
+.ending-header span:last-child {
+
+    color: #8bcaff;
+
+}
+
+
+/* =========================================
+   08. DEV CHARACTER
+========================================= */
+
+.ending-character {
+
+    position: absolute;
+
+    z-index: 6;
+
+    bottom: 20%;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+
+    width: 150px;
+
+    height: 260px;
+
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: flex-end;
+
+}
+
+
+.ending-character-glow {
+
+    position: absolute;
+
+    bottom: 0;
+
+    width: 180px;
+
+    height: 180px;
+
+    border-radius: 50%;
+
+
+    background:
+
+        radial-gradient(
+
+            circle,
+
+            rgba(90, 175, 255, 0.25),
+
+            transparent 70%
+
+        );
+
+}
+
+
+.ending-character-body {
+
+    position: relative;
+
+    width: 100px;
+
+    height: 210px;
+
+}
+
+
+.ending-character-head {
+
+    position: absolute;
+
+    top: 0;
+
+    left: 25px;
+
+    width: 50px;
+
+    height: 60px;
+
+    border-radius: 45% 45% 40% 40%;
+
+
+    background:
+
+        linear-gradient(
+
+            135deg,
+
+            #dcecff,
+
+            #607a99
+
+        );
+
+
+    box-shadow:
+
+        0 0 20px rgba(120, 190, 255, 0.2);
+
+
+}
+
+
+.ending-eye {
+
+    position: absolute;
+
+    top: 27px;
+
+    width: 7px;
+
+    height: 4px;
+
+    border-radius: 50%;
+
+    background: #172b47;
+
+}
+
+
+.ending-eye.left {
+
+    left: 12px;
+
+}
+
+
+.ending-eye.right {
+
+    right: 12px;
+
+}
+
+
+.ending-character-torso {
+
+    position: absolute;
+
+    bottom: 0;
+
+    left: 5px;
+
+    width: 90px;
+
+    height: 145px;
+
+    border-radius: 35px 35px 10px 10px;
+
+
+    background:
+
+        linear-gradient(
+
+            120deg,
+
+            #d8e7f6,
+
+            #61778f 60%,
+
+            #283b53
+
+        );
+
+
+    box-shadow:
+
+        inset -15px 0 25px rgba(0,0,0,0.3),
+
+        0 0 30px rgba(100, 170, 255, 0.15);
+
+
+}
+
+
+/* =========================================
+   09. DIALOGUE
+========================================= */
+
+.ending-dialogue {
+
+    position: absolute;
+
+    z-index: 20;
+
+    bottom: 35px;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+
+    width: min(900px, calc(100% - 60px));
+
+    min-height: 170px;
+
+
+    padding: 25px 30px;
+
+
+    border: 1px solid rgba(130, 190, 255, 0.25);
+
+    border-radius: 12px;
+
+
+    background:
+
+        linear-gradient(
+
+            135deg,
+
+            rgba(8, 20, 38, 0.95),
+
+            rgba(13, 32, 55, 0.88)
+
+        );
+
+
+    backdrop-filter: blur(18px);
+
+
+    box-shadow:
+
+        0 15px 50px rgba(0,0,0,0.45),
+
+        inset 0 1px rgba(255,255,255,0.08);
+
+
+}
+
+
+.ending-speaker {
+
+    margin-bottom: 15px;
+
+    color: #83caff;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    letter-spacing: 3px;
+
+}
+
+
+.ending-text {
+
+    min-height: 55px;
+
+    color: #edf5ff;
+
+    font-size: 17px;
+
+    line-height: 1.8;
+
+    word-break: keep-all;
+
+
+}
+
+
+.ending-dialogue-footer {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-top: 15px;
+
+
+}
+
+
+.ending-dialogue-footer span {
+
+    font-size: 10px;
+
+    letter-spacing: 2px;
+
+    color: rgba(180, 210, 240, 0.5);
+
+}
+
+
+.ending-next {
+
+    padding: 9px 24px;
+
+    border: 1px solid rgba(120, 190, 255, 0.5);
+
+    border-radius: 5px;
+
+
+    color: #ffffff;
+
+    background: rgba(60, 130, 200, 0.2);
+
+
+    cursor: pointer;
+
+    transition: 0.25s;
+
+}
+
+
+.ending-next:hover {
+
+    background: rgba(70, 155, 230, 0.5);
+
+    box-shadow:
+
+        0 0 20px rgba(80, 170, 255, 0.3);
+
+}
+
+
+/* =========================================
+   10. COMPANION NAMING
+========================================= */
+
+.ending-naming {
+
+    position: absolute;
+
+    z-index: 30;
+
+    inset: 0;
+
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+
+    background:
+
+        radial-gradient(
+
+            circle,
+
+            rgba(20, 65, 110, 0.45),
+
+            rgba(2, 7, 19, 0.92)
+
+        );
+
+
+    backdrop-filter: blur(12px);
+
+
+}
+
+
+.ending-naming-content {
+
+    width: min(500px, calc(100% - 40px));
+
+    padding: 40px 30px;
+
+    text-align: center;
+
+
+    border: 1px solid rgba(120, 190, 255, 0.25);
+
+    border-radius: 18px;
+
+
+    background:
+
+        linear-gradient(
+
+            145deg,
+
+            rgba(12, 30, 55, 0.95),
+
+            rgba(5, 13, 28, 0.95)
+
+        );
+
+
+    box-shadow:
+
+        0 0 80px rgba(50, 140, 255, 0.15);
+
+
+    animation: namingAppear 0.8s ease;
+
+}
+
+
+@keyframes namingAppear {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(30px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0);
+
+    }
+
+}
+
+
+.ending-eyebrow {
+
+    display: block;
+
+    color: #77c9ff;
+
+    font-size: 10px;
+
+    letter-spacing: 4px;
+
+    margin-bottom: 20px;
+
+}
+
+
+.ending-naming h2 {
+
+    margin: 0 0 15px;
+
+    font-size: 27px;
+
+    font-weight: 600;
+
+}
+
+
+.ending-naming p {
+
+    color: #a8c0d8;
+
+    font-size: 14px;
+
+    line-height: 1.8;
+
+}
+
+
+/* =========================================
+   11. COMPANION CORE
+========================================= */
+
+.ending-companion-visual {
+
+    position: relative;
+
+    width: 150px;
+
+    height: 150px;
+
+    margin: 30px auto;
+
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+}
+
+
+.ending-companion-glow {
+
+    position: absolute;
+
+    inset: 0;
+
+    border-radius: 50%;
+
+
+    background:
+
+        radial-gradient(
+
+            circle,
+
+            rgba(90, 190, 255, 0.35),
+
+            transparent 70%
+
+        );
+
+
+    animation: companionGlow 2.5s ease-in-out infinite;
+
+}
+
+
+@keyframes companionGlow {
+
+    0%, 100% {
+
+        transform: scale(0.85);
+
+        opacity: 0.5;
+
+    }
+
+    50% {
+
+        transform: scale(1.15);
+
+        opacity: 1;
+
+    }
+
+}
+
+
+.ending-companion-core {
+
+    position: relative;
+
+    width: 65px;
+
+    height: 65px;
+
+    border-radius: 50%;
+
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+
+    font-size: 35px;
+
+    color: #ffffff;
+
+
+    background:
+
+        radial-gradient(
+
+            circle at 35% 30%,
+
+            #ffffff,
+
+            #8cddff 35%,
+
+            #367bc4 75%
+
+        );
+
+
+    box-shadow:
+
+        0 0 25px #5bbdff,
+
+        0 0 60px rgba(75, 165, 255, 0.7);
+
+
+    animation: coreFloat 3s ease-in-out infinite;
+
+}
+
+
+@keyframes coreFloat {
+
+    0%, 100% {
+
+        transform: translateY(0);
+
+    }
+
+    50% {
+
+        transform: translateY(-12px);
+
+    }
+
+}
+
+
+/* =========================================
+   12. NAME FORM
+========================================= */
+
+.ending-name-form {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+
+    margin-top: 25px;
+
+}
+
+
+.ending-name-input {
+
+    width: 100%;
+
+    padding: 15px;
+
+
+    border: 1px solid rgba(130, 190, 255, 0.35);
+
+    border-radius: 7px;
+
+
+    background: rgba(0, 0, 0, 0.25);
+
+    color: #ffffff;
+
+
+    text-align: center;
+
+    font-size: 16px;
+
+    outline: none;
+
+
+    transition: 0.25s;
+
+}
+
+
+.ending-name-input:focus {
+
+    border-color: #77caff;
+
+    box-shadow:
+
+        0 0 20px rgba(80, 170, 255, 0.2);
+
+}
+
+
+.ending-name-input::placeholder {
+
+    color: rgba(200, 220, 240, 0.35);
+
+}
+
+
+.ending-name-confirm {
+
+    padding: 15px;
+
+
+    border: none;
+
+    border-radius: 7px;
+
+
+    color: #ffffff;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+
+    background:
+
+        linear-gradient(
+
+            100deg,
+
+            #2676bb,
+
+            #4eacec
+
+        );
+
+
+    cursor: pointer;
+
+    transition: 0.3s;
+
+}
+
+
+.ending-name-confirm:hover {
+
+    filter: brightness(1.2);
+
+    box-shadow:
+
+        0 0 25px rgba(75, 170, 255, 0.4);
+
+}
+
+
+/* =========================================
+   13. FINAL ENDING
+========================================= */
+
+.ending-final {
+
+    position: absolute;
+
+    z-index: 40;
+
+    inset: 0;
+
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+
+    text-align: center;
+
+
+    background:
+
+        radial-gradient(
+
+            circle at center,
+
+            rgba(30, 90, 145, 0.5),
+
+            rgba(2, 7, 19, 0.95)
+
+        );
+
+
+    backdrop-filter: blur(10px);
+
+
+    animation: finalAppear 2s ease;
+
+}
+
+
+@keyframes finalAppear {
+
+    from {
+
+        opacity: 0;
+
+    }
+
+    to {
+
+        opacity: 1;
+
+    }
+
+}
+
+
+.ending-final-content {
+
+    width: min(750px, calc(100% - 40px));
+
+    animation: finalContentAppear 1.5s ease 0.3s both;
+
+}
+
+
+@keyframes finalContentAppear {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(35px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0);
+
+    }
+
+}
+
+
+.ending-final h1 {
+
+    margin: 10px 0 35px;
+
+    font-size: clamp(30px, 5vw, 55px);
+
+    font-weight: 500;
+
+    letter-spacing: 5px;
+
+
+    color: #ffffff;
+
+
+    text-shadow:
+
+        0 0 30px rgba(100, 190, 255, 0.5);
+
+}
+
+
+/* =========================================
+   14. FINAL CHARACTERS
+========================================= */
+
+.ending-final-character {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 45px;
+
+    margin: 35px 0;
+
+
+}
+
+
+.ending-final-dev {
+
+    width: 110px;
+
+    height: 110px;
+
+    border-radius: 50%;
+
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+
+    color: #ffffff;
+
+    font-size: 20px;
+
+    font-weight: 700;
+
+
+    border: 1px solid rgba(130, 195, 255, 0.5);
+
+
+    background:
+
+        radial-gradient(
+
+            circle,
+
+            #285e91,
+
+            #08182b
+
+        );
+
+
+    box-shadow:
+
+        0 0 35px rgba(80, 170, 255, 0.3);
+
+}
+
+
+.ending-final-companion {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 12px;
+
+}
+
+
+.ending-companion-symbol {
+
+    width: 90px;
+
+    height: 90px;
+
+    border-radius: 50%;
+
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+
+    font-size: 45px;
+
+    color: #ffffff;
+
+
+    background:
+
+        radial-gradient(
+
+            circle,
+
+            #ffffff,
+
+            #77d5ff 35%,
+
+            #2268a8 80%
+
+        );
+
+
+    box-shadow:
+
+        0 0 30px #69c9ff,
+
+        0 0 70px rgba(70, 165, 255, 0.5);
+
+
+    animation: coreFloat 3s ease-in-out infinite;
+
+}
+
+
+.ending-final-name {
+
+    color: #9bdcff;
+
+    font-size: 15px;
+
+    letter-spacing: 2px;
+
+}
+
+
+.ending-final-message {
+
+    margin-top: 35px;
+
+    font-size: 21px;
+
+    color: #ffffff;
+
+    letter-spacing: 2px;
+
+}
+
+
+.ending-final-description {
+
+    margin-top: 20px;
+
+    color: #a6bdd5;
+
+    font-size: 14px;
+
+    line-height: 2;
+
+}
+
+
+/* =========================================
+   15. ENDING BUTTON
+========================================= */
+
+.ending-final-actions {
+
+    margin-top: 40px;
+
+}
+
+
+.ending-credits-button {
+
+    padding: 15px 35px;
+
+
+    border: 1px solid rgba(120, 190, 255, 0.5);
+
+    border-radius: 4px;
+
+
+    color: #ffffff;
+
+    background: rgba(40, 100, 160, 0.25);
+
+
+    letter-spacing: 3px;
+
+    cursor: pointer;
+
+
+    transition: 0.3s;
+
+}
+
+
+.ending-credits-button:hover {
+
+    background: rgba(70, 150, 220, 0.5);
+
+    box-shadow:
+
+        0 0 30px rgba(90, 175, 255, 0.35);
+
+}
+
+
+/* =========================================
+   16. ENDING CREDITS
+========================================= */
+
+.ending-credits {
+
+    position: absolute;
+
+    z-index: 50;
+
+    inset: 0;
+
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+
+    overflow: hidden;
+
+
+    background:
+
+        linear-gradient(
+
+            180deg,
+
+            rgba(2, 7, 19, 0.95),
+
+            #020713
+
+        );
+
+
+}
+
+
+.ending-credits-content {
+
+    width: min(650px, calc(100% - 40px));
+
+    max-height: 90%;
+
+    overflow-y: auto;
+
+    padding: 40px 20px;
+
+
+    text-align: center;
+
+
+    animation: creditsAppear 1.5s ease;
+
+
+}
+
+
+@keyframes creditsAppear {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(40px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0);
+
+    }
+
+}
+
+
+.ending-credits h1 {
+
+    margin: 10px 0;
+
+    font-size: clamp(28px, 5vw, 45px);
+
+    letter-spacing: 5px;
+
+}
+
+
+.ending-subtitle {
+
+    color: #7dbbe8;
+
+    font-size: 14px;
+
+    letter-spacing: 5px;
+
+}
+
+
+.ending-credit-divider {
+
+    width: 70px;
+
+    height: 1px;
+
+    margin: 35px auto;
+
+
+    background: #69baff;
+
+}
+
+
+.ending-credit-list {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 22px;
+
+    margin: 30px auto;
+
+}
+
+
+.ending-credit-list div {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 8px;
+
+}
+
+
+.ending-credit-list span {
+
+    color: #7199ba;
+
+    font-size: 10px;
+
+    letter-spacing: 3px;
+
+}
+
+
+.ending-credit-list strong {
+
+    color: #e2f1ff;
+
+    font-size: 14px;
+
+    font-weight: 500;
+
+}
+
+
+.ending-thanks {
+
+    margin: 35px 0;
+
+    color: #91c9f5;
+
+    font-size: 14px;
+
+    line-height: 1.8;
+
+}
+
+
+/* =========================================
+   17. RETURN TO TITLE
+========================================= */
+
+.ending-title-button {
+
+    margin-top: 20px;
+
+    padding: 14px 30px;
+
+
+    border: 1px solid rgba(120, 190, 255, 0.4);
+
+    border-radius: 5px;
+
+
+    color: #ffffff;
+
+    background: transparent;
+
+
+    font-size: 12px;
+
+    letter-spacing: 3px;
+
+
+    cursor: pointer;
+
+    transition: 0.3s;
+
+}
+
+
+.ending-title-button:hover {
+
+    color: #8bd4ff;
+
+    border-color: #8bd4ff;
+
+    box-shadow:
+
+        0 0 25px rgba(80, 170, 255, 0.25);
+
+}
+
+
+/* =========================================
+   18. SCROLLBAR
+========================================= */
+
+.ending-credits-content::-webkit-scrollbar {
+
+    width: 4px;
+
+}
+
+
+.ending-credits-content::-webkit-scrollbar-track {
+
+    background: rgba(255,255,255,0.05);
+
+}
+
+
+.ending-credits-content::-webkit-scrollbar-thumb {
+
+    background: rgba(110,190,255,0.4);
+
+    border-radius: 10px;
+
+}
+
+
+/* =========================================
+   19. RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 768px) {
+
+
+    .ending-header {
+
+        top: 18px;
+
+        left: 18px;
+
+        right: 18px;
+
+        font-size: 9px;
+
+        letter-spacing: 2px;
+
+    }
+
+
+    .ending-earth {
+
+        width: 85vw;
+
+        top: 15%;
+
+    }
+
+
+    .ending-character {
+
+        bottom: 28%;
+
+        transform:
+
+            translateX(-50%)
+
+            scale(0.8);
+
+    }
+
+
+    .ending-dialogue {
+
+        bottom: 15px;
+
+        width: calc(100% - 25px);
+
+        padding: 20px;
+
+        min-height: 160px;
+
+    }
+
+
+    .ending-text {
+
+        font-size: 14px;
+
+        line-height: 1.7;
+
+    }
+
+
+    .ending-dialogue-footer span {
+
+        font-size: 8px;
+
+        letter-spacing: 1px;
+
+    }
+
+
+    .ending-naming-content {
+
+        padding: 30px 20px;
+
+    }
+
+
+    .ending-naming h2 {
+
+        font-size: 23px;
+
+    }
+
+
+    .ending-final h1 {
+
+        letter-spacing: 2px;
+
+    }
+
+
+    .ending-final-character {
+
+        gap: 25px;
+
+    }
+
+
+    .ending-final-dev {
+
+        width: 85px;
+
+        height: 85px;
+
+        font-size: 16px;
+
+    }
+
+
+    .ending-companion-symbol {
+
+        width: 75px;
+
+        height: 75px;
+
+        font-size: 35px;
+
+    }
+
+
+    .ending-final-message {
+
+        font-size: 16px;
+
+    }
+
+
+}
+
+
+@media (max-width: 400px) {
+
+
+    .ending-header {
+
+        font-size: 8px;
+
+    }
+
+
+    .ending-dialogue {
+
+        padding: 15px;
+
+    }
+
+
+    .ending-final-description {
+
+        font-size: 12px;
+
+    }
+
+
+    .ending-final-character {
+
+        gap: 18px;
+
+    }
+
+
+}
+
+
+/* =========================================
+   20. REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+
+    .ending-scene *,
+
+    .ending-scene *::before,
+
+    .ending-scene *::after {
+
+        animation-duration: 0.01ms !important;
+
+        animation-iteration-count: 1 !important;
+
+        transition-duration: 0.01ms !important;
+
+    }
+
+}
+
+
+/* =========================================
+   END OF ENDING SCENE CSS
+========================================= */
