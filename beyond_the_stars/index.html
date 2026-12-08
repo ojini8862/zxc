@@ -181,14 +181,191 @@
          GAME ROOT
     ====================================== -->
 
-    <main id="gameRoot">
+   <main id="gameRoot" data-start-screen="title">
 
-        <!--
-            Game scenes and UI
-            are managed by JavaScript.
-        -->
+    <!-- =================================
+         TITLE SCREEN
+    ================================== -->
 
-    </main>
+    <section
+        class="title-scene"
+        data-screen="title"
+        aria-hidden="false"
+    >
+
+        <!-- SPACE BACKGROUND -->
+
+        <div class="title-background"></div>
+
+        <div class="title-nebula"></div>
+
+
+        <!-- DISTANT PLANET -->
+
+        <div class="title-planet">
+
+            <div class="planet-ring"></div>
+
+        </div>
+
+
+        <!-- STAR FIELD -->
+
+        <div class="title-stars">
+
+            <span class="title-star"
+                style="top:12%;left:15%;"></span>
+
+            <span class="title-star"
+                style="top:25%;left:35%;"></span>
+
+            <span class="title-star"
+                style="top:18%;left:75%;"></span>
+
+            <span class="title-star"
+                style="top:45%;left:12%;"></span>
+
+            <span class="title-star"
+                style="top:65%;left:85%;"></span>
+
+            <span class="title-star"
+                style="top:78%;left:25%;"></span>
+
+            <span class="title-star"
+                style="top:35%;left:90%;"></span>
+
+        </div>
+
+
+        <!-- DEV SILHOUETTE -->
+
+        <div class="title-dev">
+
+            <div class="dev-silhouette"></div>
+
+        </div>
+
+
+        <!-- TITLE CONTENT -->
+
+        <div class="title-content">
+
+            <p class="title-eyebrow">
+
+                A JOURNEY THROUGH THE STARS
+
+            </p>
+
+
+            <h1 class="main-title">
+
+                <span>BEYOND THE</span>
+
+                <span>STARS</span>
+
+            </h1>
+
+
+            <p class="title-korean">
+
+                별의 끝에서
+
+            </p>
+
+
+            <div class="title-divider"></div>
+
+
+            <p class="title-description">
+
+                끝없이 펼쳐진 우주 속에서<br>
+
+                잊혀진 기억을 되찾고<br>
+
+                인류의 마지막 희망을 찾아 떠나는 여행
+
+            </p>
+
+
+            <!-- MENU -->
+
+            <nav class="title-menu">
+
+                <button
+                    class="title-menu-button primary"
+                    data-title-action="new-game"
+                    type="button"
+                >
+
+                    NEW GAME
+
+                </button>
+
+
+                <button
+                    class="title-menu-button"
+                    id="continueButton"
+                    data-title-action="continue"
+                    type="button"
+                >
+
+                    CONTINUE
+
+                </button>
+
+
+                <button
+                    class="title-menu-button"
+                    data-title-action="settings"
+                    type="button"
+                >
+
+                    SETTINGS
+
+                </button>
+
+
+                <button
+                    class="title-menu-button"
+                    data-title-action="credits"
+                    type="button"
+                >
+
+                    CREDITS
+
+                </button>
+
+            </nav>
+
+
+            <p class="start-prompt">
+
+                YOUR JOURNEY BEGINS HERE
+
+            </p>
+
+        </div>
+
+
+        <!-- BOTTOM INFORMATION -->
+
+        <div class="title-bottom">
+
+            <span>BEYOND THE STARS</span>
+
+            <span class="title-bottom-center">
+
+                A STORY OF LIFE BEYOND THE STARS
+
+            </span>
+
+            <span>VERSION 1.0</span>
+
+        </div>
+
+    </section>
+
+</main>
 
 
 </body>
