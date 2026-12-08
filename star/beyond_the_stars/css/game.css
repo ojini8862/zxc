@@ -1,0 +1,1460 @@
+/* =========================================
+   BEYOND THE STARS
+   GAME SCENE DESIGN
+========================================= */
+
+
+/* =========================================
+   01. GENERAL SCENE
+========================================= */
+
+.game-scene {
+
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+
+    background: #07101e;
+
+    animation: sceneEnter 0.8s ease both;
+
+}
+
+
+@keyframes sceneEnter {
+
+    from {
+        opacity: 0;
+        filter: brightness(0.5);
+    }
+
+    to {
+        opacity: 1;
+        filter: brightness(1);
+    }
+
+}
+
+
+/* =========================================
+   02. SHIP SCENE
+========================================= */
+
+.ship-scene {
+
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    background:
+
+        radial-gradient(
+            ellipse at 50% 40%,
+            rgba(37, 88, 125, 0.15),
+            transparent 65%
+        ),
+
+        linear-gradient(
+            145deg,
+            #101d30,
+            #080f1c 65%,
+            #050a14
+        );
+
+}
+
+
+/* =========================================
+   03. SHIP LIGHTING
+========================================= */
+
+.ship-light {
+
+    position: absolute;
+
+    width: 300px;
+    height: 300px;
+
+    border-radius: 50%;
+
+    background: rgba(62, 176, 220, 0.08);
+
+    filter: blur(70px);
+
+    pointer-events: none;
+
+}
+
+
+.ship-light.left {
+
+    top: 10%;
+    left: -150px;
+
+}
+
+
+.ship-light.right {
+
+    right: -150px;
+    bottom: 5%;
+
+    background: rgba(112, 92, 205, 0.08);
+
+}
+
+
+/* =========================================
+   04. ROOM HEADER
+========================================= */
+
+.room-header {
+
+    position: relative;
+
+    z-index: 5;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 20px 28px;
+
+    border-bottom: 1px solid rgba(117, 204, 235, 0.14);
+
+    background: rgba(5, 14, 27, 0.78);
+
+    backdrop-filter: blur(12px);
+
+}
+
+
+.room-title {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+
+}
+
+
+.room-title h2 {
+
+    color: #e8f7ff;
+
+    font-size: 18px;
+
+    font-weight: 600;
+
+    letter-spacing: 3px;
+
+}
+
+
+.room-title span {
+
+    color: #7ca9c5;
+
+    font-size: 9px;
+
+    letter-spacing: 3px;
+
+}
+
+
+.room-indicator {
+
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    color: #75e0bd;
+
+    font-size: 10px;
+
+    letter-spacing: 2px;
+
+}
+
+
+.room-indicator::before {
+
+    content: "";
+
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: #75e0bd;
+
+    box-shadow: 0 0 10px #75e0bd;
+
+}
+
+
+/* =========================================
+   05. ROOM CONTENT
+========================================= */
+
+.room-content {
+
+    position: relative;
+
+    flex: 1;
+
+    min-height: 0;
+
+    overflow: hidden;
+
+}
+
+
+.room-background {
+
+    position: absolute;
+
+    inset: 0;
+
+    background-size: cover;
+
+    background-position: center;
+
+    background-repeat: no-repeat;
+
+}
+
+
+.room-background::after {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+
+        linear-gradient(
+            180deg,
+            rgba(3, 9, 19, 0.1),
+            rgba(3, 9, 19, 0.35)
+        );
+
+}
+
+
+/* =========================================
+   06. ROOM ATMOSPHERE
+========================================= */
+
+.room-atmosphere {
+
+    position: absolute;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    background:
+
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(91, 201, 242, 0.09),
+            transparent 60%
+        );
+
+}
+
+
+.room-floor {
+
+    position: absolute;
+
+    bottom: 0;
+
+    width: 100%;
+    height: 25%;
+
+    background:
+
+        linear-gradient(
+            180deg,
+            rgba(28, 49, 68, 0.25),
+            rgba(5, 12, 23, 0.95)
+        );
+
+    border-top: 1px solid rgba(113, 197, 231, 0.14);
+
+}
+
+
+.room-floor::after {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    opacity: 0.15;
+
+    background:
+
+        repeating-linear-gradient(
+            90deg,
+            transparent 0px,
+            transparent 95px,
+            rgba(116, 200, 230, 0.3) 96px,
+            transparent 98px
+        );
+
+}
+
+
+/* =========================================
+   07. ROOM LIGHT STRIPS
+========================================= */
+
+.light-strip {
+
+    position: absolute;
+
+    height: 2px;
+
+    background: #62d4f5;
+
+    box-shadow:
+
+        0 0 8px rgba(98, 212, 245, 0.8),
+
+        0 0 20px rgba(98, 212, 245, 0.35);
+
+    opacity: 0.7;
+
+}
+
+
+.light-strip.top {
+
+    top: 0;
+
+    left: 10%;
+    right: 10%;
+
+}
+
+
+.light-strip.bottom {
+
+    bottom: 25%;
+
+    left: 15%;
+    right: 15%;
+
+}
+
+
+/* =========================================
+   08. ROOM OBJECTS
+========================================= */
+
+.room-object {
+
+    position: absolute;
+
+    z-index: 3;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    transition:
+
+        transform 0.3s ease,
+
+        filter 0.3s ease;
+
+}
+
+
+.room-object img {
+
+    max-width: 100%;
+    max-height: 100%;
+
+    object-fit: contain;
+
+    pointer-events: none;
+
+}
+
+
+.room-object:hover {
+
+    filter: brightness(1.2);
+
+}
+
+
+/* =========================================
+   09. INTERACTION HOTSPOTS
+========================================= */
+
+.room-hotspot {
+
+    position: absolute;
+
+    z-index: 8;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 10px;
+
+    border: 1px solid transparent;
+
+    border-radius: 12px;
+
+    background: transparent;
+
+    cursor: pointer;
+
+    transition: 0.25s ease;
+
+}
+
+
+.room-hotspot:hover {
+
+    border-color: rgba(110, 219, 255, 0.45);
+
+    background: rgba(75, 178, 219, 0.08);
+
+    box-shadow:
+
+        0 0 25px rgba(78, 183, 224, 0.12);
+
+}
+
+
+.hotspot-icon {
+
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(113, 212, 245, 0.5);
+
+    border-radius: 50%;
+
+    background: rgba(8, 28, 48, 0.85);
+
+    color: #a5ecff;
+
+    font-size: 18px;
+
+    box-shadow:
+
+        0 0 15px rgba(79, 188, 231, 0.2);
+
+    animation: hotspotPulse 2.5s infinite;
+
+}
+
+
+.hotspot-label {
+
+    padding: 6px 12px;
+
+    border: 1px solid rgba(107, 193, 227, 0.25);
+
+    border-radius: 6px;
+
+    background: rgba(5, 15, 29, 0.9);
+
+    color: #c4eaff;
+
+    font-size: 10px;
+
+    letter-spacing: 1px;
+
+    white-space: nowrap;
+
+}
+
+
+@keyframes hotspotPulse {
+
+    0%, 100% {
+
+        box-shadow: 0 0 8px rgba(79, 188, 231, 0.2);
+
+    }
+
+    50% {
+
+        box-shadow: 0 0 20px rgba(79, 188, 231, 0.5);
+
+    }
+
+}
+
+
+/* =========================================
+   10. ROOM NAVIGATION
+========================================= */
+
+.ship-navigation {
+
+    position: relative;
+
+    z-index: 10;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 15px;
+
+    border-top: 1px solid rgba(113, 197, 231, 0.13);
+
+    background: rgba(5, 13, 26, 0.95);
+
+}
+
+
+.nav-room-button {
+
+    min-width: 110px;
+
+    padding: 11px 15px;
+
+    border: 1px solid rgba(105, 190, 224, 0.18);
+
+    border-radius: 9px;
+
+    background: rgba(28, 53, 78, 0.45);
+
+    color: #91aec6;
+
+    font-size: 10px;
+
+    letter-spacing: 1px;
+
+    transition: 0.25s ease;
+
+}
+
+
+.nav-room-button:hover {
+
+    border-color: rgba(105, 215, 245, 0.6);
+
+    background: rgba(53, 116, 150, 0.3);
+
+    color: #dff8ff;
+
+}
+
+
+.nav-room-button.active {
+
+    border-color: #70d8f5;
+
+    background: rgba(63, 155, 195, 0.2);
+
+    color: #a9edff;
+
+    box-shadow:
+
+        0 0 15px rgba(76, 190, 230, 0.12);
+
+}
+
+
+/* =========================================
+   11. CONTROL ROOM
+========================================= */
+
+.control-room {
+
+    background:
+
+        radial-gradient(
+            ellipse at 50% 20%,
+            rgba(51, 130, 173, 0.2),
+            transparent 60%
+        ),
+
+        linear-gradient(
+            180deg,
+            #12253a,
+            #07101d
+        );
+
+}
+
+
+.control-console {
+
+    position: absolute;
+
+    bottom: 10%;
+
+    left: 50%;
+
+    width: min(75%, 650px);
+
+    height: 160px;
+
+    transform: translateX(-50%);
+
+    border: 1px solid rgba(110, 205, 240, 0.35);
+
+    border-radius: 25px 25px 8px 8px;
+
+    background:
+
+        linear-gradient(
+            180deg,
+            #263d52,
+            #101e30 65%,
+            #08111e
+        );
+
+    box-shadow:
+
+        0 -5px 35px rgba(62, 176, 220, 0.12),
+
+        inset 0 3px 10px rgba(255, 255, 255, 0.08);
+
+}
+
+
+.console-screen {
+
+    position: absolute;
+
+    top: 20px;
+
+    left: 8%;
+
+    right: 8%;
+
+    height: 65px;
+
+    border: 1px solid rgba(102, 218, 255, 0.3);
+
+    border-radius: 8px;
+
+    background:
+
+        linear-gradient(
+            135deg,
+            rgba(18, 69, 96, 0.85),
+            rgba(5, 19, 37, 0.95)
+        );
+
+    box-shadow:
+
+        inset 0 0 20px rgba(54, 185, 232, 0.12);
+
+}
+
+
+.console-screen::after {
+
+    content: "SYSTEM MONITOR   /   NAVIGATION ACTIVE";
+
+    position: absolute;
+
+    top: 12px;
+
+    left: 15px;
+
+    color: #8de4ff;
+
+    font-size: 9px;
+
+    letter-spacing: 2px;
+
+}
+
+
+/* =========================================
+   12. BEDROOM
+========================================= */
+
+.bedroom {
+
+    background:
+
+        radial-gradient(
+            ellipse at 50% 30%,
+            rgba(91, 88, 167, 0.2),
+            transparent 55%
+        ),
+
+        linear-gradient(
+            180deg,
+            #171b35,
+            #090f21
+        );
+
+}
+
+
+.bedroom-light {
+
+    position: absolute;
+
+    top: 0;
+
+    left: 50%;
+
+    width: 250px;
+
+    height: 200px;
+
+    transform: translateX(-50%);
+
+    background: rgba(130, 115, 230, 0.1);
+
+    filter: blur(70px);
+
+}
+
+
+.sleeping-pod {
+
+    position: absolute;
+
+    left: 50%;
+
+    bottom: 12%;
+
+    width: min(65%, 400px);
+
+    height: 230px;
+
+    transform: translateX(-50%);
+
+    border: 1px solid rgba(142, 150, 240, 0.3);
+
+    border-radius: 120px 120px 25px 25px;
+
+    background:
+
+        linear-gradient(
+            145deg,
+            #34405e,
+            #121a32 70%
+        );
+
+    box-shadow:
+
+        0 0 40px rgba(121, 120, 232, 0.12),
+
+        inset 0 0 30px rgba(151, 160, 240, 0.08);
+
+}
+
+
+.sleeping-pod::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 15px;
+
+    border: 1px solid rgba(158, 171, 255, 0.2);
+
+    border-radius: inherit;
+
+}
+
+
+/* =========================================
+   13. FOOD STORAGE
+========================================= */
+
+.food-storage {
+
+    background:
+
+        radial-gradient(
+            ellipse at 50% 30%,
+            rgba(62, 140, 125, 0.15),
+            transparent 55%
+        ),
+
+        linear-gradient(
+            180deg,
+            #122b32,
+            #07151e
+        );
+
+}
+
+
+.storage-shelf {
+
+    position: absolute;
+
+    left: 10%;
+
+    right: 10%;
+
+    top: 20%;
+
+    height: 55%;
+
+    display: grid;
+
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 12px;
+
+    padding: 20px;
+
+    border: 1px solid rgba(110, 207, 194, 0.25);
+
+    border-radius: 12px;
+
+    background: rgba(12, 31, 42, 0.8);
+
+    box-shadow:
+
+        0 0 30px rgba(65, 183, 167, 0.08);
+
+}
+
+
+.food-slot {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(117, 209, 195, 0.15);
+
+    border-radius: 8px;
+
+    background: rgba(43, 86, 88, 0.2);
+
+    color: #a4e8d8;
+
+    font-size: 25px;
+
+    transition: 0.25s ease;
+
+}
+
+
+.food-slot:hover {
+
+    background: rgba(63, 140, 131, 0.3);
+
+    border-color: rgba(117, 225, 205, 0.55);
+
+    transform: translateY(-3px);
+
+}
+
+
+/* =========================================
+   14. MAINTENANCE ROOM
+========================================= */
+
+.maintenance-room {
+
+    background:
+
+        radial-gradient(
+            ellipse at 50% 30%,
+            rgba(182, 126, 70, 0.12),
+            transparent 60%
+        ),
+
+        linear-gradient(
+            180deg,
+            #282638,
+            #0d111d
+        );
+
+}
+
+
+.maintenance-panel {
+
+    position: absolute;
+
+    top: 20%;
+
+    left: 50%;
+
+    width: min(75%, 500px);
+
+    height: 260px;
+
+    transform: translateX(-50%);
+
+    border: 1px solid rgba(177, 171, 206, 0.3);
+
+    border-radius: 15px;
+
+    background:
+
+        linear-gradient(
+            145deg,
+            #32394b,
+            #111b2c
+        );
+
+    box-shadow:
+
+        inset 0 0 25px rgba(153, 167, 198, 0.08),
+
+        0 15px 40px rgba(0, 0, 0, 0.3);
+
+}
+
+
+.maintenance-light {
+
+    position: absolute;
+
+    top: 15px;
+
+    left: 20px;
+
+    right: 20px;
+
+    height: 3px;
+
+    background: #d6a65f;
+
+    box-shadow:
+
+        0 0 12px rgba(255, 183, 89, 0.7);
+
+}
+
+
+/* =========================================
+   15. HOLOGRAM INTERFACE
+========================================= */
+
+.hologram {
+
+    position: absolute;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(99, 213, 255, 0.4);
+
+    background: rgba(41, 142, 191, 0.08);
+
+    color: #9cecff;
+
+    box-shadow:
+
+        0 0 20px rgba(77, 191, 237, 0.12),
+
+        inset 0 0 20px rgba(77, 191, 237, 0.08);
+
+    backdrop-filter: blur(5px);
+
+    animation: hologramFlicker 4s infinite;
+
+}
+
+
+@keyframes hologramFlicker {
+
+    0%, 100% {
+
+        opacity: 0.8;
+
+    }
+
+    50% {
+
+        opacity: 1;
+
+    }
+
+    53% {
+
+        opacity: 0.7;
+
+    }
+
+    55% {
+
+        opacity: 0.95;
+
+    }
+
+}
+
+
+/* =========================================
+   16. ROOM INFORMATION PANEL
+========================================= */
+
+.room-info-panel {
+
+    position: absolute;
+
+    top: 20px;
+
+    right: 20px;
+
+    z-index: 10;
+
+    width: 190px;
+
+    padding: 15px;
+
+    border: 1px solid rgba(106, 202, 236, 0.2);
+
+    border-radius: 12px;
+
+    background: rgba(5, 17, 32, 0.85);
+
+    backdrop-filter: blur(12px);
+
+}
+
+
+.room-info-panel h3 {
+
+    margin-bottom: 12px;
+
+    color: #a9e8ff;
+
+    font-size: 11px;
+
+    letter-spacing: 2px;
+
+}
+
+
+.room-info-panel p {
+
+    color: #9aafc3;
+
+    font-size: 10px;
+
+    line-height: 1.8;
+
+}
+
+
+/* =========================================
+   17. INVENTORY PANEL
+========================================= */
+
+.inventory-panel {
+
+    position: absolute;
+
+    top: 50%;
+
+    left: 50%;
+
+    z-index: 30;
+
+    width: min(600px, 90%);
+
+    max-height: 80%;
+
+    padding: 25px;
+
+    overflow-y: auto;
+
+    transform: translate(-50%, -50%);
+
+    border: 1px solid rgba(111, 208, 240, 0.35);
+
+    border-radius: 18px;
+
+    background: rgba(7, 19, 37, 0.97);
+
+    box-shadow:
+
+        0 0 40px rgba(72, 179, 224, 0.12),
+
+        0 20px 60px rgba(0, 0, 0, 0.5);
+
+}
+
+
+.inventory-title {
+
+    margin-bottom: 20px;
+
+    color: #b7ecff;
+
+    font-size: 17px;
+
+    letter-spacing: 3px;
+
+}
+
+
+.inventory-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 12px;
+
+}
+
+
+.inventory-item {
+
+    min-height: 90px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 8px;
+
+    border: 1px solid rgba(106, 191, 225, 0.17);
+
+    border-radius: 10px;
+
+    background: rgba(36, 68, 94, 0.25);
+
+    color: #ccecff;
+
+    transition: 0.2s ease;
+
+}
+
+
+.inventory-item:hover {
+
+    border-color: #72d8f6;
+
+    background: rgba(49, 111, 145, 0.3);
+
+}
+
+
+.inventory-item-icon {
+
+    font-size: 25px;
+
+}
+
+
+.inventory-item-name {
+
+    font-size: 10px;
+
+}
+
+
+/* =========================================
+   18. ROOM TRANSITION
+========================================= */
+
+.room-transition {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 50;
+
+    background: #020713;
+
+    pointer-events: none;
+
+    animation: roomFade 0.7s ease forwards;
+
+}
+
+
+@keyframes roomFade {
+
+    0% {
+
+        opacity: 0;
+
+    }
+
+    40% {
+
+        opacity: 1;
+
+    }
+
+    100% {
+
+        opacity: 0;
+
+    }
+
+}
+
+
+/* =========================================
+   19. WARNING EFFECT
+========================================= */
+
+.system-warning {
+
+    border-color: rgba(255, 110, 110, 0.5) !important;
+
+    box-shadow:
+
+        0 0 20px rgba(255, 90, 90, 0.15);
+
+    animation: warningBlink 1.2s infinite;
+
+}
+
+
+@keyframes warningBlink {
+
+    0%, 100% {
+
+        opacity: 1;
+
+    }
+
+    50% {
+
+        opacity: 0.55;
+
+    }
+
+}
+
+
+/* =========================================
+   20. RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+
+
+    .room-header {
+
+        padding: 13px 16px;
+
+    }
+
+
+    .room-title h2 {
+
+        font-size: 14px;
+
+    }
+
+
+    .room-title span {
+
+        font-size: 8px;
+
+    }
+
+
+    .room-indicator {
+
+        font-size: 8px;
+
+    }
+
+
+    .ship-navigation {
+
+        gap: 5px;
+
+        padding: 10px 5px;
+
+        overflow-x: auto;
+
+        justify-content: flex-start;
+
+    }
+
+
+    .nav-room-button {
+
+        min-width: 90px;
+
+        padding: 10px 8px;
+
+        font-size: 9px;
+
+        white-space: nowrap;
+
+    }
+
+
+    .room-hotspot {
+
+        padding: 6px;
+
+    }
+
+
+    .hotspot-icon {
+
+        width: 36px;
+
+        height: 36px;
+
+        font-size: 15px;
+
+    }
+
+
+    .hotspot-label {
+
+        font-size: 9px;
+
+    }
+
+
+    .room-info-panel {
+
+        top: 10px;
+
+        right: 10px;
+
+        width: 140px;
+
+        padding: 10px;
+
+    }
+
+
+    .room-info-panel p {
+
+        font-size: 9px;
+
+    }
+
+
+    .inventory-grid {
+
+        grid-template-columns: repeat(3, 1fr);
+
+    }
+
+
+    .control-console {
+
+        width: 85%;
+
+        height: 120px;
+
+    }
+
+
+    .sleeping-pod {
+
+        width: 85%;
+
+        height: 170px;
+
+    }
+
+}
+
+
+/* =========================================
+   21. SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+
+
+    .room-title h2 {
+
+        font-size: 12px;
+
+    }
+
+
+    .room-indicator {
+
+        display: none;
+
+    }
+
+
+    .inventory-grid {
+
+        grid-template-columns: repeat(2, 1fr);
+
+    }
+
+
+    .room-info-panel {
+
+        width: 120px;
+
+    }
+
+}
+
+
+/* =========================================
+   22. REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .hotspot-icon,
+    .hologram,
+    .system-warning {
+
+        animation: none;
+
+    }
+
+}

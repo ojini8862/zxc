@@ -1,0 +1,1241 @@
+/* =========================================
+   BEYOND THE STARS
+   ENCYCLOPEDIA UI DESIGN
+
+   Version : 1.0
+   STEP    : ENCYCLOPEDIA UI
+
+   Features:
+   - Fullscreen Encyclopedia
+   - Celestial Collection
+   - Discovery Progress
+   - Search & Filter
+   - Celestial Cards
+   - Detail Information
+   - Responsive Design
+========================================= */
+
+
+/* =========================================
+   01. DESIGN VARIABLES
+========================================= */
+
+:root {
+
+    --ency-bg: #050b18;
+
+    --ency-panel: rgba(11, 23, 43, 0.96);
+
+    --ency-card: rgba(20, 38, 65, 0.82);
+
+    --ency-border: rgba(120, 190, 255, 0.18);
+
+    --ency-blue: #65caff;
+
+    --ency-cyan: #8eeaff;
+
+    --ency-purple: #a78bfa;
+
+    --ency-gold: #f5d58a;
+
+    --ency-text: #edf6ff;
+
+    --ency-muted: #8296b2;
+
+    --ency-radius: 14px;
+
+}
+
+
+/* =========================================
+   02. MAIN OVERLAY
+========================================= */
+
+.encyclopedia-overlay,
+.encyclopedia-ui {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 900;
+
+    display: none;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 30px;
+
+    background:
+
+        radial-gradient(
+            circle at 50% 20%,
+            rgba(35, 82, 135, 0.18),
+            transparent 55%
+        ),
+
+        rgba(2, 6, 16, 0.88);
+
+    backdrop-filter: blur(12px);
+
+    -webkit-backdrop-filter: blur(12px);
+
+}
+
+
+.encyclopedia-overlay.active,
+.encyclopedia-overlay.is-open,
+.encyclopedia-overlay.show,
+.encyclopedia-ui.active,
+.encyclopedia-ui.is-open,
+.encyclopedia-ui.show {
+
+    display: flex;
+
+    animation: encyclopediaFadeIn 0.35s ease;
+
+}
+
+
+@keyframes encyclopediaFadeIn {
+
+    from {
+
+        opacity: 0;
+
+    }
+
+    to {
+
+        opacity: 1;
+
+    }
+
+}
+
+
+/* =========================================
+   03. MAIN PANEL
+========================================= */
+
+.encyclopedia-panel {
+
+    position: relative;
+
+    width: min(1200px, 100%);
+
+    height: min(820px, 90vh);
+
+    display: flex;
+
+    flex-direction: column;
+
+    overflow: hidden;
+
+    background:
+
+        linear-gradient(
+            145deg,
+            rgba(15, 32, 58, 0.98),
+            rgba(5, 12, 27, 0.99)
+        );
+
+    border: 1px solid var(--ency-border);
+
+    border-radius: 22px;
+
+    box-shadow:
+
+        0 25px 100px rgba(0, 0, 0, 0.65),
+
+        0 0 50px rgba(60, 160, 255, 0.08);
+
+    animation: encyclopediaPanelIn 0.4s ease;
+
+}
+
+
+@keyframes encyclopediaPanelIn {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(20px) scale(0.98);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0) scale(1);
+
+    }
+
+}
+
+
+/* =========================================
+   04. HEADER
+========================================= */
+
+.encyclopedia-header {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 28px 34px;
+
+    border-bottom: 1px solid var(--ency-border);
+
+    background:
+
+        linear-gradient(
+            90deg,
+            rgba(35, 91, 145, 0.18),
+            transparent
+        );
+
+}
+
+
+.encyclopedia-heading {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 6px;
+
+}
+
+
+.encyclopedia-eyebrow {
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    letter-spacing: 4px;
+
+    color: var(--ency-blue);
+
+}
+
+
+.encyclopedia-title {
+
+    margin: 0;
+
+    color: var(--ency-text);
+
+    font-size: 27px;
+
+    font-weight: 700;
+
+    letter-spacing: 2px;
+
+}
+
+
+.encyclopedia-subtitle {
+
+    margin: 0;
+
+    color: var(--ency-muted);
+
+    font-size: 12px;
+
+    letter-spacing: 1px;
+
+}
+
+
+/* =========================================
+   05. CLOSE BUTTON
+========================================= */
+
+.encyclopedia-close {
+
+    width: 42px;
+
+    height: 42px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    color: #a8bfd8;
+
+    background: rgba(255, 255, 255, 0.04);
+
+    border: 1px solid var(--ency-border);
+
+    border-radius: 50%;
+
+    font-size: 21px;
+
+    cursor: pointer;
+
+    transition: 0.25s ease;
+
+}
+
+
+.encyclopedia-close:hover {
+
+    color: white;
+
+    background: rgba(255, 80, 100, 0.18);
+
+    border-color: rgba(255, 100, 120, 0.5);
+
+    transform: rotate(90deg);
+
+}
+
+
+/* =========================================
+   06. PROGRESS SECTION
+========================================= */
+
+.encyclopedia-progress {
+
+    padding: 24px 34px;
+
+    border-bottom: 1px solid var(--ency-border);
+
+}
+
+
+.encyclopedia-progress-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-bottom: 13px;
+
+}
+
+
+.encyclopedia-progress-label {
+
+    color: var(--ency-muted);
+
+    font-size: 12px;
+
+    letter-spacing: 1px;
+
+}
+
+
+.encyclopedia-progress-value {
+
+    color: var(--ency-cyan);
+
+    font-size: 20px;
+
+    font-weight: 700;
+
+}
+
+
+.encyclopedia-progress-track {
+
+    width: 100%;
+
+    height: 7px;
+
+    overflow: hidden;
+
+    background: rgba(255, 255, 255, 0.07);
+
+    border-radius: 20px;
+
+}
+
+
+.encyclopedia-progress-fill {
+
+    width: 0%;
+
+    height: 100%;
+
+    background:
+
+        linear-gradient(
+            90deg,
+            #3989ff,
+            #67dfff,
+            #a5f3ff
+        );
+
+    border-radius: inherit;
+
+    box-shadow:
+
+        0 0 12px rgba(90, 205, 255, 0.5);
+
+    transition: width 0.6s ease;
+
+}
+
+
+/* =========================================
+   07. TOOLBAR
+========================================= */
+
+.encyclopedia-toolbar {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 20px 34px;
+
+}
+
+
+.encyclopedia-filters {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    flex-wrap: wrap;
+
+}
+
+
+.encyclopedia-filter {
+
+    padding: 9px 16px;
+
+    color: var(--ency-muted);
+
+    background: rgba(255, 255, 255, 0.035);
+
+    border: 1px solid var(--ency-border);
+
+    border-radius: 30px;
+
+    font-size: 11px;
+
+    cursor: pointer;
+
+    transition: 0.25s ease;
+
+}
+
+
+.encyclopedia-filter:hover,
+.encyclopedia-filter.active,
+.encyclopedia-filter.is-active {
+
+    color: var(--ency-cyan);
+
+    background: rgba(80, 180, 255, 0.12);
+
+    border-color: rgba(100, 210, 255, 0.5);
+
+}
+
+
+/* SEARCH */
+
+.encyclopedia-search {
+
+    width: 220px;
+
+    position: relative;
+
+}
+
+
+.encyclopedia-search input {
+
+    width: 100%;
+
+    padding: 11px 15px;
+
+    color: white;
+
+    background: rgba(255, 255, 255, 0.04);
+
+    border: 1px solid var(--ency-border);
+
+    border-radius: 30px;
+
+    outline: none;
+
+    font-size: 11px;
+
+    transition: 0.25s ease;
+
+}
+
+
+.encyclopedia-search input:focus {
+
+    border-color: var(--ency-blue);
+
+    box-shadow: 0 0 15px rgba(80, 180, 255, 0.12);
+
+}
+
+
+.encyclopedia-search input::placeholder {
+
+    color: #71839c;
+
+}
+
+
+/* =========================================
+   08. CELESTIAL COLLECTION GRID
+========================================= */
+
+.encyclopedia-content {
+
+    flex: 1;
+
+    min-height: 0;
+
+    overflow-y: auto;
+
+    padding: 10px 34px 30px;
+
+}
+
+
+.encyclopedia-content::-webkit-scrollbar {
+
+    width: 5px;
+
+}
+
+
+.encyclopedia-content::-webkit-scrollbar-thumb {
+
+    background: rgba(100, 190, 255, 0.3);
+
+    border-radius: 10px;
+
+}
+
+
+.encyclopedia-grid {
+
+    display: grid;
+
+    grid-template-columns:
+
+        repeat(5, minmax(0, 1fr));
+
+    gap: 16px;
+
+}
+
+
+/* =========================================
+   09. CELESTIAL CARD
+========================================= */
+
+.celestial-card {
+
+    position: relative;
+
+    min-height: 190px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 18px 12px;
+
+    overflow: hidden;
+
+    background:
+
+        linear-gradient(
+            145deg,
+            rgba(27, 48, 78, 0.8),
+            rgba(10, 20, 38, 0.9)
+        );
+
+    border: 1px solid rgba(110, 170, 220, 0.12);
+
+    border-radius: var(--ency-radius);
+
+    cursor: pointer;
+
+    transition: 0.3s ease;
+
+}
+
+
+.celestial-card::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+
+        radial-gradient(
+            circle at 50% 40%,
+            rgba(70, 160, 255, 0.12),
+            transparent 70%
+        );
+
+    opacity: 0;
+
+    transition: 0.3s ease;
+
+}
+
+
+.celestial-card:hover {
+
+    transform: translateY(-5px);
+
+    border-color: rgba(100, 210, 255, 0.5);
+
+    box-shadow:
+
+        0 12px 30px rgba(0, 0, 0, 0.3),
+
+        0 0 20px rgba(60, 170, 255, 0.1);
+
+}
+
+
+.celestial-card:hover::before {
+
+    opacity: 1;
+
+}
+
+
+/* DISCOVERED */
+
+.celestial-card.is-discovered {
+
+    border-color: rgba(100, 210, 255, 0.25);
+
+}
+
+
+/* LOCKED */
+
+.celestial-card.is-locked {
+
+    filter: grayscale(0.8);
+
+    opacity: 0.65;
+
+}
+
+
+.celestial-card.is-locked:hover {
+
+    opacity: 0.9;
+
+}
+
+
+/* =========================================
+   10. CARD IMAGE
+========================================= */
+
+.celestial-card-image {
+
+    position: relative;
+
+    width: 100px;
+
+    height: 100px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    margin-bottom: 14px;
+
+}
+
+
+.celestial-card-image img {
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: contain;
+
+    filter: drop-shadow(
+        0 0 12px rgba(80, 180, 255, 0.3)
+    );
+
+    transition: transform 0.4s ease;
+
+}
+
+
+.celestial-card:hover .celestial-card-image img {
+
+    transform: scale(1.12);
+
+}
+
+
+/* IMAGE PLACEHOLDER */
+
+.celestial-placeholder {
+
+    width: 75px;
+
+    height: 75px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    color: var(--ency-blue);
+
+    background: rgba(70, 150, 255, 0.08);
+
+    border: 1px solid var(--ency-border);
+
+    border-radius: 50%;
+
+    font-size: 30px;
+
+}
+
+
+/* =========================================
+   11. CARD INFORMATION
+========================================= */
+
+.celestial-card-name {
+
+    margin: 0 0 6px;
+
+    color: var(--ency-text);
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+}
+
+
+.celestial-card-type {
+
+    color: var(--ency-muted);
+
+    font-size: 10px;
+
+    letter-spacing: 1px;
+
+}
+
+
+.celestial-card-status {
+
+    margin-top: 10px;
+
+    padding: 4px 10px;
+
+    color: var(--ency-cyan);
+
+    background: rgba(80, 190, 255, 0.09);
+
+    border-radius: 20px;
+
+    font-size: 9px;
+
+    letter-spacing: 1px;
+
+}
+
+
+.celestial-card.is-locked .celestial-card-status {
+
+    color: #8290a5;
+
+    background: rgba(255, 255, 255, 0.05);
+
+}
+
+
+/* =========================================
+   12. DETAIL WINDOW
+========================================= */
+
+.encyclopedia-detail {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 10;
+
+    display: none;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 25px;
+
+    background: rgba(2, 7, 18, 0.88);
+
+    backdrop-filter: blur(10px);
+
+}
+
+
+.encyclopedia-detail.active,
+.encyclopedia-detail.is-open {
+
+    display: flex;
+
+}
+
+
+.encyclopedia-detail-panel {
+
+    position: relative;
+
+    width: min(650px, 100%);
+
+    max-height: 90%;
+
+    overflow-y: auto;
+
+    padding: 35px;
+
+    background:
+
+        linear-gradient(
+            145deg,
+            #142944,
+            #081426
+        );
+
+    border: 1px solid rgba(100, 200, 255, 0.3);
+
+    border-radius: 20px;
+
+    box-shadow:
+
+        0 20px 70px rgba(0, 0, 0, 0.6),
+
+        0 0 40px rgba(70, 170, 255, 0.1);
+
+}
+
+
+.encyclopedia-detail-image {
+
+    width: 180px;
+
+    height: 180px;
+
+    display: block;
+
+    object-fit: contain;
+
+    margin: 15px auto 25px;
+
+    filter: drop-shadow(
+        0 0 25px rgba(90, 190, 255, 0.4)
+    );
+
+}
+
+
+.encyclopedia-detail-title {
+
+    margin: 0 0 10px;
+
+    color: var(--ency-cyan);
+
+    text-align: center;
+
+    font-size: 25px;
+
+}
+
+
+.encyclopedia-detail-description {
+
+    color: #b7c9df;
+
+    font-size: 13px;
+
+    line-height: 1.9;
+
+    text-align: center;
+
+}
+
+
+.encyclopedia-detail-info {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 10px;
+
+    margin-top: 25px;
+
+}
+
+
+.encyclopedia-detail-info > div {
+
+    padding: 14px;
+
+    background: rgba(255, 255, 255, 0.04);
+
+    border: 1px solid var(--ency-border);
+
+    border-radius: 10px;
+
+}
+
+
+.encyclopedia-detail-info span {
+
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: var(--ency-muted);
+
+    font-size: 10px;
+
+}
+
+
+.encyclopedia-detail-info strong {
+
+    color: var(--ency-text);
+
+    font-size: 13px;
+
+}
+
+
+/* =========================================
+   13. EMPTY STATE
+========================================= */
+
+.encyclopedia-empty {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 250px;
+
+    color: var(--ency-muted);
+
+    text-align: center;
+
+}
+
+
+.encyclopedia-empty-icon {
+
+    margin-bottom: 15px;
+
+    color: var(--ency-blue);
+
+    font-size: 42px;
+
+}
+
+
+.encyclopedia-empty p {
+
+    font-size: 12px;
+
+    line-height: 1.8;
+
+}
+
+
+/* =========================================
+   14. FOOTER
+========================================= */
+
+.encyclopedia-footer {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 16px 34px;
+
+    background: rgba(0, 0, 0, 0.15);
+
+    border-top: 1px solid var(--ency-border);
+
+}
+
+
+.encyclopedia-footer-text {
+
+    color: var(--ency-muted);
+
+    font-size: 10px;
+
+    letter-spacing: 1px;
+
+}
+
+
+.encyclopedia-footer-highlight {
+
+    color: var(--ency-gold);
+
+}
+
+
+/* =========================================
+   15. RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1000px) {
+
+    .encyclopedia-grid {
+
+        grid-template-columns:
+
+            repeat(4, minmax(0, 1fr));
+
+    }
+
+}
+
+
+@media (max-width: 700px) {
+
+    .encyclopedia-overlay,
+    .encyclopedia-ui {
+
+        padding: 10px;
+
+    }
+
+
+    .encyclopedia-panel {
+
+        width: 100%;
+
+        height: 94vh;
+
+        border-radius: 16px;
+
+    }
+
+
+    .encyclopedia-header {
+
+        padding: 20px;
+
+    }
+
+
+    .encyclopedia-title {
+
+        font-size: 21px;
+
+    }
+
+
+    .encyclopedia-progress {
+
+        padding: 18px 20px;
+
+    }
+
+
+    .encyclopedia-toolbar {
+
+        align-items: stretch;
+
+        flex-direction: column;
+
+        padding: 15px 20px;
+
+    }
+
+
+    .encyclopedia-search {
+
+        width: 100%;
+
+    }
+
+
+    .encyclopedia-grid {
+
+        grid-template-columns:
+
+            repeat(3, minmax(0, 1fr));
+
+        gap: 10px;
+
+    }
+
+
+    .encyclopedia-content {
+
+        padding: 10px 20px 20px;
+
+    }
+
+
+    .celestial-card {
+
+        min-height: 150px;
+
+        padding: 12px 8px;
+
+    }
+
+
+    .celestial-card-image {
+
+        width: 75px;
+
+        height: 75px;
+
+    }
+
+
+    .celestial-card-name {
+
+        font-size: 12px;
+
+    }
+
+
+    .encyclopedia-footer {
+
+        padding: 14px 20px;
+
+    }
+
+}
+
+
+@media (max-width: 420px) {
+
+    .encyclopedia-grid {
+
+        grid-template-columns:
+
+            repeat(2, minmax(0, 1fr));
+
+    }
+
+
+    .encyclopedia-filters {
+
+        gap: 6px;
+
+    }
+
+
+    .encyclopedia-filter {
+
+        padding: 8px 12px;
+
+        font-size: 10px;
+
+    }
+
+
+    .encyclopedia-detail-panel {
+
+        padding: 22px;
+
+    }
+
+
+    .encyclopedia-detail-image {
+
+        width: 130px;
+
+        height: 130px;
+
+    }
+
+}
+
+
+/* =========================================
+   16. ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .encyclopedia-overlay,
+    .encyclopedia-panel,
+    .celestial-card,
+    .encyclopedia-progress-fill {
+
+        animation: none !important;
+
+        transition: none !important;
+
+    }
+
+}
+
+
+/* =========================================
+   END OF ENCYCLOPEDIA UI CSS
+========================================= */
