@@ -1,11 +1,18 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>별의 끝에서</title>
+
+<title>BEYOND THE STARS</title>
 
 <style>
+
+/* =================================
+   기본 설정
+================================= */
 
 * {
     margin: 0;
@@ -13,445 +20,938 @@
     box-sizing: border-box;
 }
 
-body {
-    background: #050817;
-    color: white;
-    font-family: "Malgun Gothic", sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    padding: 15px;
+[hidden] {
+    display: none !important;
 }
 
-.container {
-    width: 100%;
-    max-width: 1100px;
+body {
+    background: #030713;
+    color: white;
+    font-family: "Malgun Gothic", sans-serif;
+
+    display: flex;
+    justify-content: center;
+
+    min-height: 100vh;
+    padding: 25px 12px;
 }
+
+.game-container {
+    width: 100%;
+    max-width: 1200px;
+}
+
+
+/* =================================
+   상단 로고
+================================= */
 
 .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     margin-bottom: 15px;
 }
 
 .logo {
     font-size: 23px;
     font-weight: bold;
-    letter-spacing: 4px;
-    color: #a9d8ff;
+    letter-spacing: 6px;
+
+    color: #c0e2ff;
+
+    text-shadow: 0 0 15px #459cff;
 }
 
-.subtitle {
-    color: #7588aa;
-    font-size: 12px;
+.logo-sub {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #718bad;
 }
+
+
+/* =================================
+   게임 화면
+================================= */
 
 .game-frame {
     position: relative;
+
     width: 100%;
+
+    aspect-ratio: 16 / 9;
+
     overflow: hidden;
-    border: 1px solid #35517d;
+
+    border: 1px solid #38577f;
     border-radius: 12px;
-    box-shadow: 0 0 35px #193e7770;
-    background: #080e24;
+
+    background: #080e20;
+
+    box-shadow:
+        0 0 25px #1b4b8260,
+        inset 0 0 30px #132b50;
 }
 
 canvas {
-    display: block;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    height: 100%;
+
+    display: block;
 }
+
+
+/* =================================
+   공통 화면 오버레이
+================================= */
 
 .screen {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        120deg,
-        rgba(5,10,30,0.94),
-        rgba(15,24,55,0.83)
-    );
+
     display: flex;
     flex-direction: column;
+
     justify-content: center;
     align-items: center;
+
     text-align: center;
-    padding: 20px;
-    z-index: 5;
+
+    padding: 25px;
+
+    z-index: 10;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(3,8,25,0.88),
+            rgba(13,25,55,0.72)
+        );
 }
 
-[hidden] {
-    display: none !important;
+.screen::before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background:
+        radial-gradient(
+            circle at 50% 45%,
+            rgba(67,132,220,0.18),
+            transparent 55%
+        );
+
+    pointer-events: none;
 }
 
-.screen h1 {
-    font-size: clamp(28px, 5vw, 55px);
+.screen-content {
+    position: relative;
+    z-index: 1;
+}
+
+
+/* =================================
+   타이틀 화면
+================================= */
+
+.eyebrow {
+    font-size: 11px;
+
+    letter-spacing: 6px;
+
+    color: #8bbdff;
+
+    margin-bottom: 22px;
+}
+
+.title-logo {
+    font-size: clamp(35px, 6vw, 76px);
+
+    font-weight: 900;
+
     letter-spacing: 8px;
-    color: #c9e6ff;
-    text-shadow: 0 0 25px #54aaff;
-    margin-bottom: 15px;
+
+    color: #e3f2ff;
+
+    text-shadow:
+        0 0 10px #8bcaff,
+        0 0 30px #368bff,
+        0 0 70px #225dff;
+
+    margin-bottom: 18px;
 }
 
-.screen p {
-    color: #b3c7e5;
-    line-height: 1.9;
-    font-size: 14px;
+.title-korean {
+    font-size: 17px;
+
+    letter-spacing: 10px;
+
+    color: #b3d6ff;
+
+    margin-bottom: 30px;
 }
 
-.main-btn {
-    margin-top: 35px;
-    padding: 15px 45px;
-    background: linear-gradient(120deg, #3279c9, #63b6ff);
-    border: none;
-    border-radius: 5px;
+.story-intro {
+    font-size: 13px;
+
+    color: #a3b8d5;
+
+    line-height: 2.2;
+
+    letter-spacing: 1px;
+}
+
+.start-btn {
+
+    margin-top: 40px;
+
+    padding: 16px 55px;
+
+    border: 1px solid #83c5ff;
+
+    border-radius: 4px;
+
+    background:
+        linear-gradient(
+            120deg,
+            #235ca4,
+            #55aaff
+        );
+
     color: white;
-    font-size: 16px;
+
+    font-size: 15px;
+
     font-weight: bold;
+
+    letter-spacing: 3px;
+
     cursor: pointer;
-    box-shadow: 0 0 20px #398fff80;
+
+    box-shadow:
+        0 0 20px #419aff80;
+
     transition: 0.3s;
 }
 
-.main-btn:hover {
-    transform: scale(1.08);
-    box-shadow: 0 0 30px #54aaff;
+.start-btn:hover {
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 0 35px #53aaff;
+
 }
 
-.dialogue {
+.version {
     position: absolute;
-    left: 5%;
-    right: 5%;
-    bottom: 5%;
-    min-height: 115px;
-    background: rgba(5,12,32,0.94);
-    border: 1px solid #518dca;
+
+    bottom: 20px;
+
+    color: #536c91;
+
+    font-size: 10px;
+
+    letter-spacing: 2px;
+}
+
+
+/* =================================
+   대화창
+================================= */
+
+.dialogue-box {
+
+    position: absolute;
+
+    left: 4%;
+    right: 4%;
+
+    bottom: 4%;
+
+    min-height: 120px;
+
+    padding: 20px 25px;
+
+    background:
+        linear-gradient(
+            120deg,
+            rgba(5,14,35,0.97),
+            rgba(13,32,65,0.95)
+        );
+
+    border: 1px solid #5d9cd3;
+
     border-radius: 8px;
-    padding: 20px;
-    z-index: 6;
+
+    z-index: 12;
+
+    box-shadow: 0 0 25px #236bb550;
+
 }
 
 .dialogue-name {
-    color: #76c5ff;
-    font-size: 15px;
+
+    color: #80c9ff;
+
+    font-size: 14px;
+
     font-weight: bold;
+
     margin-bottom: 12px;
+
+    letter-spacing: 2px;
+
 }
 
 .dialogue-text {
-    color: #e1ecff;
+
+    color: #e1edff;
+
     font-size: 14px;
-    line-height: 1.7;
+
+    line-height: 1.9;
+
 }
 
 .next-btn {
+
     position: absolute;
+
     right: 20px;
+
     bottom: 15px;
-    border: none;
+
     background: none;
-    color: #8fcfff;
+
+    border: none;
+
+    color: #8bcaff;
+
+    font-size: 12px;
+
     cursor: pointer;
-    font-size: 13px;
+
 }
+
+
+/* =================================
+   챕터 전환
+================================= */
+
+.chapter-number {
+
+    font-size: 13px;
+
+    color: #79baff;
+
+    letter-spacing: 7px;
+
+    margin-bottom: 20px;
+
+}
+
+.chapter-title {
+
+    font-size: clamp(30px, 5vw, 55px);
+
+    letter-spacing: 5px;
+
+    color: #e1f2ff;
+
+    text-shadow: 0 0 30px #54aaff;
+
+    margin-bottom: 20px;
+
+}
+
+.chapter-description {
+
+    color: #a9c5e7;
+
+    font-size: 14px;
+
+    line-height: 2;
+
+}
+
+
+/* =================================
+   하단 정보
+================================= */
 
 .footer {
+
     display: flex;
+
     justify-content: space-between;
+
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 15px;
-    color: #8296b9;
-    font-size: 12px;
+
+    gap: 12px;
+
+    padding: 15px 5px;
+
+    color: #7f9abb;
+
+    font-size: 11px;
+
 }
 
-.controls {
-    display: flex;
-    gap: 15px;
+.footer span {
+
+    color: #b8ddff;
+
 }
 
-.controls span {
-    color: #c3e5ff;
-}
+
+/* =================================
+   모바일 버튼
+================================= */
 
 .mobile-controls {
+
     display: none;
+
+    position: absolute;
+
+    left: 15px;
+    right: 15px;
+    bottom: 15px;
+
+    justify-content: space-between;
+
+    z-index: 5;
+
+    pointer-events: none;
+
 }
 
-.game-frame.active .mobile-controls {
+.mobile-group {
+
     display: flex;
+
+    gap: 10px;
+
 }
 
-@media (max-width: 700px) {
+.touch-btn {
+
+    width: 55px;
+    height: 55px;
+
+    border: 1px solid #76baff;
+
+    border-radius: 12px;
+
+    background: #102a50cc;
+
+    color: white;
+
+    font-size: 22px;
+
+    pointer-events: auto;
+
+    touch-action: none;
+
+}
+
+@media (max-width: 750px) {
 
     body {
         padding: 5px;
     }
 
     .logo {
-        font-size: 17px;
-    }
-
-    .subtitle {
-        font-size: 10px;
-    }
-
-    .footer {
-        font-size: 10px;
+        font-size: 15px;
+        letter-spacing: 3px;
     }
 
     .mobile-controls {
-        position: absolute;
-        bottom: 12px;
-        left: 15px;
-        right: 15px;
-        justify-content: space-between;
-        z-index: 4;
-        pointer-events: none;
-    }
-
-    .mobile-group {
         display: flex;
-        gap: 8px;
     }
 
-    .touch-btn {
-        width: 48px;
-        height: 48px;
-        border: 1px solid #7cbcff;
-        background: #152b4cbb;
-        color: white;
-        border-radius: 10px;
-        font-size: 20px;
-        pointer-events: auto;
-        touch-action: none;
+    .title-korean {
+        font-size: 12px;
     }
+
+    .story-intro {
+        font-size: 10px;
+    }
+
 }
 
 </style>
+
 </head>
+
 
 <body>
 
-<div class="container">
+<div class="game-container">
+
+
+    <!-- 상단 로고 -->
 
     <div class="header">
-        <div class="logo">BEYOND THE STARS</div>
-        <div class="subtitle">별의 끝에서</div>
+
+        <div class="logo">
+            BEYOND THE STARS
+        </div>
+
+        <div class="logo-sub">
+            별의 끝에서
+        </div>
+
     </div>
+
+
+    <!-- 게임 프레임 -->
 
     <div class="game-frame" id="gameFrame">
 
-        <canvas id="gameCanvas"
-                width="960"
-                height="540">
+
+        <canvas
+            id="gameCanvas"
+            width="960"
+            height="540">
         </canvas>
+
 
         <!-- 시작 화면 -->
 
         <div class="screen" id="titleScreen">
 
-            <h1>별의 끝에서</h1>
+            <div class="screen-content">
 
-            <p>
-                모든 것이 사라진 우주.<br>
-                잃어버린 기억을 찾아 떠나는 마지막 여행.
-                <br><br>
-                당신은 이곳에서 무엇을 발견하게 될까?
-            </p>
+                <div class="eyebrow">
+                    AN UNKNOWN JOURNEY
+                </div>
 
-            <button class="main-btn" id="startBtn">
-                탐험 시작
-            </button>
+                <div class="title-logo">
+                    BEYOND<br>THE STARS
+                </div>
 
-        </div>
+                <div class="title-korean">
+                    별의 끝에서
+                </div>
 
-        <!-- 대화창 -->
+                <div class="story-intro">
 
-        <div class="dialogue" id="dialogueBox" hidden>
+                    모든 것이 사라진 우주.<br>
 
-            <div class="dialogue-name" id="dialogueName">
-                시온
+                    잊혀진 기억을 찾아 떠나는 마지막 여행.<br>
+
+                    <br>
+
+                    당신은 이곳에서 무엇을 발견하게 될까?
+
+                </div>
+
+                <button
+                    class="start-btn"
+                    id="startBtn">
+
+                    NEW JOURNEY
+
+                </button>
+
             </div>
 
-            <div class="dialogue-text" id="dialogueText">
+            <div class="version">
+                BEYOND THE STARS · CHAPTER 01
             </div>
 
-            <button class="next-btn" id="nextBtn">
-                다음 ▶
+        </div>
+
+
+        <!-- 대화 -->
+
+        <div
+            class="dialogue-box"
+            id="dialogueBox"
+            hidden>
+
+            <div
+                class="dialogue-name"
+                id="dialogueName">
+            </div>
+
+            <div
+                class="dialogue-text"
+                id="dialogueText">
+            </div>
+
+            <button
+                class="next-btn"
+                id="nextBtn">
+
+                NEXT ▶
+
             </button>
 
         </div>
 
-        <!-- 엔딩 -->
 
-        <div class="screen" id="endScreen" hidden>
+        <!-- 챕터 2 -->
 
-            <h1>BEYOND THE STARS</h1>
+        <div
+            class="screen"
+            id="chapterScreen"
+            hidden>
 
-            <p>
-                모든 기억의 조각을 되찾았습니다.
-                <br><br>
-                그리고 마침내 당신은<br>
-                잊고 있었던 진실과 마주하게 됩니다.
-                <br><br>
-                END
-            </p>
+            <div class="screen-content">
 
-            <button class="main-btn" onclick="location.reload()">
-                다시 시작
-            </button>
+                <div class="chapter-number">
+                    CHAPTER 02
+                </div>
+
+                <div class="chapter-title">
+                    THE LAST STATION
+                </div>
+
+                <div class="chapter-description">
+
+                    기억의 저편.<br>
+
+                    마지막 신호가 기다리는 곳.<br>
+
+                    <br>
+
+                    이제 진실을 마주할 시간이다.
+
+                </div>
+
+                <button
+                    class="start-btn"
+                    id="chapterBtn">
+
+                    다음 장으로
+
+                </button>
+
+            </div>
 
         </div>
+
+
+        <!-- 게임 오버 -->
+
+        <div
+            class="screen"
+            id="gameOverScreen"
+            hidden>
+
+            <div class="screen-content">
+
+                <div class="chapter-title">
+                    SIGNAL LOST
+                </div>
+
+                <div class="chapter-description">
+
+                    탐험가의 생체 신호가 불안정합니다.<br>
+
+                    마지막 체크포인트에서 다시 시작합니다.
+
+                </div>
+
+                <button
+                    class="start-btn"
+                    id="retryBtn">
+
+                    재도전
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- 최종 엔딩 -->
+
+        <div
+            class="screen"
+            id="endScreen"
+            hidden>
+
+            <div class="screen-content">
+
+                <div class="eyebrow">
+                    THE JOURNEY ENDS
+                </div>
+
+                <div class="title-logo">
+                    BEYOND<br>THE STARS
+                </div>
+
+                <div class="title-korean">
+                    별의 끝에서
+                </div>
+
+                <div class="story-intro">
+
+                    모든 기억이 돌아왔습니다.<br>
+
+                    그리고 마침내 시온은<br>
+
+                    자신이 잊고 있었던 진실과 마주합니다.<br>
+
+                    <br>
+
+                    END
+
+                </div>
+
+                <button
+                    class="start-btn"
+                    onclick="location.reload()">
+
+                    다시 시작
+
+                </button>
+
+            </div>
+
+        </div>
+
 
         <!-- 모바일 조작 -->
 
         <div class="mobile-controls">
 
             <div class="mobile-group">
-                <button class="touch-btn" data-key="left">◀</button>
-                <button class="touch-btn" data-key="right">▶</button>
+
+                <button class="touch-btn" data-key="left">
+                    ◀
+                </button>
+
+                <button class="touch-btn" data-key="right">
+                    ▶
+                </button>
+
             </div>
 
-            <button class="touch-btn" data-key="jump">▲</button>
+            <button class="touch-btn" data-key="jump">
+                ▲
+            </button>
 
         </div>
 
+
     </div>
+
 
     <div class="footer">
 
-        <div class="controls">
-            <span>← → 이동</span>
-            <span>SPACE 점프</span>
+        <div>
+            <span>← →</span> 이동
+            &nbsp;&nbsp;
+            <span>SPACE</span> 점프
         </div>
 
-        <div>
-            MEMORY FRAGMENTS : 0 / 3
+        <div id="stageText">
+            CHAPTER 01 · MEMORY 0 / 3
         </div>
 
     </div>
+
 
 </div>
 
 
 <script>
 
-// ======================================
+
+// ==========================================
 // 1. 기본 설정
-// ======================================
+// ==========================================
 
 const canvas = document.getElementById("gameCanvas");
+
 const ctx = canvas.getContext("2d");
 
 const W = canvas.width;
+
 const H = canvas.height;
 
-const WORLD_WIDTH = 2700;
-const GROUND = 490;
+const GROUND = 470;
 
 let gameState = "title";
 
-let cameraX = 0;
+let stageIndex = 0;
+
 let worldTime = 0;
 
+let cameraX = 0;
+
+let jumpQueued = false;
+
 const keys = {
+
     left: false,
     right: false,
     jump: false
+
 };
 
 
-// ======================================
-// 2. 플레이어
-// ======================================
+// ==========================================
+// 2. 게임 데이터
+// ==========================================
+
+const stageData = [
+
+    // CHAPTER 01
+
+    {
+
+        name: "에테르 폐허",
+
+        width: 3300,
+
+        portalX: 2940,
+
+        platforms: [
+
+            {x:260, y:390, w:180, h:16},
+
+            {x:730, y:360, w:180, h:16},
+
+            {x:1240, y:385, w:190, h:16},
+
+            {x:1740, y:350, w:190, h:16},
+
+            {x:2260, y:380, w:190, h:16}
+
+        ],
+
+        fragments: [
+
+            {x:345, y:350},
+
+            {x:815, y:320},
+
+            {x:1810, y:310}
+
+        ],
+
+        drones: [
+
+            {x:1050, y:435, range:65},
+
+            {x:1550, y:435, range:75},
+
+            {x:2450, y:435, range:60}
+
+        ]
+
+    },
+
+
+    // CHAPTER 02
+
+    {
+
+        name: "마지막 정거장",
+
+        width: 2800,
+
+        portalX: 2500,
+
+        platforms: [
+
+            {x:330, y:390, w:180, h:16},
+
+            {x:780, y:350, w:180, h:16},
+
+            {x:1250, y:380, w:190, h:16},
+
+            {x:1700, y:340, w:190, h:16},
+
+            {x:2100, y:380, w:180, h:16}
+
+        ],
+
+        fragments: [],
+
+        drones: [
+
+            {x:1000, y:435, range:55},
+
+            {x:1900, y:435, range:65}
+
+        ]
+
+    }
+
+];
+
+
+let world;
+
+let fragments = [];
+
+let drones = [];
+
+let fragmentCount = 0;
+
+let transitionTriggered = false;
+
+
+// ==========================================
+// 3. 플레이어
+// ==========================================
 
 const player = {
 
-    x: 70,
-    y: 432,
+    x: 80,
 
-    w: 34,
-    h: 58,
+    y: GROUND - 66,
+
+    w: 38,
+
+    h: 66,
 
     vx: 0,
+
     vy: 0,
 
-    speed: 4.2,
+    speed: 4.4,
+
     jumpPower: -12.5,
 
     grounded: false,
 
+    facing: 1,
+
     hp: 3,
+
     invincible: 0,
 
-    direction: 1
+    checkpointX: 80
 
 };
 
 
-// ======================================
-// 3. 지형
-// ======================================
-
-const platforms = [
-
-    {x: 290, y: 390, w: 150, h: 15},
-    {x: 570, y: 370, w: 150, h: 15},
-
-    {x: 920, y: 405, w: 170, h: 15},
-    {x: 1200, y: 365, w: 170, h: 15},
-
-    {x: 1510, y: 395, w: 180, h: 15},
-    {x: 1830, y: 370, w: 160, h: 15},
-
-    {x: 2140, y: 410, w: 170, h: 15}
-
-];
-
-
-// ======================================
-// 4. 기억의 파편
-// ======================================
-
-const fragments = [
-
-    {x: 365, y: 345, collected: false},
-    {x: 1280, y: 320, collected: false},
-    {x: 1900, y: 325, collected: false}
-
-];
-
-let fragmentCount = 0;
-
-
-// ======================================
-// 5. 적 드론
-// ======================================
-
-const drones = [
-
-    {baseX: 790, x: 790, y: 440, range: 45},
-    {baseX: 1450, x: 1450, y: 440, range: 55},
-    {baseX: 2200, x: 2200, y: 440, range: 45}
-
-];
-
-
-// ======================================
-// 6. 별 배경
-// ======================================
+// ==========================================
+// 4. 별 배경
+// ==========================================
 
 const stars = [];
 
-for (let i = 0; i < 180; i++) {
+for (let i = 0; i < 250; i++) {
 
     stars.push({
 
-        x: Math.random() * WORLD_WIDTH,
-        y: Math.random() * 480,
+        x: Math.random() * 3500,
 
-        size: Math.random() * 2 + 0.5,
+        y: Math.random() * 470,
+
+        size: Math.random() * 1.8 + 0.3,
 
         alpha: Math.random()
 
@@ -460,158 +960,201 @@ for (let i = 0; i < 180; i++) {
 }
 
 
-// ======================================
-// 7. 키보드 입력
-// ======================================
+// ==========================================
+// 5. 스테이지 초기화
+// ==========================================
 
-document.addEventListener("keydown", e => {
+function loadStage(index) {
 
-    if (
-        ["ArrowLeft", "ArrowRight", "ArrowUp", " "]
-        .includes(e.key)
-    ) {
-        e.preventDefault();
-    }
+    stageIndex = index;
 
-    if (e.key === "ArrowLeft" || e.key === "a") {
-        keys.left = true;
-    }
+    world = stageData[index];
 
-    if (e.key === "ArrowRight" || e.key === "d") {
-        keys.right = true;
-    }
+    fragments = world.fragments.map(f => ({
 
-    if (
-        (e.key === " " || e.key === "ArrowUp" || e.key === "w")
-        && !keys.jump
-    ) {
-        jumpPressed = true;
-        keys.jump = true;
-    }
+        x: f.x,
 
-});
+        y: f.y,
+
+        collected: false
+
+    }));
+
+    drones = world.drones.map((d, i) => ({
+
+        baseX: d.x,
+
+        x: d.x,
+
+        y: d.y,
+
+        range: d.range,
+
+        phase: i * 2
+
+    }));
+
+    fragmentCount = 0;
+
+    transitionTriggered = false;
+
+    cameraX = 0;
+
+    player.x = 80;
+
+    player.y = GROUND - player.h;
+
+    player.vx = 0;
+
+    player.vy = 0;
+
+    player.hp = 3;
+
+    player.invincible = 0;
+
+    player.checkpointX = 80;
+
+    gameState = "playing";
+
+    document.getElementById("stageText").textContent =
+
+        index === 0
+        ? "CHAPTER 01 · MEMORY 0 / 3"
+        : "CHAPTER 02 · THE LAST STATION";
+
+}
 
 
-document.addEventListener("keyup", e => {
+// ==========================================
+// 6. 대화 시스템
+// ==========================================
 
-    if (e.key === "ArrowLeft" || e.key === "a") {
-        keys.left = false;
-    }
+const dialogues = {
 
-    if (e.key === "ArrowRight" || e.key === "d") {
-        keys.right = false;
-    }
+    intro: [
 
-    if ([" ", "ArrowUp", "w"].includes(e.key)) {
-        keys.jump = false;
-    }
+        {
 
-});
+            name: "LUMI",
 
+            text: "생체 신호 확인. 드디어 깨어났군요, 시온."
 
-// 모바일 조작
+        },
 
-let jumpPressed = false;
+        {
 
-document.querySelectorAll(".touch-btn").forEach(btn => {
+            name: "시온",
 
-    const key = btn.dataset.key;
+            text: "여기는 어디지? 내 기억이 전혀 나지 않아."
 
-    btn.addEventListener("pointerdown", e => {
+        },
 
-        e.preventDefault();
+        {
 
-        if (key === "jump") {
+            name: "LUMI",
 
-            if (!keys.jump) {
-                jumpPressed = true;
-            }
+            text: "항성 항로의 끝, 에테르 행성입니다. 함선은 추락했고 기억의 파편이 흩어졌어요."
 
-            keys.jump = true;
+        },
 
-        } else {
+        {
 
-            keys[key] = true;
+            name: "시온",
+
+            text: "기억의 파편을 모으면 내가 누구인지 알 수 있을까?"
+
+        },
+
+        {
+
+            name: "LUMI",
+
+            text: "그럴지도 몰라요. 하지만 당신이 잊고 싶었던 진실도 함께 돌아올 겁니다."
 
         }
 
-    });
-
-    const release = () => {
-
-        keys[key] = false;
-
-    };
-
-    btn.addEventListener("pointerup", release);
-    btn.addEventListener("pointercancel", release);
-    btn.addEventListener("lostpointercapture", release);
-
-});
+    ],
 
 
-// ======================================
-// 8. 스토리 대화
-// ======================================
+    chapter2: [
 
-const introDialogue = [
+        {
 
-    {
-        name: "LUMI",
-        text: "생체 신호 확인. 드디어 깨어났군요, 시온."
-    },
+            name: "LUMI",
 
-    {
-        name: "시온",
-        text: "여기는... 어디지? 내 기억이 전혀 나지 않아."
-    },
+            text: "포털 너머에서 강력한 신호가 감지됩니다."
 
-    {
-        name: "LUMI",
-        text: "항성 항로의 끝, 에테르 행성입니다. 함선은 추락했고 기억의 파편 세 개가 흩어졌어요."
-    },
+        },
 
-    {
-        name: "시온",
-        text: "그 파편을 모으면... 내가 누구인지 알 수 있을까?"
-    },
+        {
 
-    {
-        name: "LUMI",
-        text: "그럴지도 몰라요. 하지만 파편 속에는 당신이 잊고 싶었던 진실도 있을 수 있습니다."
-    }
+            name: "시온",
 
-];
+            text: "이 신호... 어째서 이렇게 익숙한 거지?"
+
+        },
+
+        {
+
+            name: "LUMI",
+
+            text: "이곳은 당신이 마지막으로 머물렀던 정거장입니다."
+
+        },
+
+        {
+
+            name: "시온",
+
+            text: "그렇다면 이제 모든 것을 확인할 수 있겠군."
+
+        }
+
+    ],
 
 
-const endingDialogue = [
+    ending: [
 
-    {
-        name: "시온",
-        text: "이제 모든 기억이 돌아왔어..."
-    },
+        {
 
-    {
-        name: "LUMI",
-        text: "시온... 이제 어떻게 할 건가요?"
-    },
+            name: "시온",
 
-    {
-        name: "시온",
-        text: "아직 끝난 게 아니야. 우리가 가야 할 곳이 남아 있어."
-    }
+            text: "이제 모든 기억이 돌아왔어."
 
-];
+        },
+
+        {
+
+            name: "LUMI",
+
+            text: "시온... 이제 어떻게 할 건가요?"
+
+        },
+
+        {
+
+            name: "시온",
+
+            text: "우리는 혼자가 아니야. 아직 돌아갈 곳이 남아 있어."
+
+        }
+
+    ]
+
+};
 
 
 let currentDialogue = [];
+
 let dialogueIndex = 0;
+
 let dialogueCallback = null;
 
 
 function showDialogue(list, callback) {
 
     currentDialogue = list;
+
     dialogueIndex = 0;
 
     dialogueCallback = callback;
@@ -630,9 +1173,11 @@ function updateDialogue() {
     const line = currentDialogue[dialogueIndex];
 
     document.getElementById("dialogueName").textContent =
+
         line.name;
 
     document.getElementById("dialogueText").textContent =
+
         line.text;
 
 }
@@ -640,15 +1185,19 @@ function updateDialogue() {
 
 function nextDialogue() {
 
+    if (gameState !== "dialogue") return;
+
     dialogueIndex++;
 
     if (dialogueIndex >= currentDialogue.length) {
 
         document.getElementById("dialogueBox").hidden = true;
 
-        if (dialogueCallback) {
-            dialogueCallback();
-        }
+        const callback = dialogueCallback;
+
+        dialogueCallback = null;
+
+        if (callback) callback();
 
         return;
 
@@ -659,79 +1208,312 @@ function nextDialogue() {
 }
 
 
-document.getElementById("nextBtn").addEventListener(
-    "click",
-    nextDialogue
-);
+document.getElementById("nextBtn").onclick = nextDialogue;
 
 
-document.getElementById("startBtn").addEventListener(
-    "click",
-    () => {
+// ==========================================
+// 7. 시작 버튼
+// ==========================================
 
-        document.getElementById("titleScreen").hidden = true;
+document.getElementById("startBtn").onclick = () => {
 
-        document.getElementById("gameFrame").classList.add("active");
+    document.getElementById("titleScreen").hidden = true;
 
-        showDialogue(introDialogue, () => {
+    document.getElementById("gameFrame").classList.add("active");
 
-            gameState = "playing";
+    loadStage(0);
 
-        });
+    showDialogue(dialogues.intro, () => {
+
+        gameState = "playing";
+
+    });
+
+};
+
+
+// ==========================================
+// 8. 챕터 이동
+// ==========================================
+
+function openChapter2() {
+
+    if (transitionTriggered) return;
+
+    transitionTriggered = true;
+
+    gameState = "chapter";
+
+    document.getElementById("chapterScreen").hidden = false;
+
+}
+
+
+document.getElementById("chapterBtn").onclick = () => {
+
+    document.getElementById("chapterScreen").hidden = true;
+
+    loadStage(1);
+
+    showDialogue(dialogues.chapter2, () => {
+
+        gameState = "playing";
+
+    });
+
+};
+
+
+// ==========================================
+// 9. 엔딩
+// ==========================================
+
+function finishGame() {
+
+    if (transitionTriggered) return;
+
+    transitionTriggered = true;
+
+    showDialogue(dialogues.ending, () => {
+
+        gameState = "ending";
+
+        document.getElementById("endScreen").hidden = false;
+
+    });
+
+}
+
+
+// ==========================================
+// 10. 키보드 입력
+// ==========================================
+
+document.addEventListener("keydown", e => {
+
+    if (
+
+        e.key === "ArrowLeft" ||
+        e.key === "ArrowRight" ||
+        e.key === "ArrowUp" ||
+        e.key === " "
+
+    ) {
+
+        e.preventDefault();
 
     }
-);
+
+    if (e.key === "ArrowLeft" || e.key === "a") {
+
+        keys.left = true;
+
+    }
+
+    if (e.key === "ArrowRight" || e.key === "d") {
+
+        keys.right = true;
+
+    }
+
+    if (
+
+        e.key === " " ||
+        e.key === "ArrowUp" ||
+        e.key === "w"
+
+    ) {
+
+        if (!keys.jump) {
+
+            jumpQueued = true;
+
+        }
+
+        keys.jump = true;
+
+    }
+
+});
 
 
-// ======================================
-// 9. 플레이어 업데이트
-// ======================================
+document.addEventListener("keyup", e => {
+
+    if (e.key === "ArrowLeft" || e.key === "a") {
+
+        keys.left = false;
+
+    }
+
+    if (e.key === "ArrowRight" || e.key === "d") {
+
+        keys.right = false;
+
+    }
+
+    if (
+
+        e.key === " " ||
+        e.key === "ArrowUp" ||
+        e.key === "w"
+
+    ) {
+
+        keys.jump = false;
+
+    }
+
+});
+
+
+// 모바일 조작
+
+document.querySelectorAll(".touch-btn").forEach(btn => {
+
+    const key = btn.dataset.key;
+
+    btn.addEventListener("pointerdown", e => {
+
+        e.preventDefault();
+
+        if (key === "jump") {
+
+            if (!keys.jump) {
+
+                jumpQueued = true;
+
+            }
+
+            keys.jump = true;
+
+        } else {
+
+            keys[key] = true;
+
+        }
+
+    });
+
+    function release() {
+
+        keys[key] = false;
+
+    }
+
+    btn.addEventListener("pointerup", release);
+
+    btn.addEventListener("pointercancel", release);
+
+    btn.addEventListener("lostpointercapture", release);
+
+});
+
+
+// ==========================================
+// 11. 플레이어 피격
+// ==========================================
+
+function damagePlayer() {
+
+    if (player.invincible > 0) return;
+
+    player.hp--;
+
+    player.invincible = 100;
+
+    player.vy = -6;
+
+    if (player.hp <= 0) {
+
+        gameState = "gameover";
+
+        document.getElementById("gameOverScreen").hidden = false;
+
+    }
+
+}
+
+
+// 재도전
+
+document.getElementById("retryBtn").onclick = () => {
+
+    document.getElementById("gameOverScreen").hidden = true;
+
+    player.hp = 3;
+
+    player.x = player.checkpointX;
+
+    player.y = GROUND - player.h;
+
+    player.vx = 0;
+
+    player.vy = 0;
+
+    player.invincible = 100;
+
+    gameState = "playing";
+
+};
+
+
+// ==========================================
+// 12. 플레이어 업데이트
+// ==========================================
 
 function updatePlayer() {
 
-    let oldY = player.y;
+    const oldY = player.y;
 
     player.vx = 0;
+
+
+    // 좌우 이동
 
     if (keys.left) {
 
         player.vx = -player.speed;
-        player.direction = -1;
+
+        player.facing = -1;
 
     }
 
     if (keys.right) {
 
         player.vx = player.speed;
-        player.direction = 1;
+
+        player.facing = 1;
 
     }
 
-    // 좌우 이동
-
     player.x += player.vx;
 
+
     player.x = Math.max(
+
         0,
-        Math.min(WORLD_WIDTH - player.w, player.x)
+
+        Math.min(world.width - player.w, player.x)
+
     );
 
 
     // 점프
 
-    if (jumpPressed && player.grounded) {
+    if (jumpQueued && player.grounded) {
 
         player.vy = player.jumpPower;
+
         player.grounded = false;
 
     }
 
-    jumpPressed = false;
+    jumpQueued = false;
 
 
     // 중력
 
-    player.vy += 0.62;
+    player.vy += 0.58;
 
     player.y += player.vy;
 
@@ -753,20 +1535,30 @@ function updatePlayer() {
 
     // 플랫폼 충돌
 
-    for (const p of platforms) {
+    for (const p of world.platforms) {
 
         const horizontal =
+
             player.x + player.w > p.x &&
+
             player.x < p.x + p.w;
 
+
         const vertical =
+
             oldY + player.h <= p.y &&
+
             player.y + player.h >= p.y;
 
+
         if (
+
             player.vy >= 0 &&
+
             horizontal &&
+
             vertical
+
         ) {
 
             player.y = p.y - player.h;
@@ -780,10 +1572,19 @@ function updatePlayer() {
     }
 
 
-    // 체력 무적시간
+    // 체크포인트
+
+    if (player.x > 1450) {
+
+        player.checkpointX = 1400;
+
+    }
+
 
     if (player.invincible > 0) {
+
         player.invincible--;
+
     }
 
 
@@ -793,60 +1594,52 @@ function updatePlayer() {
 
         const hit =
 
-            player.x + player.w > drone.x - 18 &&
-            player.x < drone.x + 18 &&
+            player.x + player.w > drone.x - 17 &&
+
+            player.x < drone.x + 17 &&
+
             player.y + player.h > drone.y - 15 &&
+
             player.y < drone.y + 15;
 
-        if (hit && player.invincible <= 0) {
 
-            player.hp--;
+        if (hit) {
 
-            player.invincible = 90;
+            damagePlayer();
 
-            player.vx = player.x < drone.x ? -5 : 5;
-
-            player.vy = -6;
-
-            if (player.hp <= 0) {
-
-                player.hp = 3;
-
-                player.x = 70;
-                player.y = 432;
-
-                player.vx = 0;
-                player.vy = 0;
-
-            }
+            break;
 
         }
 
     }
 
 
-    // 카메라 이동
+    // 낙하 방지
 
-    cameraX = player.x - 300;
+    if (player.y > 600) {
 
-    cameraX = Math.max(
-        0,
-        Math.min(WORLD_WIDTH - W, cameraX)
-    );
+        damagePlayer();
+
+        player.y = GROUND - player.h;
+
+        player.vy = 0;
+
+    }
 
 
-    // 파편 수집
+    // 기억 수집
 
     for (const f of fragments) {
 
         if (f.collected) continue;
 
         const dx = player.x + player.w / 2 - f.x;
+
         const dy = player.y + player.h / 2 - f.y;
 
         const distance = Math.sqrt(dx * dx + dy * dy);
 
-        if (distance < 35) {
+        if (distance < 42) {
 
             f.collected = true;
 
@@ -857,39 +1650,108 @@ function updatePlayer() {
     }
 
 
-    // 포털 도달
+    // HUD
 
-    if (
-        player.x > 2470 &&
-        fragmentCount === 3
-    ) {
+    if (stageIndex === 0) {
 
-        showDialogue(endingDialogue, () => {
+        document.getElementById("stageText").textContent =
 
-            gameState = "ending";
+            `CHAPTER 01 · MEMORY ${fragmentCount} / 3`;
 
-            document.getElementById("endScreen").hidden = false;
+    }
 
-        });
+
+    // 카메라
+
+    cameraX = player.x - 300;
+
+    cameraX = Math.max(
+
+        0,
+
+        Math.min(world.width - W, cameraX)
+
+    );
+
+
+    // 포털 진입
+
+    if (stageIndex === 0) {
+
+        if (
+
+            fragmentCount === 3 &&
+
+            player.x > world.portalX - 45
+
+        ) {
+
+            openChapter2();
+
+        }
+
+    }
+
+
+    // 최종 목적지
+
+    if (stageIndex === 1) {
+
+        if (player.x > world.portalX - 45) {
+
+            finishGame();
+
+        }
 
     }
 
 }
 
 
-// ======================================
-// 10. 배경 그리기
-// ======================================
+// ==========================================
+// 13. 배경 그리기
+// ==========================================
 
 function drawBackground() {
 
-    const gradient = ctx.createLinearGradient(0, 0, 0, H);
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
 
-    gradient.addColorStop(0, "#080e28");
-    gradient.addColorStop(0.55, "#18284b");
-    gradient.addColorStop(1, "#101a32");
+    bg.addColorStop(0, "#050b20");
 
-    ctx.fillStyle = gradient;
+    bg.addColorStop(0.55, "#17294c");
+
+    bg.addColorStop(1, "#101a30");
+
+
+    ctx.fillStyle = bg;
+
+    ctx.fillRect(0, 0, W, H);
+
+
+    // 성운
+
+    const nebula = ctx.createRadialGradient(
+
+        500 - cameraX * 0.1,
+
+        170,
+
+        10,
+
+        500 - cameraX * 0.1,
+
+        170,
+
+        400
+
+    );
+
+    nebula.addColorStop(0, "#4c397050");
+
+    nebula.addColorStop(1, "#18264b00");
+
+
+    ctx.fillStyle = nebula;
 
     ctx.fillRect(0, 0, W, H);
 
@@ -900,21 +1762,34 @@ function drawBackground() {
 
         const x = star.x - cameraX * 0.15;
 
-        if (x < -5 || x > W + 5) continue;
+        if (x < 0 || x > W) continue;
 
         const alpha =
-            0.4 + Math.sin(worldTime * 2 + star.alpha * 10) * 0.3;
 
-        ctx.fillStyle = `rgba(190,220,255,${alpha})`;
+            0.4 +
+
+            Math.sin(worldTime * 2 + star.alpha * 10) * 0.4;
+
+
+        ctx.fillStyle =
+
+            `rgba(200,225,255,${alpha})`;
+
 
         ctx.beginPath();
 
         ctx.arc(
+
             x,
+
             star.y,
+
             star.size,
+
             0,
+
             Math.PI * 2
+
         );
 
         ctx.fill();
@@ -922,63 +1797,87 @@ function drawBackground() {
     }
 
 
-    // 행성
+    // 거대한 행성
 
     ctx.save();
 
-    ctx.translate(760 - cameraX * 0.25, 150);
+    ctx.translate(730 - cameraX * 0.23, 145);
+
 
     const planet = ctx.createRadialGradient(
-        -25, -25, 5,
-        0, 0, 95
+
+        -30, -30, 5,
+
+        0, 0, 110
+
     );
 
-    planet.addColorStop(0, "#b6b1ff");
-    planet.addColorStop(0.4, "#625cae");
-    planet.addColorStop(1, "#28234f");
+    planet.addColorStop(0, "#d3c9ff");
+
+    planet.addColorStop(0.35, "#7b72c4");
+
+    planet.addColorStop(1, "#29264e");
+
 
     ctx.fillStyle = planet;
 
     ctx.beginPath();
 
-    ctx.arc(0, 0, 95, 0, Math.PI * 2);
+    ctx.arc(0, 0, 100, 0, Math.PI * 2);
 
     ctx.fill();
 
 
     // 행성 고리
 
-    ctx.strokeStyle = "#a3a4e8";
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#a3a8df";
+
+    ctx.lineWidth = 5;
 
     ctx.beginPath();
 
     ctx.ellipse(
-        0, 0, 140, 28, -0.25,
-        0, Math.PI * 2
+
+        0, 0,
+
+        145, 32,
+
+        -0.2,
+
+        0,
+
+        Math.PI * 2
+
     );
 
     ctx.stroke();
+
 
     ctx.restore();
 
 
     // 먼 산
 
-    ctx.fillStyle = "#172442";
+    ctx.fillStyle = "#182746";
 
     ctx.beginPath();
 
     ctx.moveTo(0, 430);
 
-    for (let x = 0; x <= W + 100; x += 100) {
+
+    for (let x = 0; x <= W + 100; x += 80) {
 
         const y =
-            360 + Math.sin((x + cameraX * 0.4) * 0.008) * 45;
+
+            355 +
+
+            Math.sin((x + cameraX * 0.4) * 0.008) * 42;
+
 
         ctx.lineTo(x, y);
 
     }
+
 
     ctx.lineTo(W, H);
 
@@ -989,9 +1888,9 @@ function drawBackground() {
 }
 
 
-// ======================================
-// 11. 지형 그리기
-// ======================================
+// ==========================================
+// 14. 지형 그리기
+// ==========================================
 
 function drawWorld() {
 
@@ -1002,52 +1901,112 @@ function drawWorld() {
 
     // 지면
 
-    const groundGradient = ctx.createLinearGradient(
+    const ground = ctx.createLinearGradient(
+
         0, GROUND, 0, H
+
     );
 
-    groundGradient.addColorStop(0, "#405477");
-    groundGradient.addColorStop(1, "#101a31");
+    ground.addColorStop(0, "#526e92");
 
-    ctx.fillStyle = groundGradient;
-
-    ctx.fillRect(0, GROUND, WORLD_WIDTH, 100);
+    ground.addColorStop(1, "#111a30");
 
 
-    ctx.fillStyle = "#9ccaff";
+    ctx.fillStyle = ground;
 
-    ctx.fillRect(0, GROUND, WORLD_WIDTH, 2);
+    ctx.fillRect(
+
+        0,
+
+        GROUND,
+
+        world.width,
+
+        100
+
+    );
+
+
+    // 지면 빛
+
+    ctx.fillStyle = "#9bcfff";
+
+    ctx.fillRect(
+
+        0,
+
+        GROUND,
+
+        world.width,
+
+        2
+
+    );
+
+
+    // 바닥 장식
+
+    for (let x = 0; x < world.width; x += 110) {
+
+        ctx.fillStyle = "#293e5b";
+
+        ctx.fillRect(x, 500, 60, 3);
+
+    }
 
 
     // 플랫폼
 
-    for (const p of platforms) {
+    for (const p of world.platforms) {
 
-        ctx.fillStyle = "#283f65";
+        ctx.shadowBlur = 10;
+
+        ctx.shadowColor = "#5abaff";
+
+        ctx.fillStyle = "#304a6e";
 
         ctx.fillRect(
+
             p.x,
+
             p.y,
+
             p.w,
+
             p.h
+
         );
 
-        ctx.fillStyle = "#8acbff";
+
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = "#a0d8ff";
 
         ctx.fillRect(
+
             p.x,
+
             p.y,
+
             p.w,
+
             3
+
         );
 
-        ctx.fillStyle = "#182a49";
+
+        ctx.fillStyle = "#1c2d4a";
 
         ctx.fillRect(
+
             p.x + 5,
-            p.y + 5,
+
+            p.y + 6,
+
             p.w - 10,
-            p.h - 5
+
+            p.h - 6
+
         );
 
     }
@@ -1058,9 +2017,9 @@ function drawWorld() {
 }
 
 
-// ======================================
-// 12. 기억의 파편 그리기
-// ======================================
+// ==========================================
+// 15. 기억의 파편
+// ==========================================
 
 function drawFragments() {
 
@@ -1068,42 +2027,49 @@ function drawFragments() {
 
     ctx.translate(-cameraX, 0);
 
+
     for (const f of fragments) {
 
         if (f.collected) continue;
 
-        const pulse = Math.sin(worldTime * 3) * 4;
+        const pulse = Math.sin(worldTime * 3) * 5;
+
 
         ctx.shadowBlur = 25;
 
-        ctx.shadowColor = "#72dfff";
+        ctx.shadowColor = "#64eaff";
 
-        ctx.fillStyle = "#8cecff";
+        ctx.fillStyle = "#a4f5ff";
+
 
         ctx.beginPath();
 
-        ctx.moveTo(f.x, f.y - 17 - pulse);
+        ctx.moveTo(f.x, f.y - 18 - pulse);
 
-        ctx.lineTo(f.x + 11, f.y);
+        ctx.lineTo(f.x + 12, f.y);
 
-        ctx.lineTo(f.x, f.y + 17);
+        ctx.lineTo(f.x, f.y + 18);
 
-        ctx.lineTo(f.x - 11, f.y);
+        ctx.lineTo(f.x - 12, f.y);
 
         ctx.closePath();
 
         ctx.fill();
 
+
+        ctx.shadowBlur = 0;
+
     }
+
 
     ctx.restore();
 
 }
 
 
-// ======================================
-// 13. 드론 그리기
-// ======================================
+// ==========================================
+// 16. 드론
+// ==========================================
 
 function drawDrones() {
 
@@ -1111,198 +2077,76 @@ function drawDrones() {
 
     ctx.translate(-cameraX, 0);
 
+
     for (const drone of drones) {
 
         drone.x =
+
             drone.baseX +
-            Math.sin(worldTime * 1.5 + drone.baseX) * drone.range;
+
+            Math.sin(worldTime * 1.4 + drone.phase) *
+
+            drone.range;
 
 
-        ctx.shadowBlur = 15;
+        // 드론 본체
 
-        ctx.shadowColor = "#ff6688";
+        ctx.shadowBlur = 18;
 
-        ctx.fillStyle = "#5d7395";
+        ctx.shadowColor = "#ff547e";
+
+        ctx.fillStyle = "#627b9c";
+
 
         ctx.beginPath();
 
         ctx.ellipse(
+
             drone.x,
+
             drone.y,
-            20,
-            12,
+
+            22,
+
+            13,
+
             0,
+
             0,
+
             Math.PI * 2
+
         );
 
         ctx.fill();
 
 
-        ctx.fillStyle = "#ff547b";
+        // 중앙 렌즈
+
+        ctx.fillStyle = "#ff6385";
 
         ctx.beginPath();
 
         ctx.arc(
+
             drone.x,
+
             drone.y,
+
             5,
+
             0,
+
             Math.PI * 2
+
         );
 
         ctx.fill();
 
+
+        ctx.shadowBlur = 0;
+
     }
-
-    ctx.restore();
-
-}
-
-
-// ======================================
-// 14. 주인공 그리기
-// ======================================
-
-function drawPlayer() {
-
-    if (
-        player.invincible > 0 &&
-        Math.floor(player.invincible / 5) % 2 === 0
-    ) {
-        return;
-    }
-
-    ctx.save();
-
-    const x = player.x - cameraX;
-    const y = player.y;
-
-    ctx.translate(x + player.w / 2, y);
-
-    ctx.scale(player.direction, 1);
-
-
-    // 그림자
-
-    ctx.fillStyle = "#070d20";
-
-    ctx.beginPath();
-
-    ctx.ellipse(0, 59, 19, 5, 0, 0, Math.PI * 2);
-
-    ctx.fill();
-
-
-    // 다리
-
-    ctx.fillStyle = "#344f77";
-
-    ctx.fillRect(-11, 37, 9, 17);
-
-    ctx.fillRect(3, 37, 9, 17);
-
-
-    // 부츠
-
-    ctx.fillStyle = "#15243d";
-
-    ctx.fillRect(-13, 51, 12, 6);
-
-    ctx.fillRect(2, 51, 13, 6);
-
-
-    // 몸통
-
-    const suit = ctx.createLinearGradient(-15, 15, 15, 45);
-
-    suit.addColorStop(0, "#e0eaff");
-    suit.addColorStop(1, "#7899c5");
-
-    ctx.fillStyle = suit;
-
-    ctx.beginPath();
-
-    ctx.roundRect(-14, 17, 28, 27, 6);
-
-    ctx.fill();
-
-
-    // 가슴 장치
-
-    ctx.fillStyle = "#49caff";
-
-    ctx.fillRect(-5, 25, 10, 8);
-
-
-    // 목
-
-    ctx.fillStyle = "#e7bda9";
-
-    ctx.fillRect(-4, 12, 8, 8);
-
-
-    // 얼굴
-
-    ctx.fillStyle = "#e8c6b5";
-
-    ctx.beginPath();
-
-    ctx.ellipse(0, 7, 11, 13, 0, 0, Math.PI * 2);
-
-    ctx.fill();
-
-
-    // 머리카락
-
-    ctx.fillStyle = "#202b40";
-
-    ctx.beginPath();
-
-    ctx.moveTo(-11, 5);
-
-    ctx.lineTo(-10, -6);
-
-    ctx.lineTo(-3, -8);
-
-    ctx.lineTo(4, -7);
-
-    ctx.lineTo(11, -2);
-
-    ctx.lineTo(9, 4);
-
-    ctx.lineTo(3, 0);
-
-    ctx.lineTo(-4, 2);
-
-    ctx.closePath();
-
-    ctx.fill();
-
-
-    // 눈
-
-    ctx.fillStyle = "#263b59";
-
-    ctx.fillRect(4, 7, 2, 2);
-
-
-    // 팔
-
-    ctx.fillStyle = "#9bb5d6";
-
-    ctx.fillRect(-17, 20, 6, 19);
-
-    ctx.fillRect(11, 20, 6, 19);
-
-
-    // 어깨 장식
-
-    ctx.fillStyle = "#72cfff";
-
-    ctx.fillRect(-15, 20, 4, 5);
-
-    ctx.fillRect(11, 20, 4, 5);
 
 
     ctx.restore();
@@ -1310,9 +2154,9 @@ function drawPlayer() {
 }
 
 
-// ======================================
-// 15. 포털
-// ======================================
+// ==========================================
+// 17. 포털
+// ==========================================
 
 function drawPortal() {
 
@@ -1320,48 +2164,87 @@ function drawPortal() {
 
     ctx.translate(-cameraX, 0);
 
+
     const pulse = Math.sin(worldTime * 2) * 8;
 
-    ctx.shadowBlur = 35;
+    const x = world.portalX;
 
-    ctx.shadowColor = "#70aaff";
 
-    ctx.strokeStyle = "#81cfff";
+    ctx.shadowBlur = 30;
+
+    ctx.shadowColor = "#62aaff";
+
+
+    ctx.strokeStyle =
+
+        stageIndex === 0 && fragmentCount < 3
+
+        ? "#64738d"
+
+        : "#8bdcff";
+
 
     ctx.lineWidth = 8;
+
 
     ctx.beginPath();
 
     ctx.ellipse(
-        2510,
-        425,
+
+        x,
+
+        410,
+
         40 + pulse / 4,
+
         75 + pulse / 2,
+
         0,
+
         0,
+
         Math.PI * 2
+
     );
 
     ctx.stroke();
 
 
-    ctx.fillStyle = "#8bdcff";
+    // 포털 내부
 
-    ctx.globalAlpha = 0.2;
+    ctx.fillStyle = "#6abaff";
+
+    ctx.globalAlpha =
+
+        stageIndex === 0 && fragmentCount < 3
+
+        ? 0.04
+
+        : 0.2;
+
 
     ctx.beginPath();
 
     ctx.ellipse(
-        2510,
-        425,
+
+        x,
+
+        410,
+
         30,
+
         65,
+
         0,
+
         0,
+
         Math.PI * 2
+
     );
 
     ctx.fill();
+
 
     ctx.globalAlpha = 1;
 
@@ -1370,60 +2253,506 @@ function drawPortal() {
 }
 
 
-// ======================================
-// 16. HUD
-// ======================================
+// ==========================================
+// 18. 주인공 캐릭터
+// ==========================================
 
-function drawHUD() {
+function drawPlayer() {
 
-    ctx.fillStyle = "rgba(5,12,30,0.75)";
+    if (
+
+        player.invincible > 0 &&
+
+        Math.floor(player.invincible / 5) % 2 === 0
+
+    ) {
+
+        return;
+
+    }
+
+
+    const x = player.x - cameraX;
+
+    const y = player.y;
+
+
+    const moving = Math.abs(player.vx) > 0;
+
+    const running = moving && player.grounded;
+
+    const swing = running
+
+        ? Math.sin(worldTime * 13) * 5
+
+        : 0;
+
+
+    const bob = running
+
+        ? Math.abs(Math.sin(worldTime * 13)) * 2
+
+        : Math.sin(worldTime * 2) * 1.2;
+
+
+    ctx.save();
+
+
+    ctx.translate(
+
+        x + player.w / 2,
+
+        y + bob
+
+    );
+
+
+    ctx.scale(player.facing, 1);
+
+
+    // 그림자
+
+    ctx.fillStyle = "#050b1b";
 
     ctx.beginPath();
 
-    ctx.roundRect(20, 20, 240, 65, 8);
+    ctx.ellipse(
+
+        0,
+
+        67,
+
+        20,
+
+        5,
+
+        0,
+
+        0,
+
+        Math.PI * 2
+
+    );
 
     ctx.fill();
 
 
-    ctx.fillStyle = "#9bd7ff";
+    // 망토
 
-    ctx.font = "bold 15px Arial";
+    const cape = ctx.createLinearGradient(
 
-    ctx.fillText("EXPLORER : SION", 35, 43);
+        -20, 15,
 
+        -5, 60
 
-    ctx.fillStyle = "#ff7896";
-
-    ctx.font = "16px Arial";
-
-    ctx.fillText(
-        "♥ ".repeat(player.hp),
-        35,
-        69
     );
 
+    cape.addColorStop(0, "#3f7cb2");
 
-    ctx.fillStyle = "#a9dfff";
+    cape.addColorStop(1, "#182e53");
+
+
+    ctx.fillStyle = cape;
+
+    ctx.beginPath();
+
+    ctx.moveTo(-7, 23);
+
+    ctx.lineTo(-21, 30);
+
+    ctx.lineTo(-28 - Math.abs(swing), 58);
+
+    ctx.lineTo(-9, 51);
+
+    ctx.lineTo(4, 31);
+
+    ctx.closePath();
+
+    ctx.fill();
+
+
+    // 왼쪽 다리
+
+    ctx.save();
+
+    ctx.translate(-7, 42);
+
+    ctx.rotate(swing * 0.035);
+
+
+    ctx.fillStyle = "#293f62";
+
+    ctx.fillRect(-4, 0, 9, 17);
+
+
+    ctx.fillStyle = "#172943";
+
+    ctx.fillRect(-6, 14, 13, 6);
+
+
+    ctx.restore();
+
+
+    // 오른쪽 다리
+
+    ctx.save();
+
+    ctx.translate(6, 42);
+
+    ctx.rotate(-swing * 0.035);
+
+
+    ctx.fillStyle = "#526e94";
+
+    ctx.fillRect(-4, 0, 9, 17);
+
+
+    ctx.fillStyle = "#172943";
+
+    ctx.fillRect(-6, 14, 13, 6);
+
+
+    ctx.restore();
+
+
+    // 몸통
+
+    const suit = ctx.createLinearGradient(
+
+        -15, 18,
+
+        15, 48
+
+    );
+
+    suit.addColorStop(0, "#e5f0ff");
+
+    suit.addColorStop(0.5, "#a9c5e3");
+
+    suit.addColorStop(1, "#557ba5");
+
+
+    ctx.fillStyle = suit;
+
+
+    ctx.beginPath();
+
+    ctx.moveTo(-12, 20);
+
+    ctx.lineTo(12, 20);
+
+    ctx.lineTo(16, 43);
+
+    ctx.lineTo(9, 48);
+
+    ctx.lineTo(-11, 48);
+
+    ctx.lineTo(-16, 42);
+
+    ctx.closePath();
+
+    ctx.fill();
+
+
+    // 가슴 보호대
+
+    ctx.fillStyle = "#29476e";
+
+    ctx.fillRect(-8, 25, 16, 14);
+
+
+    // 가슴 발광 장치
+
+    ctx.shadowBlur = 12;
+
+    ctx.shadowColor = "#5de4ff";
+
+    ctx.fillStyle = "#74edff";
+
+    ctx.fillRect(-4, 28, 8, 7);
+
+    ctx.shadowBlur = 0;
+
+
+    // 허리
+
+    ctx.fillStyle = "#273f60";
+
+    ctx.fillRect(-11, 44, 22, 5);
+
+
+    // 목
+
+    ctx.fillStyle = "#d6a88f";
+
+    ctx.fillRect(-4, 13, 8, 9);
+
+
+    // 얼굴
+
+    const skin = ctx.createLinearGradient(
+
+        -10, 0,
+
+        10, 20
+
+    );
+
+    skin.addColorStop(0, "#f2d2b8");
+
+    skin.addColorStop(1, "#bb866e");
+
+
+    ctx.fillStyle = skin;
+
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+
+        1,
+
+        9,
+
+        11,
+
+        14,
+
+        0,
+
+        0,
+
+        Math.PI * 2
+
+    );
+
+    ctx.fill();
+
+
+    // 귀
+
+    ctx.fillStyle = "#d8a68d";
+
+    ctx.beginPath();
+
+    ctx.arc(-9, 10, 3, 0, Math.PI * 2);
+
+    ctx.fill();
+
+
+    // 머리카락
+
+    ctx.fillStyle = "#202a3e";
+
+
+    ctx.beginPath();
+
+    ctx.moveTo(-10, 5);
+
+    ctx.lineTo(-12, -5);
+
+    ctx.lineTo(-5, -10);
+
+    ctx.lineTo(3, -9);
+
+    ctx.lineTo(12, -4);
+
+    ctx.lineTo(12, 2);
+
+    ctx.lineTo(5, -1);
+
+    ctx.lineTo(0, 3);
+
+    ctx.lineTo(-5, 0);
+
+    ctx.closePath();
+
+    ctx.fill();
+
+
+    // 옆머리
+
+    ctx.fillStyle = "#27354c";
+
+    ctx.beginPath();
+
+    ctx.moveTo(-11, -1);
+
+    ctx.lineTo(-10, 10);
+
+    ctx.lineTo(-6, 16);
+
+    ctx.lineTo(-7, 3);
+
+    ctx.closePath();
+
+    ctx.fill();
+
+
+    // 눈
+
+    ctx.fillStyle = "#263a55";
+
+    ctx.beginPath();
+
+    ctx.arc(6, 8, 1.5, 0, Math.PI * 2);
+
+    ctx.fill();
+
+
+    // 눈썹
+
+    ctx.strokeStyle = "#34415b";
+
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+
+    ctx.moveTo(4, 5);
+
+    ctx.lineTo(9, 4);
+
+    ctx.stroke();
+
+
+    // 목 스카프
+
+    ctx.fillStyle = "#66bfff";
+
+    ctx.fillRect(-6, 18, 13, 4);
+
+
+    // 팔
+
+    ctx.fillStyle = "#b9d0eb";
+
+    ctx.fillRect(-16, 24, 7, 19);
+
+    ctx.fillRect(10, 24, 7, 19);
+
+
+    // 어깨 장식
+
+    ctx.fillStyle = "#73cfff";
+
+    ctx.fillRect(-16, 23, 8, 6);
+
+    ctx.fillRect(9, 23, 8, 6);
+
+
+    // 팔 장갑
+
+    ctx.fillStyle = "#263f60";
+
+    ctx.fillRect(-16, 40, 7, 5);
+
+    ctx.fillRect(10, 40, 7, 5);
+
+
+    // 등 장비
+
+    ctx.fillStyle = "#395777";
+
+    ctx.fillRect(-18, 23, 5, 18);
+
+
+    // 장비 표시등
+
+    ctx.fillStyle = "#63e7ff";
+
+    ctx.fillRect(-18, 27, 3, 3);
+
+
+    ctx.restore();
+
+}
+
+
+// ==========================================
+// 19. HUD
+// ==========================================
+
+function drawHUD() {
+
+    // 상단 정보 배경
+
+    ctx.fillStyle = "rgba(4,12,30,0.8)";
+
+    ctx.beginPath();
+
+    ctx.roundRect(20, 20, 230, 75, 8);
+
+    ctx.fill();
+
+
+    // 캐릭터 이름
+
+    ctx.fillStyle = "#9fd7ff";
 
     ctx.font = "bold 14px Arial";
 
     ctx.fillText(
-        `MEMORY : ${fragmentCount} / 3`,
-        800,
-        42
+
+        "EXPLORER : SION",
+
+        35,
+
+        44
+
     );
 
 
-    if (fragmentCount < 3 && player.x > 2300) {
+    // 체력
 
-        ctx.fillStyle = "#b4dfff";
+    ctx.font = "20px Arial";
 
-        ctx.font = "13px Arial";
+    ctx.fillStyle = "#ff799a";
+
+
+    for (let i = 0; i < 3; i++) {
 
         ctx.fillText(
-            "MEMORY FRAGMENTS REQUIRED",
-            700,
-            65
+
+            i < player.hp ? "♥" : "♡",
+
+            35 + i * 27,
+
+            75
+
+        );
+
+    }
+
+
+    // 기억 수집
+
+    ctx.fillStyle = "#a5dcff";
+
+    ctx.font = "bold 14px Arial";
+
+
+    if (stageIndex === 0) {
+
+        ctx.fillText(
+
+            `MEMORY : ${fragmentCount} / 3`,
+
+            805,
+
+            42
+
+        );
+
+    } else {
+
+        ctx.fillText(
+
+            "FINAL DESTINATION",
+
+            760,
+
+            42
+
         );
 
     }
@@ -1431,9 +2760,9 @@ function drawHUD() {
 }
 
 
-// ======================================
-// 17. 게임 업데이트
-// ======================================
+// ==========================================
+// 20. 업데이트
+// ==========================================
 
 function update() {
 
@@ -1446,9 +2775,9 @@ function update() {
 }
 
 
-// ======================================
-// 18. 화면 그리기
-// ======================================
+// ==========================================
+// 21. 화면 렌더링
+// ==========================================
 
 function render() {
 
@@ -1471,9 +2800,9 @@ function render() {
 }
 
 
-// ======================================
-// 19. 게임 루프
-// ======================================
+// ==========================================
+// 22. 게임 루프
+// ==========================================
 
 function gameLoop() {
 
@@ -1486,11 +2815,16 @@ function gameLoop() {
 }
 
 
-// ======================================
-// 20. 게임 실행
-// ======================================
+// ==========================================
+// 23. 게임 실행
+// ==========================================
+
+loadStage(0);
+
+gameState = "title";
 
 gameLoop();
+
 
 </script>
 
