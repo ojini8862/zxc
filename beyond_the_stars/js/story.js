@@ -2,7 +2,7 @@
    BEYOND THE STARS
    STORY MANAGEMENT SYSTEM
 
-   Version : 1.0
+   Version : 2.0
    STEP    : 11
 
    Features:
@@ -13,8 +13,10 @@
    - Space Exploration
    - Earth Discovery
    - Identity Revelation
+   - AI Companion Creation
    - Final Ending
    - Event Integration
+   - Save / Load Integration
 ========================================= */
 
 
@@ -60,11 +62,9 @@ const STORY_CHAPTERS = {
         subtitle: "MEMORIES OF THE PAST",
 
         description:
-
             "부모님과 함께했던 기억을 되찾는다.",
 
         objective:
-
             "잊혀진 기억의 조각을 되찾으세요.",
 
         next: "departure"
@@ -83,11 +83,9 @@ const STORY_CHAPTERS = {
         subtitle: "BEYOND THE HORIZON",
 
         description:
-
             "우주선을 제작하고 지구를 찾아 떠난다.",
 
         objective:
-
             "우주선을 제작하고 출발을 준비하세요.",
 
         next: "survival"
@@ -106,11 +104,9 @@ const STORY_CHAPTERS = {
         subtitle: "LIFE IN SPACE",
 
         description:
-
             "우주선 내부에서 생존하며 생활한다.",
 
         objective:
-
             "우주선 내부의 생활 시스템을 관리하세요.",
 
         next: "exploration"
@@ -129,11 +125,9 @@ const STORY_CHAPTERS = {
         subtitle: "THE UNKNOWN UNIVERSE",
 
         description:
-
             "망원경으로 다양한 천체를 관측한다.",
 
         objective:
-
             "우주의 모든 천체를 관측하세요.",
 
         next: "earth_discovery"
@@ -152,11 +146,9 @@ const STORY_CHAPTERS = {
         subtitle: "THE BLUE PLANET",
 
         description:
-
             "마침내 지구를 발견한다.",
 
         objective:
-
             "지구의 신호를 확인하세요.",
 
         next: "revelation"
@@ -175,11 +167,9 @@ const STORY_CHAPTERS = {
         subtitle: "THE TRUTH",
 
         description:
-
             "DEV의 정체를 깨닫는다.",
 
         objective:
-
             "자신의 존재에 대한 진실을 마주하세요.",
 
         next: "new_humanity"
@@ -198,11 +188,9 @@ const STORY_CHAPTERS = {
         subtitle: "A NEW HUMANITY",
 
         description:
-
             "새로운 인류를 위한 동료를 제작한다.",
 
         objective:
-
             "새로운 AI 동료를 만들어 주세요.",
 
         next: null
@@ -303,6 +291,8 @@ const StoryController = {
 
     initialized: false,
 
+    eventsBound: false,
+
     active: false,
 
     completed: false,
@@ -316,6 +306,63 @@ const StoryController = {
     crashTimer: null,
 
     transitionLocked: false,
+
+
+    /* =====================================
+       UTILITY
+    ===================================== */
+
+
+    emit(eventName, data = {}) {
+
+        const events = window.BTS?.events;
+
+        if (!events) return false;
+
+        events.emit(eventName, data);
+
+        return true;
+
+    },
+
+
+    notify(message, type = "info", duration = 3000) {
+
+        if (!STORY_CONFIG.enableStoryNotifications) {
+            return;
+        }
+
+        window.BTS?.ui?.notify(
+
+            message,
+
+            type,
+
+            duration
+
+        );
+
+    },
+
+
+    getFlag(flag) {
+
+        return GameState.getStoryFlag(flag);
+
+    },
+
+
+    setFlag(flag, value = true) {
+
+        return GameState.setStoryFlag(
+
+            flag,
+
+            value
+
+        );
+
+    },
 
 
     /* =====================================
@@ -333,11 +380,11 @@ const StoryController = {
 
             console.error(
 
-                "Story system dependency missing."
+                "STORY SYSTEM ERROR: Dependency missing."
 
             );
 
-            return;
+            return false;
 
         }
 
@@ -355,11 +402,10 @@ const StoryController = {
         );
 
 
-        BTS.events.emit(
+        this.emit("bts:storyready");
 
-            "bts:storyready"
 
-        );
+        return true;
 
     },
 
@@ -372,9 +418,15 @@ const StoryController = {
     bindEvents() {
 
 
+        if (this.eventsBound) return;
+
+
+        const events = window.BTS.events;
+
+
         /* NEW GAME */
 
-        BTS.events.on(
+        events.on(
 
             "bts:newgame",
 
@@ -389,7 +441,7 @@ const StoryController = {
 
         /* RESET */
 
-        BTS.events.on(
+        events.on(
 
             "bts:reset",
 
@@ -404,7 +456,7 @@ const StoryController = {
 
         /* DIALOGUE COMPLETE */
 
-        BTS.events.on(
+        events.on(
 
             "bts:dialoguecomplete",
 
@@ -419,7 +471,7 @@ const StoryController = {
 
         /* ENCYCLOPEDIA COMPLETE */
 
-        BTS.events.on(
+        events.on(
 
             "bts:earthunlock",
 
@@ -432,15 +484,15 @@ const StoryController = {
         );
 
 
-        /* CRASH COMPLETE */
+        /* CRASH ANIMATION COMPLETE */
 
-        BTS.events.on(
+        events.on(
 
             "bts:crashcomplete",
 
             () => {
 
-                this.completeCrashSequence();
+                this.finishCrashSequence();
 
             }
 
@@ -449,7 +501,7 @@ const StoryController = {
 
         /* STATE RESTORED */
 
-        BTS.events.on(
+        events.on(
 
             "bts:staterestored",
 
@@ -464,7 +516,7 @@ const StoryController = {
 
         /* GAME OVER */
 
-        BTS.events.on(
+        events.on(
 
             "bts:gameover",
 
@@ -475,6 +527,9 @@ const StoryController = {
             }
 
         );
+
+
+        this.eventsBound = true;
 
     },
 
@@ -495,13 +550,28 @@ const StoryController = {
         this.completed = false;
 
 
+        /*
+            GameState 세션 시작 보장
+        */
+
+
+        const state = GameState.getState();
+
+
+        if (state && !state.sessionStarted) {
+
+            this.emit("bts:start");
+
+        }
+
+
         GameState.setChapter("prologue");
 
 
         this.setObjective(0);
 
 
-        BTS.events.emit(
+        this.emit(
 
             "bts:storybegin",
 
@@ -532,6 +602,9 @@ const StoryController = {
             );
 
         }
+
+
+        return true;
 
     },
 
@@ -644,7 +717,12 @@ const StoryController = {
         }
 
 
-        GameState.setChapter(chapterId);
+        const success =
+
+            GameState.setChapter(chapterId);
+
+
+        if (!success) return false;
 
 
         this.currentObjectiveIndex = 0;
@@ -653,7 +731,7 @@ const StoryController = {
         this.setObjective(0);
 
 
-        BTS.events.emit(
+        this.emit(
 
             "bts:storychapterchange",
 
@@ -669,6 +747,35 @@ const StoryController = {
 
 
         return true;
+
+    },
+
+
+    /*
+        외부 API 호환용
+    */
+
+
+    setChapter(chapterId) {
+
+        return this.changeChapter(chapterId);
+
+    },
+
+
+    /* =====================================
+       COMPLETE CHAPTER
+    ===================================== */
+
+
+    completeChapter(chapterId) {
+
+
+        return GameState.completeChapter(
+
+            chapterId
+
+        );
 
     },
 
@@ -692,7 +799,11 @@ const StoryController = {
             STORY_OBJECTIVES[chapter.id];
 
 
-        if (!objectives) return false;
+        if (!objectives || objectives.length === 0) {
+
+            return false;
+
+        }
 
 
         index = Math.max(
@@ -701,7 +812,7 @@ const StoryController = {
 
             Math.min(
 
-                index,
+                Math.floor(index),
 
                 objectives.length - 1
 
@@ -726,7 +837,7 @@ const StoryController = {
         };
 
 
-        BTS.events.emit(
+        this.emit(
 
             "bts:objectivechange",
 
@@ -760,6 +871,9 @@ const StoryController = {
             STORY_OBJECTIVES[chapter.id];
 
 
+        if (!objectives) return false;
+
+
         if (
 
             this.currentObjectiveIndex >=
@@ -773,14 +887,11 @@ const StoryController = {
         }
 
 
-        this.setObjective(
+        return this.setObjective(
 
             this.currentObjectiveIndex + 1
 
         );
-
-
-        return true;
 
     },
 
@@ -819,14 +930,24 @@ const StoryController = {
             }
 
 
-            if (DialogueManager.isActive()) {
+            if (
+
+                typeof DialogueManager.isActive === "function" &&
+
+                DialogueManager.isActive()
+
+            ) {
 
                 return;
 
             }
 
 
-            BTS.dialogue.start(scriptId);
+            if (window.BTS?.dialogue?.start) {
+
+                window.BTS.dialogue.start(scriptId);
+
+            }
 
 
         }, delay);
@@ -845,10 +966,14 @@ const StoryController = {
         if (!data || !data.id) return;
 
 
+        if (!this.active) return;
+
+
         switch (data.id) {
 
 
             /* PROLOGUE */
+
 
             case "prologue_intro":
 
@@ -865,10 +990,26 @@ const StoryController = {
 
             /* MEMORY RESTORED */
 
+
             case "memory_fragment_01":
 
 
-                GameState.setStoryFlag(
+                if (
+
+                    this.getFlag(
+
+                        "parentsMemoriesRestored"
+
+                    )
+
+                ) {
+
+                    break;
+
+                }
+
+
+                this.setFlag(
 
                     "parentsMemoriesRestored",
 
@@ -877,7 +1018,7 @@ const StoryController = {
                 );
 
 
-                GameState.completeChapter(
+                this.completeChapter(
 
                     "prologue"
 
@@ -891,7 +1032,7 @@ const StoryController = {
                 );
 
 
-                BTS.events.emit(
+                this.emit(
 
                     "bts:shipconstructionunlocked"
 
@@ -912,17 +1053,18 @@ const StoryController = {
 
             /* SHIP SYSTEM */
 
+
             case "ship_system_start":
 
 
-                GameState.completeChapter(
+                this.completeChapter(
 
                     "departure"
 
                 );
 
 
-                GameState.setStoryFlag(
+                this.setFlag(
 
                     "shipCompleted",
 
@@ -938,7 +1080,7 @@ const StoryController = {
                 );
 
 
-                BTS.events.emit(
+                this.emit(
 
                     "bts:shiplaunched"
 
@@ -959,6 +1101,7 @@ const StoryController = {
 
             /* EARTH DISCOVERY */
 
+
             case "earth_discovery":
 
 
@@ -970,6 +1113,7 @@ const StoryController = {
 
             /* IDENTITY REVELATION */
 
+
             case "identity_revelation":
 
 
@@ -980,6 +1124,7 @@ const StoryController = {
 
 
             /* FINAL ENDING */
+
 
             case "final_ending":
 
@@ -1008,7 +1153,7 @@ const StoryController = {
 
         if (
 
-            !GameState.getStoryFlag(
+            !this.getFlag(
 
                 "parentsMemoriesRestored"
 
@@ -1031,7 +1176,7 @@ const StoryController = {
 
         if (
 
-            GameState.getStoryFlag(
+            this.getFlag(
 
                 "shipCompleted"
 
@@ -1044,7 +1189,7 @@ const StoryController = {
         }
 
 
-        GameState.setStoryFlag(
+        this.setFlag(
 
             "shipCompleted",
 
@@ -1053,7 +1198,7 @@ const StoryController = {
         );
 
 
-        BTS.events.emit(
+        this.emit(
 
             "bts:shipconstructioncomplete"
 
@@ -1073,7 +1218,7 @@ const StoryController = {
 
 
     /* =====================================
-       START SPACE EXPLORATION
+       SPACE EXPLORATION
     ===================================== */
 
 
@@ -1085,7 +1230,7 @@ const StoryController = {
 
         if (
 
-            !GameState.getStoryFlag(
+            !this.getFlag(
 
                 "shipCompleted"
 
@@ -1111,7 +1256,20 @@ const StoryController = {
         }
 
 
-        GameState.completeChapter(
+        if (
+
+            GameState.getCurrentChapter()?.id !==
+
+            "survival"
+
+        ) {
+
+            return false;
+
+        }
+
+
+        this.completeChapter(
 
             "survival"
 
@@ -1125,7 +1283,7 @@ const StoryController = {
         );
 
 
-        BTS.events.emit(
+        this.emit(
 
             "bts:explorationstart"
 
@@ -1159,11 +1317,24 @@ const StoryController = {
 
         if (
 
-            GameState.getStoryFlag(
+            this.getFlag(
 
                 "earthDiscovered"
 
             )
+
+        ) {
+
+            return;
+
+        }
+
+
+        if (
+
+            GameState.getCurrentChapter()?.id !==
+
+            "exploration"
 
         ) {
 
@@ -1188,7 +1359,7 @@ const StoryController = {
         );
 
 
-        BTS.events.emit(
+        this.emit(
 
             "bts:earthsignal"
 
@@ -1214,15 +1385,33 @@ const StoryController = {
     handleEarthDiscovery() {
 
 
+        if (!this.active) return false;
+
+
+        if (
+
+            this.getFlag(
+
+                "earthDiscovered"
+
+            )
+
+        ) {
+
+            return false;
+
+        }
+
+
         const success =
 
             GameState.discoverEarth();
 
 
-        if (!success) return;
+        if (!success) return false;
 
 
-        GameState.completeChapter(
+        this.completeChapter(
 
             "exploration"
 
@@ -1232,14 +1421,14 @@ const StoryController = {
         this.setObjective(1);
 
 
-        BTS.events.emit(
+        this.emit(
 
             "bts:landingsequence"
 
         );
 
 
-        BTS.events.emit(
+        this.emit(
 
             "bts:crashsequence"
 
@@ -1256,22 +1445,32 @@ const StoryController = {
 
 
         /*
-            실제 불시착 애니메이션이 연결되기 전까지
-            자동 전환을 위한 안전장치.
+            불시착 애니메이션이 완료되지 않더라도
+            자동으로 다음 장면으로 전환한다.
         */
+
+
+        if (this.crashTimer) {
+
+            clearTimeout(this.crashTimer);
+
+        }
 
 
         this.crashTimer = setTimeout(
 
             () => {
 
-                this.completeCrashSequence();
+                this.finishCrashSequence();
 
             },
 
             STORY_CONFIG.crashTransitionDelay
 
         );
+
+
+        return true;
 
     },
 
@@ -1281,18 +1480,18 @@ const StoryController = {
     ===================================== */
 
 
-    completeCrashSequence() {
+    finishCrashSequence() {
 
 
-        if (!this.active) return;
+        if (!this.active) return false;
 
 
-        if (this.transitionLocked) return;
+        if (this.transitionLocked) return false;
 
 
         if (
 
-            !GameState.getStoryFlag(
+            !this.getFlag(
 
                 "earthDiscovered"
 
@@ -1300,7 +1499,7 @@ const StoryController = {
 
         ) {
 
-            return;
+            return false;
 
         }
 
@@ -1317,9 +1516,16 @@ const StoryController = {
         }
 
 
-        BTS.events.emit(
+        /*
+            외부 이벤트와 내부 타이머가
+            동일한 함수를 호출하더라도
+            중복 진행되지 않는다.
+        */
 
-            "bts:crashcomplete"
+
+        this.emit(
+
+            "bts:crashsequencefinished"
 
         );
 
@@ -1339,6 +1545,9 @@ const StoryController = {
 
         );
 
+
+        return true;
+
     },
 
 
@@ -1350,22 +1559,40 @@ const StoryController = {
     handleIdentityRevelation() {
 
 
+        if (!this.active) return false;
+
+
+        if (
+
+            this.getFlag(
+
+                "devIdentityRevealed"
+
+            )
+
+        ) {
+
+            return false;
+
+        }
+
+
         const success =
 
             GameState.revealIdentity();
 
 
-        if (!success) return;
+        if (!success) return false;
 
 
-        GameState.completeChapter(
+        this.completeChapter(
 
             "earth_discovery"
 
         );
 
 
-        GameState.completeChapter(
+        this.completeChapter(
 
             "revelation"
 
@@ -1379,7 +1606,7 @@ const StoryController = {
         );
 
 
-        BTS.events.emit(
+        this.emit(
 
             "bts:companionconstructionunlocked"
 
@@ -1394,11 +1621,26 @@ const StoryController = {
 
         );
 
+
+        return true;
+
+    },
+
+
+    /*
+        외부 API 호환용
+    */
+
+
+    revealIdentity() {
+
+        return this.handleIdentityRevelation();
+
     },
 
 
     /* =====================================
-       CREATE AI COMPANION
+       AI COMPANION CREATION
     ===================================== */
 
 
@@ -1410,7 +1652,7 @@ const StoryController = {
 
         if (
 
-            !GameState.getStoryFlag(
+            !this.getFlag(
 
                 "devIdentityRevealed"
 
@@ -1433,7 +1675,7 @@ const StoryController = {
 
         if (
 
-            GameState.getStoryFlag(
+            this.getFlag(
 
                 "aiCompanionCreated"
 
@@ -1454,16 +1696,27 @@ const StoryController = {
         if (!success) return false;
 
 
-        BTS.events.emit(
+        this.emit(
 
             "bts:companioncreated"
 
         );
 
 
+        this.notify(
+
+            "새로운 동료가 탄생했습니다.",
+
+            "success"
+
+        );
+
+
         this.scheduleDialogue(
 
-            "final_ending"
+            "final_ending",
+
+            500
 
         );
 
@@ -1481,9 +1734,36 @@ const StoryController = {
     handleEndingComplete() {
 
 
-        GameState.completeChapter(
+        if (!this.active) return false;
+
+
+        if (
+
+            !this.getFlag(
+
+                "aiCompanionCreated"
+
+            )
+
+        ) {
+
+            return false;
+
+        }
+
+
+        this.completeChapter(
 
             "new_humanity"
+
+        );
+
+
+        this.setFlag(
+
+            "storyCompleted",
+
+            true
 
         );
 
@@ -1493,13 +1773,15 @@ const StoryController = {
         this.active = false;
 
 
-        BTS.events.emit(
+        this.emit(
 
             "bts:endingcomplete",
 
             {
 
                 title: "BEYOND THE STARS",
+
+                subtitle: "THE END",
 
                 completed: true
 
@@ -1518,6 +1800,9 @@ const StoryController = {
 
         );
 
+
+        return true;
+
     },
 
 
@@ -1532,14 +1817,24 @@ const StoryController = {
         const state = GameState.getState();
 
 
-        if (!state) return;
+        if (!state) return false;
 
 
-        this.active = state.sessionStarted;
+        const flags = state.story.flags;
+
+
+        this.active =
+
+            state.sessionStarted &&
+
+            !state.gameOver &&
+
+            !flags.storyCompleted;
+
 
         this.completed =
 
-            state.story.flags.storyCompleted;
+            Boolean(flags.storyCompleted);
 
 
         const chapter =
@@ -1552,16 +1847,55 @@ const StoryController = {
             STORY_OBJECTIVES[chapter];
 
 
-        if (!objectives) return;
+        if (!objectives) return false;
+
+
+        /*
+            챕터별 진행 상태 복원
+        */
+
+
+        let objectiveIndex = 0;
+
+
+        if (chapter === "earth_discovery") {
+
+            objectiveIndex =
+
+                flags.earthDiscovered ? 2 : 0;
+
+        }
+
+
+        if (chapter === "revelation") {
+
+            objectiveIndex =
+
+                flags.devIdentityRevealed ? 1 : 0;
+
+        }
+
+
+        if (chapter === "new_humanity") {
+
+            objectiveIndex =
+
+                flags.aiCompanionCreated ? 1 : 0;
+
+        }
 
 
         this.currentObjectiveIndex = 0;
 
 
-        this.setObjective(0);
+        this.setObjective(
+
+            objectiveIndex
+
+        );
 
 
-        BTS.events.emit(
+        this.emit(
 
             "bts:storyrestored",
 
@@ -1571,11 +1905,82 @@ const StoryController = {
 
                 completed: state.story.completedChapters,
 
-                flags: state.story.flags
+                flags
 
             }
 
         );
+
+
+        /*
+            저장된 진행 상황에 따라
+            중단된 주요 대화를 이어간다.
+        */
+
+
+        if (this.active) {
+
+
+            if (
+
+                chapter === "earth_discovery" &&
+
+                !flags.earthDiscovered
+
+            ) {
+
+                this.scheduleDialogue(
+
+                    "earth_discovery",
+
+                    500
+
+                );
+
+            }
+
+
+            if (
+
+                chapter === "revelation" &&
+
+                !flags.devIdentityRevealed
+
+            ) {
+
+                this.scheduleDialogue(
+
+                    "identity_revelation",
+
+                    500
+
+                );
+
+            }
+
+
+            if (
+
+                chapter === "new_humanity" &&
+
+                flags.aiCompanionCreated
+
+            ) {
+
+                this.scheduleDialogue(
+
+                    "final_ending",
+
+                    500
+
+                );
+
+            }
+
+        }
+
+
+        return true;
 
     },
 
@@ -1596,9 +2001,12 @@ const StoryController = {
             state.story.completedChapters.length;
 
 
+        const total = STORY_CONFIG.totalChapters;
+
+
         const percentage = Math.floor(
 
-            (completed / STORY_CONFIG.totalChapters) * 100
+            (completed / total) * 100
 
         );
 
@@ -1615,49 +2023,18 @@ const StoryController = {
                 [...state.story.completedChapters],
 
 
-            totalChapters:
-
-                STORY_CONFIG.totalChapters,
+            totalChapters: total,
 
 
             completed,
 
+
             percentage,
 
 
-            completedStory:
-
-                this.completed
+            completedStory: this.completed
 
         };
-
-    },
-
-
-    /* =====================================
-       NOTIFICATION
-    ===================================== */
-
-
-    notify(message, type = "info") {
-
-
-        if (!STORY_CONFIG.enableStoryNotifications) {
-
-            return;
-
-        }
-
-
-        BTS.ui.notify(
-
-            message,
-
-            type,
-
-            3000
-
-        );
 
     },
 
@@ -1697,7 +2074,9 @@ const StoryController = {
 window.StoryManager = StoryController;
 
 
-/* CONNECT TO BTS */
+/* =========================================
+   06. BTS CONNECTION
+========================================= */
 
 
 if (window.BTS) {
@@ -1706,9 +2085,29 @@ if (window.BTS) {
     window.BTS.story = {
 
 
-        start: () =>
+        /* START */
 
-            StoryController.startNewGame(),
+
+        start: () => {
+
+            if (window.BTS.events) {
+
+                window.BTS.events.emit(
+
+                    "bts:newgame"
+
+                );
+
+                return true;
+
+            }
+
+            return StoryController.startNewGame();
+
+        },
+
+
+        /* RESET */
 
 
         reset: () =>
@@ -1716,9 +2115,15 @@ if (window.BTS) {
             StoryController.reset(),
 
 
+        /* STATUS */
+
+
         getStatus: () =>
 
             StoryController.getStatus(),
+
+
+        /* PROGRESS */
 
 
         getProgress: () =>
@@ -1726,9 +2131,20 @@ if (window.BTS) {
             StoryController.getProgress(),
 
 
+        /* CHAPTERS */
+
+
         getChapters: () =>
 
             StoryController.getChapters(),
+
+
+        getCurrentChapter: () =>
+
+            StoryController.getCurrentChapter(),
+
+
+        /* OBJECTIVES */
 
 
         getObjective: () =>
@@ -1739,6 +2155,9 @@ if (window.BTS) {
         nextObjective: () =>
 
             StoryController.nextObjective(),
+
+
+        /* STORY ACTIONS */
 
 
         completeShipConstruction: () =>
@@ -1753,7 +2172,12 @@ if (window.BTS) {
 
         completeCrashSequence: () =>
 
-            StoryController.completeCrashSequence(),
+            StoryController.finishCrashSequence(),
+
+
+        revealIdentity: () =>
+
+            StoryController.revealIdentity(),
 
 
         createAICompanion: () =>
@@ -1766,7 +2190,7 @@ if (window.BTS) {
 
 
 /* =========================================
-   06. INITIALIZATION
+   07. INITIALIZATION
 ========================================= */
 
 
